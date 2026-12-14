@@ -7,6 +7,7 @@ import { Avatar, Button, Chip, Head, Kicker, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
 import { DECKS, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
 import { useStatus } from './cloud';
+import { Play, deckCards } from './Play';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
 const STS = Object.keys(ST_COL) as Status[];
@@ -51,11 +52,11 @@ function Shelf({ title, lead, sub, list, open }: { title: string; lead?: React.R
   );
 }
 
-function Passport({ d, close, setSt }: { d: Deck; close: () => void; setSt: (s: Status) => void }) {
+function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt: (s: Status) => void; play: () => void }) {
   const t = HOUSE_THEME[d.h];
   const [msg, setMsg] = useState('');
   return (
-    <Screen house={d.h} foot={<Button title={d.cards ? 'Играть карту' : 'Карт ещё нет'} onPress={() => setMsg(d.cards ? 'Мини-игры подключаю следующим шагом' : 'Наговори Claude темы — карты появятся тут')} />}>
+    <Screen house={d.h} foot={<Button title={d.cards ? 'Играть · ' + d.cards + ' карт' : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
       <Top back={close} kick={'ПАСПОРТ КОЛОДЫ · ' + HERO_NAME[d.h].toUpperCase()} kickColor={t.label} />
       <View style={{ flexDirection: 'row', gap: S.s4, alignItems: 'center', marginTop: S.s4 }}>
         <Avatar h={d.h} size={64} />
@@ -97,9 +98,11 @@ export function Rubrika() {
   const [openId, setOpen] = useState<string | null>(null);
   const [flt, setFlt] = useState<Status[]>([]);
   const [stMap, setSt] = useStatus();
-  const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st }));
+  const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st, cards: deckCards(d.id).length }));
+  const [playing, setPlaying] = useState(false);
   const open = all.find((d) => d.id === openId);
-  if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} />;
+  if (open && playing) return <Play d={open} close={() => setPlaying(false)} />;
+  if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} play={() => setPlaying(true)} />;
   const vis = flt.length ? all.filter((d) => flt.includes(d.st)) : all;
   const by = (h: HouseId) => vis.filter((d) => d.h === h);
   const go = (d: Deck) => setOpen(d.id);
