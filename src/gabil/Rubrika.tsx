@@ -9,6 +9,7 @@ import { BUILD, VERSIONS, verOf, DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS
 import { useStatus } from './cloud';
 import { Play, deckCards } from './Play';
 import { MechList, MechPage } from './Mechs';
+import { KinoBack } from './Kino';
 import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
@@ -16,6 +17,7 @@ const STS = Object.keys(ST_COL) as Status[];
 
 /** Рубашка колоды: цвет дома, знак героя, название крупно, механика внизу */
 function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
+  if (d.id === 'virg-kino') return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 132, height: 184, alignItems: 'center', justifyContent: 'center' }}><KinoBack w={112} /></Pressable>;
   const t = HOUSE_THEME[d.h];
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name}
@@ -59,8 +61,8 @@ function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt
   const t = HOUSE_THEME[d.h];
   const [msg, setMsg] = useState('');
   return (
-    <Screen house={d.h} foot={<Button title={d.cards ? 'Играть · ' + d.cards + ' карт' : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
-      <Top back={close} kick={'ПАСПОРТ · ' + verOf(d.id) + ' · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + ' карт'} kickColor={t.label} />
+    <Screen house={d.h} foot={<Button title={d.cards ? 'Играть · ' + d.cards + (d.cards === 1 ? ' карта' : d.cards < 5 ? ' карты' : ' карт') : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
+      <Top back={close} kick={'ПАСПОРТ · ' + verOf(d.id) + ' · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + (d.cards === 1 ? ' карта' : d.cards < 5 ? ' карты' : ' карт')} kickColor={t.label} />
       <View style={{ flexDirection: 'row', gap: S.s3, alignItems: 'center', marginTop: S.s2 }}>
         <Avatar h={d.h} size={40} />
         <Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 32, color: C.cream, flex: 1 }}>{d.name}{d.ask ? ' ?' : ''}{d.paid ? ' · PRO' : ''}</Txt>
@@ -118,7 +120,7 @@ export function Rubrika() {
   const [mech, setMech] = useState<Mech | null>(null);
   const open = all.find((d) => d.id === openId);
   if (mech) return <MechPage m={mech} close={() => setMech(null)} />;
-  if (open && playing) return <Play d={open} close={() => setPlaying(false)} />;
+  if (open && playing) return <Play d={open} close={() => { setPlaying(false); setOpen(null); }} />;
   if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} play={() => setPlaying(true)} />;
   const vis = flt.length ? all.filter((d) => flt.includes(d.st)) : all;
   const by = (h: HouseId) => vis.filter((d) => d.h === h);
@@ -126,7 +128,7 @@ export function Rubrika() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
-        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 11, color: C.text2 }}>сборка {BUILD} </Txt><Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
+        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
         <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 3 }}>
           {([['h', 'Герои'], ['m', 'Механики']] as const).map(([k, l]) => (
             <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
@@ -154,6 +156,7 @@ export function Rubrika() {
           by(h).length ? <Shelf key={h} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /> : null
         ))
         : <MechList onOpen={setMech} />}
+      <Txt style={[T.caption, { color: C.text2, textAlign: 'center', marginTop: S.s8 }]}>сборка {BUILD}</Txt>
       <View style={{ height: S.s12 }} />
     </Screen>
   );

@@ -137,7 +137,7 @@ export function KinoCard({ done }: { done: (v: 'up' | 'down') => void }) {
         </View>
         <View style={{ borderTopWidth: 2, borderStyle: 'dashed', borderColor: '#c9b79a', paddingVertical: 10, paddingHorizontal: S.s4, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: e.color }} />
-          <Txt style={[T.caption, { color: '#7a6650', flex: 1 }]}>{`Под твоё: ${e.steps[lvl ?? 1]} → ${need === 'out' ? 'стать легче' : 'побыть в этом'}`}</Txt>
+          <Txt style={[T.caption, { color: '#7a6650', flex: 1 }]}>{film.e.includes(e.id) ? `Под твоё: ${e.steps[lvl ?? 1]} → ${need === 'out' ? 'стать легче' : 'побыть в этом'}` : 'Под это чувство фильмы закончились — этот близкий по настроению'}</Txt>
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: S.s3 }}>
