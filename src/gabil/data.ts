@@ -20,7 +20,8 @@ export const MECHS: Mech[] = [
 export const MECH = Object.fromEntries(MECHS.map((m) => [m.id, m]));
 
 export type Status = 'идея' | 'черновик' | 'тест' | 'готово';
-export type Deck = { id: string; h: HouseId; name: string; ask?: boolean; promise: string; m: string[]; st: Status; cards: number; paid?: boolean };
+export type Step = [string, string]; // [механика, что происходит]
+export type Deck = { flow?: Step[]; id: string; h: HouseId; name: string; ask?: boolean; promise: string; m: string[]; st: Status; cards: number; paid?: boolean };
 
 export const DECKS: Deck[] = [
   { id: 'zen-practice', h: 'zen', name: 'Духовные практики', promise: 'Одна практика прямо сейчас — и чувствуешь разницу', m: ['ritual', 'myth', 'chat'], st: 'черновик', cards: 2 },
@@ -63,3 +64,37 @@ export const DECKS: Deck[] = [
 
 export const HERO_ORDER: HouseId[] = ['zen', 'ever', 'virgilia', 'fenix', 'toxic', 'prisma', 'tech'];
 export const HERO_NAME: Record<HouseId, string> = { zen: 'Зен', ever: 'Эвер', virgilia: 'Вергилия', fenix: 'Феникс', toxic: 'Токсик', prisma: 'Призма', tech: 'Техножрец' };
+
+/** Как устроена карта колоды (микс механик по шагам). Есть только у колод в работе. */
+export const FLOW: Record<string, Step[]> = {
+  'virg-kino': [
+    ['mirror', 'Колесо чувств: тапаешь, что внутри'],
+    ['mirror', 'Сила: тихо / средне / сильно'],
+    ['mirror', 'Что нужно: побыть в чувстве или выйти из него'],
+    ['chat', 'Вергилия называет фильм: смотрел → даёт следующий'],
+    ['chat', 'Сцена, ради которой смотреть → фильм в коллекцию'],
+  ],
+  'zen-practice': [
+    ['myth', 'Правда или миф про приём (дыхание, тело, сон)'],
+    ['ritual', 'Проверим на тебе: держишь круг 30 секунд'],
+    ['mirror', '«Стало тише?» — да / так же / не знаю'],
+    ['ritual', 'Если да — «беру на сегодня»'],
+  ],
+  'virg-wise': [
+    ['who', 'Цитата + 3 подписанные роли: кто сказал?'],
+    ['who', 'Ответ + история человека одной фразой'],
+    ['mirror', '«Где тебе это нужнее сегодня?» — 3 варианта'],
+    ['chat', 'Одна фраза-применение под твой выбор'],
+  ],
+  'tox-traps': [
+    ['mirror', 'Жизненная ситуация: что ты сделаешь?'],
+    ['myth', 'Токсик: правда или миф — про твой ответ'],
+    ['chat', '«Поймала / не поймала» — название ловушки'],
+  ],
+  'ever-2036': [
+    ['myth', 'Заголовок из 2036: это уже сегодня или будущее?'],
+    ['chat', 'Ответ + источник'],
+    ['mirror', '«А ты в этом будущем кто?» — 3 варианта'],
+    ['chat', 'Эвер: одна фраза про тебя в 2036'],
+  ],
+};

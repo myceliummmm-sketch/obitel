@@ -5,7 +5,7 @@ import { C, F, HOUSE_THEME, R, S, T, type HouseId } from '../theme';
 import { HERO } from '../assets';
 import { Avatar, Button, Chip, Head, Kicker, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
-import { DECKS, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
+import { DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
 import { useStatus } from './cloud';
 import { Play, deckCards } from './Play';
 import { MechList, MechPage } from './Mechs';
@@ -59,36 +59,41 @@ function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt
   const [msg, setMsg] = useState('');
   return (
     <Screen house={d.h} foot={<Button title={d.cards ? 'Играть · ' + d.cards + ' карт' : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
-      <Top back={close} kick={'ПАСПОРТ КОЛОДЫ · ' + HERO_NAME[d.h].toUpperCase()} kickColor={t.label} />
-      <View style={{ flexDirection: 'row', gap: S.s4, alignItems: 'center', marginTop: S.s4 }}>
-        <Avatar h={d.h} size={64} />
-        <View style={{ flex: 1 }}>
-          <Txt style={[T.display, { color: C.cream }]}>{d.name}{d.ask ? ' ?' : ''}</Txt>
-        </View>
+      <Top back={close} kick={'ПАСПОРТ · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + ' карт'} kickColor={t.label} />
+      <View style={{ flexDirection: 'row', gap: S.s3, alignItems: 'center', marginTop: S.s2 }}>
+        <Avatar h={d.h} size={40} />
+        <Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 32, color: C.cream, flex: 1 }}>{d.name}{d.ask ? ' ?' : ''}{d.paid ? ' · PRO' : ''}</Txt>
       </View>
-      <Txt style={[T.question, { color: C.cream, marginTop: S.s4 }]}>{d.promise}</Txt>
-      <View style={{ flexDirection: 'row', gap: S.s2, marginTop: S.s4, flexWrap: 'wrap' }}>
-        <Chip title={d.cards + ' карт'} />
-        {d.paid ? <Chip title="платная" /> : null}
-        {d.ask ? <Chip title="имя под вопросом" /> : null}
+      <Txt style={[T.body, { color: C.cream, marginTop: S.s2 }]}>{d.promise}</Txt>
+      <View style={{ flexDirection: 'row', gap: 6, marginTop: S.s3 }}>
+        {STS.map((k) => (
+          <Pressable key={k} onPress={() => setSt(k)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: R.pill, borderWidth: 1, borderColor: d.st === k ? ST_COL[k] : 'rgba(246,234,214,0.14)', backgroundColor: d.st === k ? ST_COL[k] + '33' : 'transparent' }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ST_COL[k] }} />
+            <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>{k}</Txt>
+          </Pressable>
+        ))}
       </View>
-      <Kicker color={t.label} style={{ marginTop: S.s6 }}>СТАТУС · ТАП ЧТОБЫ СМЕНИТЬ</Kicker>
-      <View style={{ flexDirection: 'row', gap: S.s2, marginTop: S.s3, flexWrap: 'wrap' }}>
-        {STS.map((k) => <Chip key={k} title={k} on={d.st === k} onPress={() => setSt(k)} icon={<View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: ST_COL[k] }} />} />)}
-      </View>
-      <Kicker color={t.label} style={{ marginTop: S.s6 }}>МЕХАНИКИ</Kicker>
-      {d.m.map((id) => {
-        const m = MECH[id];
-        return (
-          <View key={id} style={{ marginTop: S.s3, padding: S.s4, borderRadius: R.md, backgroundColor: t.s2, gap: 4 }}>
-            <View style={{ flexDirection: 'row' }}>
-              <Txt style={[T.title, { color: C.cream, flex: 1 }]}>{m.name}</Txt>
-              <Txt style={[T.caption, { color: t.label }]}>{m.sec}</Txt>
+      {FLOW[d.id] ? (
+        <>
+          <Kicker color={t.label} style={{ marginTop: S.s6 }}>КАК УСТРОЕНА КАРТА</Kicker>
+          {FLOW[d.id].map(([mid, what], i) => (
+            <View key={i} style={{ flexDirection: 'row', gap: S.s3, marginTop: S.s2, alignItems: 'flex-start' }}>
+              <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+                <Txt style={{ fontFamily: F.sansBold, fontSize: 12, color: t.onAccent }}>{i + 1}</Txt>
+              </View>
+              <View style={{ flex: 1, paddingBottom: S.s2, borderBottomWidth: 1, borderBottomColor: 'rgba(246,234,214,0.08)' }}>
+                <Txt style={[T.body, { color: C.cream }]}>{what}</Txt>
+                <Txt style={{ fontFamily: F.sansBold, fontSize: 10, letterSpacing: 1, color: t.label, marginTop: 2 }}>{MECH[mid].name.toUpperCase()}</Txt>
+              </View>
             </View>
-            <Txt style={[T.body, { color: C.text2 }]}>{m.does}</Txt>
-          </View>
-        );
-      })}
+          ))}
+        </>
+      ) : (
+        <>
+          <Kicker color={t.label} style={{ marginTop: S.s6 }}>МЕХАНИКИ</Kicker>
+          <Txt style={[T.body, { color: C.text2, marginTop: S.s2 }]}>{d.m.map((id) => MECH[id].name).join(' · ')}</Txt>
+        </>
+      )}
       {msg ? <Txt style={[T.caption, { color: C.peach, marginTop: S.s4, textAlign: 'center' }]}>{msg}</Txt> : null}
       <View style={{ height: S.s8 }} />
     </Screen>
