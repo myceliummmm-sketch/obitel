@@ -329,7 +329,7 @@ function WheelQ({ q, next, leave }: { q: 'often' | 'rare' } & Nav) {
   );
 }
 /** колесо восьми чувств: сектор на чувство, выбранный — ярко, остальные приглушены */
-function Wheel({ size, on, off, onPick }: { size: number; on?: EmoId; off?: EmoId; onPick?: (id: EmoId) => void }) {
+export function Wheel({ size, on, off, onPick }: { size: number; on?: EmoId; off?: EmoId; onPick?: (id: EmoId) => void }) {
   const r = size / 2, R = r - 10, ri = r * 0.3;
   const arc = (i: number, push = 0) => {
     const a0 = ((i - 0.5) / 8) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 0.5) / 8) * Math.PI * 2 - Math.PI / 2, am = (a0 + a1) / 2;
@@ -374,7 +374,7 @@ function Wheel({ size, on, off, onPick }: { size: number; on?: EmoId; off?: EmoI
 }
 
 /* ---------- 2-10… испытание 2: лесенка ---------- */
-function Steps3({ color, words, lit, h, level, onLevel }: { color: string; words: (string | null)[]; lit?: boolean; h: number; level?: number; onLevel?: (i: number) => void }) {
+export function Steps3({ color, words, lit, h, level, onLevel }: { color: string; words: (string | null)[]; lit?: boolean; h: number; level?: number; onLevel?: (i: number) => void }) {
   const bw = Math.min(104, h * 0.42);
   const gid = 'st' + color.slice(1);
   return (

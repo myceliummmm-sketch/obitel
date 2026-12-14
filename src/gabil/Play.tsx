@@ -6,9 +6,10 @@ import { Avatar, Button, Chip, Field, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
 import { HERO_NAME, MECH, type Deck } from './data';
 import CARDS from './cards.json';
+import { KinoCard } from './Kino';
 
 type Card = Record<string, any>;
-export const deckCards = (id: string): Card[] => ((CARDS as Record<string, Card[]>)[id] || []);
+export const deckCards = (id: string): Card[] => id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }, { m: 'kino', t: 'Фильм под чувство' }, { m: 'kino', t: 'Фильм под чувство' }] : ((CARDS as Record<string, Card[]>)[id] || []);
 const MID: Record<string, string> = { mirror: 'mirror', who: 'who', myth: 'myth', puzzle: 'puzzle', exp: 'exp', ritual: 'ritual', post: 'post', co: 'co', bridge: 'bridge', flip: 'myth' };
 const shuffle = <X,>(a: X[], seed: number) => a.map((x, i) => [x, ((i + 1) * 9301 + seed * 49297) % 233280] as const).sort((p, q) => p[1] - q[1]).map((p) => p[0]);
 
@@ -103,7 +104,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   return (
     <Screen house={d.h}>
       <Top back={close} kick={`${d.name.replace('­', '').toUpperCase()} · ${HERO_NAME[d.h].toUpperCase()}`} kickColor={HOUSE_THEME[d.h].label} prog={[list.length, Math.min(i + 1, list.length)]} />
-      {c ? <CardChat key={i} d={d} c={c} seed={i + 7} done={(v) => { setRates([...rates, v]); setI(i + 1); }} /> : (
+      {c && c.m === 'kino' ? <KinoCard key={i} done={(v) => { setRates([...rates, v]); setI(i + 1); }} /> : c ? <CardChat key={i} d={d} c={c} seed={i + 7} done={(v) => { setRates([...rates, v]); setI(i + 1); }} /> : (
         <View style={{ marginTop: S.s8, gap: S.s4 }}>
           <Txt style={[T.title, { color: C.cream }]}>Колода пройдена</Txt>
           <Txt style={[T.body, { color: C.text2 }]}>👍 {rates.filter((r) => r === 'up').length} · 👎 {rates.filter((r) => r === 'down').length}</Txt>
