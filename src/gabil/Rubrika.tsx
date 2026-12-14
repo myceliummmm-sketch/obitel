@@ -10,7 +10,7 @@ import { useStatus } from './cloud';
 import { Play, deckCards } from './Play';
 import { MechList, MechPage } from './Mechs';
 import { KinoBack } from './Kino';
-import { Base42, BaseBanner } from './Base42';
+import { Base42 } from './Base42';
 import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
@@ -116,6 +116,7 @@ export function Rubrika() {
   const [openId, setOpen] = useState<string | null>(null);
   const [flt, setFlt] = useState<Status[]>([]);
   const [stMap, setSt] = useStatus();
+  const baseD: Deck = { id: 'base-42', h: 'zen', name: 'Путь к себе', promise: '42 карты про всё — пока целиком на тесте', m: ['story'], st: stMap['base-42'] || 'тест', cards: 42 };
   const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st, cards: deckCards(d.id).length }));
   const [playing, setPlaying] = useState(false);
   const [mech, setMech] = useState<Mech | null>(null);
@@ -148,13 +149,13 @@ export function Rubrika() {
             <Pressable key={k} onPress={() => setFlt(on ? flt.filter((x) => x !== k) : [...flt, k])}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: R.pill, borderWidth: 1, borderColor: on ? ST_COL[k] : 'rgba(246,234,214,0.14)', backgroundColor: on ? ST_COL[k] + '33' : 'transparent' }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ST_COL[k] }} />
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>{k} {all.filter((d) => d.st === k).length}</Txt>
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>{k} {[...all, baseD].filter((d) => d.st === k).length}</Txt>
             </Pressable>
           );
         })}
       </View>
       ) : null}
-      {mode === 'h' ? <BaseBanner open={() => setBase(true)} /> : null}
+      {mode === 'h' && (!flt.length || flt.includes(baseD.st)) ? <Shelf title="Сборная" sub="42 карты · пока не разобраны по колодам" list={[baseD]} open={() => setBase(true)} /> : null}
       {mode === 'h'
         ? HERO_ORDER.map((h) => (
           by(h).length ? <Shelf key={h} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /> : null

@@ -67,16 +67,16 @@ export function Base42({ close }: { close: () => void }) {
   const groups: St[] = ['черновик', 'уточнить', 'исправить'];
   return (
     <Screen>
-      <Top back={close} kick={'ОСНОВНАЯ КОЛОДА · 42'} />
+      <Top back={close} kick={'СБОРНАЯ · 42 · ТЕСТ'} />
       <Txt style={{ fontFamily: F.serif, fontSize: 26, color: C.cream }}>{BASE_NAME}</Txt>
-      <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2, marginTop: 4 }}>Статусы — по твоим комментариям на доске. Тап по карте — играть.</Txt>
+      <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2, marginTop: 4 }}>Все 42 играются. Пометки — по твоим комментариям на доске.</Txt>
       {groups.map((g) => {
         const ids = IDS.filter((id) => stOf(id) === g);
         return ids.length ? (
           <View key={g} style={{ marginTop: S.s4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
               <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: COL[g] }} />
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: C.cream }}>{g === 'черновик' ? 'Принятые · черновик для теста' : g === 'исправить' ? 'Под исправление' : 'Уточнить у тебя'} · {ids.length}</Txt>
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: C.cream }}>{g === 'черновик' ? 'Принятые' : g === 'исправить' ? 'Под исправление' : 'Уточнить у тебя'} · {ids.length}</Txt>
             </View>
             {ids.map((id) => {
               const c = CARDS[id] as unknown as { title: string; house: HouseId };
