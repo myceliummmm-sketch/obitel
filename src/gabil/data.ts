@@ -52,7 +52,7 @@ export const DECKS: Deck[] = [
   { id: 'fen-film', h: 'fenix', name: 'Фильм про себя', promise: 'Твой путь героя кадр за кадром', m: ['post'], st: 'идея', cards: 0 },
   { id: 'fen-tests', h: 'fenix', name: 'Твой знак: тесты', promise: 'Короткие тесты по известным моделям', m: ['sign'], st: 'идея', cards: 0 },
 
-  { id: 'tox-traps', h: 'toxic', name: 'Ловушки мозга', promise: 'Знать свою ловушку и ловить её на лету', m: ['myth', 'who', 'ritual', 'chat'], st: 'черновик', cards: 6 },
+  { id: 'tox-traps', h: 'toxic', name: 'Ловушки мозга', promise: 'Знать свою ловушку и ловить её на лету', m: ['myth', 'who', 'ritual', 'chat'], st: 'тест', cards: 6 },
   { id: 'tox-truth', h: 'toxic', name: 'Отличи правду', ask: true, promise: 'Критическое мышление: что проверишь первым', m: ['myth'], st: 'идея', cards: 2 },
   { id: 'tox-dil', h: 'toxic', name: 'Дилеммы', promise: 'Дилемма без правильного ответа — и как ответили другие', m: ['exp'], st: 'идея', cards: 0 },
   { id: 'tox-who', h: 'toxic', name: 'Кто говорит?', promise: 'Угадай, кто в тебе говорит — Ребёнок, Родитель, Взрослый', m: ['who'], st: 'идея', cards: 0 },
@@ -125,4 +125,4 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string }[
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '14.12 · 20:30 · аппка Паши 20:00';
+export const BUILD = '14.12 · 20:35 · аппка Паши 20:00';
