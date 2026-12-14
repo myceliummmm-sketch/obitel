@@ -128,6 +128,32 @@ export function KinoCover({ w = 132, ...p }: P) {
   );
 }
 
+/** Ловушки мозга · Токсик: неоновая мышеловка, на ней мысль-«сыр» */
+export function TrapsBack({ w = 132, ...p }: P) {
+  const s = w * 0.86;
+  return (
+    <Frame w={w} bg="#101418" edge="#00CEDD" glow="#5fe6f0" {...p}>
+      <Svg width={s} height={s} viewBox="0 0 200 200">
+        <Defs>
+          <RadialGradient id="tg" cx="50%" cy="60%" r="50%"><Stop offset="0" stopColor="#00CEDD" stopOpacity={0.32} /><Stop offset="1" stopColor="#00CEDD" stopOpacity={0} /></RadialGradient>
+        </Defs>
+        <Circle cx={100} cy={118} r={92} fill="url(#tg)" />
+        {/* основание мышеловки */}
+        <Path d="M30 150 L170 150 L182 170 L18 170 Z" fill="#1a2129" stroke="#00CEDD" strokeWidth={2.5} />
+        {/* пружина и рамка */}
+        <Circle cx={100} cy={146} r={9} fill="none" stroke="#5fe6f0" strokeWidth={2.5} />
+        <Path d="M100 146 L100 92 L150 92 L150 146" fill="none" stroke="#00CEDD" strokeWidth={3} strokeLinejoin="round" />
+        <Line x1={44} y1={146} x2={88} y2={146} stroke="#5fe6f0" strokeWidth={2} />
+        {/* «сыр» — облачко мысли */}
+        <Path d="M46 128 C40 118 50 108 60 112 C64 102 80 102 84 112 C94 110 98 122 90 128 Z" fill="#f2c94c" stroke="#ffe08a" strokeWidth={1.5} />
+        <Circle cx={60} cy={121} r={3} fill="#c99a1e" /><Circle cx={74} cy={118} r={2.4} fill="#c99a1e" />
+        {/* искры */}
+        {[[150, 70], [168, 100], [128, 64]].map(([x, y], i) => <Path key={i} d={`M${x} ${y - 7} L${x + 2} ${y - 2} L${x + 7} ${y} L${x + 2} ${y + 2} L${x} ${y + 7} L${x - 2} ${y + 2} L${x - 7} ${y} L${x - 2} ${y - 2} Z`} fill="#5fe6f0" opacity={0.85} />)}
+      </Svg>
+    </Frame>
+  );
+}
+
 type CoverD = { id: string; name: string; mech: string; cnt?: string; ver?: string; dot: string };
 /** своя обложка колоды или null — тогда рубашка дома */
 export function coverOf(d: CoverD, w = 132): React.ReactNode {
@@ -137,5 +163,6 @@ export function coverOf(d: CoverD, w = 132): React.ReactNode {
   if (d.id === 'zen-practice') return <PracticeBack {...p} />;
   if (d.id === 'virg-wise') return <WiseBack {...p} />;
   if (d.id === 'virg-kino') return <KinoCover {...p} />;
+  if (d.id === 'tox-traps') return <TrapsBack {...p} />;
   return null;
 }
