@@ -1,0 +1,64 @@
+/** Габил: рубрикатор колод и механик. Данные правит Claude по голосу Габила. */
+import type { HouseId } from '../theme';
+
+export type Mech = { id: string; name: string; does: string; sec: string; where: 'колода' | 'комната' | 'обе' };
+export const MECHS: Mech[] = [
+  { id: 'myth', name: 'Правда или миф', does: 'Тап «правда / миф» — карта переворачивается, факт', sec: '30 с', where: 'колода' },
+  { id: 'who', name: 'Угадай, кто', does: 'Фраза + 3 роли, тап — история', sec: '1–1,5 мин', where: 'колода' },
+  { id: 'ritual', name: 'Ритуал', does: 'Держишь круг: дыхание или действие сейчас', sec: '1 мин', where: 'колода' },
+  { id: 'puzzle', name: 'Головоломка', does: 'Расставь по порядку, неверное не встаёт', sec: '1 мин', where: 'колода' },
+  { id: 'sign', name: 'Твой знак', does: '3 вопроса → печать-результат', sec: '1,5 мин', where: 'обе' },
+  { id: 'exp', name: 'Эксперимент', does: 'Голосуешь — видишь, как ответили другие', sec: '30 с', where: 'колода' },
+  { id: 'mirror', name: 'Зеркало', does: 'Выбираешь своё состояние — ответ под него', sec: '1 мин', where: 'колода' },
+  { id: 'post', name: 'Открытка', does: 'Выбираешь варианты — собирается сторис', sec: '1 мин', where: 'колода' },
+  { id: 'co', name: 'Соавтор', does: 'Дописываешь выбором — газета или постер', sec: '1,5 мин', where: 'колода' },
+  { id: 'bridge', name: 'Мост', does: 'Ответил — вопрос улетает другу, ответы рядом', sec: '30 с', where: 'колода' },
+  { id: 'swipe', name: 'Свайп-решения', does: '20 свайпов как в Reigns, концовки', sec: '10 мин', where: 'комната' },
+  { id: 'memo', name: 'Мемори', does: 'Простая игра на память в шкуре героев', sec: '1–2 мин', where: 'обе' },
+];
+export const MECH = Object.fromEntries(MECHS.map((m) => [m.id, m]));
+
+export type Status = 'идея' | 'черновик' | 'тест' | 'готово';
+export type Deck = { id: string; h: HouseId; name: string; ask?: boolean; promise: string; m: string[]; st: Status; cards: number; paid?: boolean };
+
+export const DECKS: Deck[] = [
+  { id: 'zen-practice', h: 'zen', name: 'Духовные практики', promise: 'Одна практика прямо сейчас — и чувствуешь разницу', m: ['ritual', 'myth'], st: 'черновик', cards: 2 },
+  { id: 'zen-rel', h: 'zen', name: 'Взаимо\u00ADотношения', promise: 'Живой ответ близкого рядом с твоим', m: ['bridge'], st: 'тест', cards: 6 },
+  { id: 'zen-feel', h: 'zen', name: 'Чувства', promise: 'Смешай два простых чувства — получи сложное', m: ['puzzle'], st: 'идея', cards: 0, paid: true },
+  { id: 'zen-burn', h: 'zen', name: 'Не выгори', promise: 'Проверить себя и взять один приём отдыха', m: ['sign', 'ritual'], st: 'идея', cards: 0 },
+  { id: 'zen-eyes', h: 'zen', name: 'Другие глаза', promise: 'Как мир видят нейроотличные — изнутри', m: ['myth'], st: 'идея', cards: 0 },
+  { id: 'zen-detox', h: 'zen', name: 'Digital Detox', promise: 'Вернуть часы, которые съедает экран', m: ['ritual', 'exp'], st: 'черновик', cards: 2 },
+
+  { id: 'ever-ideas', h: 'ever', name: 'Идеи из мира', ask: true, promise: 'Идеи рождаются из любопытства к миру', m: ['who', 'ritual'], st: 'черновик', cards: 2 },
+  { id: 'ever-soul', h: 'ever', name: 'Дело по душе', promise: 'Смелость начать своё — для людей и для себя', m: ['exp'], st: 'черновик', cards: 2 },
+  { id: 'ever-disc', h: 'ever', name: 'Открытия', promise: 'Как люди находили то, что меняло мир', m: ['myth'], st: 'идея', cards: 0 },
+  { id: 'ever-2036', h: 'ever', name: 'Вести из 2036', promise: 'Сегодняшняя новость глазами 2036 года', m: ['co', 'exp'], st: 'тест', cards: 6 },
+  { id: 'ever-light', h: 'ever', name: 'Маяки', promise: 'Люди мирового уровня, на которых стоит подписаться', m: ['who'], st: 'идея', cards: 0 },
+  { id: 'ever-nature', h: 'ever', name: 'Природа удивляет', promise: 'Факт о природе, после которого смотришь иначе', m: ['myth'], st: 'идея', cards: 0 },
+
+  { id: 'virg-kino', h: 'virgilia', name: 'Кинотерапия', promise: 'Фильм, который попал в твоё состояние', m: ['mirror'], st: 'тест', cards: 6 },
+  { id: 'virg-story', h: 'virgilia', name: 'Искусство сторител\u00ADлинга', promise: 'Рассказать о себе так, чтобы слушали', m: ['co', 'post'], st: 'черновик', cards: 2 },
+  { id: 'virg-num', h: 'virgilia', name: 'Нумерология', promise: 'Проверить на себе: работает или нет', m: ['exp'], st: 'идея', cards: 0 },
+  { id: 'virg-wise', h: 'virgilia', name: 'Простая мудрость', promise: 'Одна мысль великого человека — на сегодня', m: ['who'], st: 'черновик', cards: 2 },
+  { id: 'virg-art', h: 'virgilia', name: 'Мастерская', ask: true, promise: 'За минуту родилось что-то твоё', m: ['co'], st: 'идея', cards: 0 },
+  { id: 'virg-comedy', h: 'virgilia', name: 'Твоя комедия', promise: 'С улыбкой: где застреваешь — по Данте', m: ['sign'], st: 'тест', cards: 6 },
+
+  { id: 'fen-magnet', h: 'fenix', name: 'Магнит', ask: true, promise: 'Чем ты притягиваешь людей — без манипуляций', m: ['sign', 'ritual'], st: 'черновик', cards: 2 },
+  { id: 'fen-ash', h: 'fenix', name: 'Из пепла', promise: 'История провала и камбэка', m: ['who'], st: 'идея', cards: 0 },
+  { id: 'fen-film', h: 'fenix', name: 'Фильм про себя', promise: 'Твой путь героя кадр за кадром', m: ['post'], st: 'идея', cards: 0 },
+  { id: 'fen-tests', h: 'fenix', name: 'Твой знак: тесты', promise: 'Короткие тесты по известным моделям', m: ['sign'], st: 'идея', cards: 0 },
+
+  { id: 'tox-traps', h: 'toxic', name: 'Ловушки мозга', promise: 'Знать свою ловушку и ловить её на лету', m: ['puzzle', 'sign'], st: 'тест', cards: 6 },
+  { id: 'tox-truth', h: 'toxic', name: 'Отличи правду', ask: true, promise: 'Критическое мышление: что проверишь первым', m: ['myth'], st: 'черновик', cards: 2 },
+  { id: 'tox-dil', h: 'toxic', name: 'Дилеммы', promise: 'Дилемма без правильного ответа — и как ответили другие', m: ['exp'], st: 'идея', cards: 0 },
+  { id: 'tox-who', h: 'toxic', name: 'Кто говорит?', promise: 'Угадай, кто в тебе говорит — Ребёнок, Родитель, Взрослый', m: ['who'], st: 'идея', cards: 0 },
+
+  { id: 'pri-prod', h: 'prisma', name: 'Здоровая продук\u00ADтивность', promise: 'Делать меньше, но точнее', m: ['myth', 'ritual'], st: 'черновик', cards: 2 },
+  { id: 'pri-habit', h: 'prisma', name: 'Базовые привычки', promise: 'Одна крошечная привычка на месяц', m: ['ritual'], st: 'черновик', cards: 2 },
+  { id: 'pri-dec', h: 'prisma', name: 'Решения', promise: 'Что ты откладываешь — и один шаг', m: ['mirror'], st: 'идея', cards: 0 },
+
+  { id: 'tech-ai', h: 'tech', name: 'ЧЕЛОВЕК + ИИ', promise: 'Нейронка — помощник, руль у тебя', m: ['who'], st: 'черновик', cards: 2 },
+];
+
+export const HERO_ORDER: HouseId[] = ['zen', 'ever', 'virgilia', 'fenix', 'toxic', 'prisma', 'tech'];
+export const HERO_NAME: Record<HouseId, string> = { zen: 'Зен', ever: 'Эвер', virgilia: 'Вергилия', fenix: 'Феникс', toxic: 'Токсик', prisma: 'Призма', tech: 'Техножрец' };

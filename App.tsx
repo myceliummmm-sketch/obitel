@@ -24,12 +24,14 @@ import { EFRAMES, freshAns } from './src/content/rooms/emo';
 import { events } from './src/state/track';
 import { DevMap } from './src/screens/DevMap';
 import { FRAMES } from './src/content/rooms/ktoya';
+import { Rubrika } from './src/gabil/Rubrika';
 
 const SCREENS: Record<string, React.ComponentType> = {
   o1: O1, o2: O2, o3: O3, o4: O4, o5: O5, o6: O6, o7: O7, o8: O8, o9: O9,
   t1: T1, t2: T2, t3: T3, t31: T31, t4: T4s, t5: T5,
   table: Table, draw: Draw, card: CardPlay, trace: Trace, story: Story, round: RoundScreen,
   shelf: Shelf, insight: InsightScreen, book: Book, prof: Profile, hist: History, wallet: Wallet, room: Room, emo: Emo,
+  gabil: Rubrika,
 };
 
 /** Куда ведёт «назад» (кнопка Android и жест) */
@@ -75,7 +77,7 @@ export default function App() {
   const [fontsReady] = useFonts(FONTS);
   const s = useStore();
   /* сначала прогресс с устройства, потом вход Google (в вебе сессия приходит после возврата со страницы Google) */
-  useEffect(() => { let off = () => {}; load().then(() => { off = onAccount(setAccount); openGift(); hideSplash(); }); return () => off(); }, []);
+  useEffect(() => { let off = () => {}; load().then(() => { if (Platform.OS === 'web' && !/#app/.test(String(globalThis.location?.hash))) go({ scr: 'gabil' }); off = onAccount(setAccount); openGift(); hideSplash(); }); return () => off(); }, []);
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', backTarget);
@@ -92,7 +94,7 @@ export default function App() {
         <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 440 : undefined, backgroundColor: C.night, overflow: 'hidden' }}>
           <Scr key={key} />
           <ToastHost />
-          {Platform.OS === 'web' ? <DevMap /> : null}
+          {Platform.OS === 'web' && s.v.scr !== 'gabil' ? <DevMap /> : null}
         </View>
       </View>
     </SafeAreaProvider>
