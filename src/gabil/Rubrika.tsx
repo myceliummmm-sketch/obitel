@@ -36,7 +36,7 @@ function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
 
 function Shelf({ title, lead, sub, list, open }: { title: string; lead?: React.ReactNode; sub: string; list: Deck[]; open: (d: Deck) => void }) {
   return (
-    <View style={{ gap: S.s2, marginTop: S.s6 }}>
+    <View style={{ gap: S.s2, marginTop: S.s4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s3 }}>
         {lead}
         <View style={{ flex: 1 }}>
@@ -105,23 +105,31 @@ export function Rubrika() {
   const go = (d: Deck) => setOpen(d.id);
   return (
     <Screen>
-      <Head kick="МОЙ СТОЛ · ГАБИЛ" title={'Колоды и механики'} />
-      <Txt style={[T.caption, { color: C.text2, marginTop: S.s2 }]}>{DECKS.length} колод · {MECHS.length} механик · тап по рубашке — паспорт</Txt>
-      <View style={{ flexDirection: 'row', gap: S.s2, marginTop: S.s4 }}>
-        <Chip title="Герои" on={mode === 'h'} onPress={() => setMode('h')} />
-        <Chip title="Механики" on={mode === 'm'} onPress={() => setMode('m')} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
+        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>Колоды <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{vis.length}/{all.length}</Txt></Txt>
+        <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 3 }}>
+          {([['h', 'Герои'], ['m', 'Механики']] as const).map(([k, l]) => (
+            <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: mode === k ? C.night : C.cream }}>{l}</Txt>
+            </Pressable>
+          ))}
+        </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: S.s2, marginTop: S.s3, flexWrap: 'wrap' }}>
-        {STS.map((k) => (
-          <Chip key={k} title={`${k} · ${all.filter((d) => d.st === k).length}`} on={flt.includes(k)}
-            onPress={() => setFlt(flt.includes(k) ? flt.filter((x) => x !== k) : [...flt, k])}
-            icon={<View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: ST_COL[k] }} />} />
-        ))}
+      <View style={{ flexDirection: 'row', gap: 6, marginTop: S.s2 }}>
+        {STS.map((k) => {
+          const on = flt.includes(k);
+          return (
+            <Pressable key={k} onPress={() => setFlt(on ? flt.filter((x) => x !== k) : [...flt, k])}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: R.pill, borderWidth: 1, borderColor: on ? ST_COL[k] : 'rgba(246,234,214,0.14)', backgroundColor: on ? ST_COL[k] + '33' : 'transparent' }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ST_COL[k] }} />
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>{k} {all.filter((d) => d.st === k).length}</Txt>
+            </Pressable>
+          );
+        })}
       </View>
-      {flt.length ? <Txt style={[T.caption, { color: C.text2, marginTop: S.s2 }]}>Фильтр: {flt.join(', ')} · тап ещё раз — снять</Txt> : null}
       {mode === 'h'
         ? HERO_ORDER.map((h) => (
-          by(h).length ? <Shelf key={h} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={44} />} list={by(h)} open={go} /> : null
+          by(h).length ? <Shelf key={h} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /> : null
         ))
         : MECHS.map((m) => {
           const list = vis.filter((d) => d.m.includes(m.id));
