@@ -104,7 +104,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   return (
     <Screen house={d.h}>
       <Top back={close} kick={`${d.name.replace('­', '').toUpperCase()} ${verOf(d.id)} · ${HERO_NAME[d.h].toUpperCase()}`} kickColor={HOUSE_THEME[d.h].label} />
-      {c && c.m === 'kino' ? <KinoCard key={i} done={(v) => { setRates([...rates, v]); setI(i + 1); }} /> : c ? <CardChat key={i} d={d} c={c} seed={i + 7} done={(v) => { setRates([...rates, v]); setI(i + 1); }} /> : (
+      {c && c.m === 'kino' ? <KinoCard key={i} done={(v) => { setRates([...rates, v]); if (i + 1 >= list.length) close(); else setI(i + 1); }} /> : c ? <CardChat key={i} d={d} c={c} seed={i + 7} done={(v) => { setRates([...rates, v]); if (i + 1 >= list.length) close(); else setI(i + 1); }} /> : (
         <View style={{ marginTop: S.s8, gap: S.s4 }}>
           <Txt style={[T.title, { color: C.cream }]}>Колода пройдена</Txt>
           <Txt style={[T.body, { color: C.text2 }]}>👍 {rates.filter((r) => r === 'up').length} · 👎 {rates.filter((r) => r === 'down').length}</Txt>
