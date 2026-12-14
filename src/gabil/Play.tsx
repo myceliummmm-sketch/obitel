@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { C, F, HOUSE_THEME, R, S, T } from '../theme';
 import { Avatar, Button, Chip, Field, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
-import { HERO_NAME, MECH, type Deck } from './data';
+import { HERO_NAME, MECH, verOf, type Deck } from './data';
 import CARDS from './cards.json';
 import { KinoCard } from './Kino';
 
@@ -103,7 +103,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   const c = list[i];
   return (
     <Screen house={d.h}>
-      <Top back={close} kick={`${d.name.replace('­', '').toUpperCase()} · ${HERO_NAME[d.h].toUpperCase()}`} kickColor={HOUSE_THEME[d.h].label} prog={[list.length, Math.min(i + 1, list.length)]} />
+      <Top back={close} kick={`${d.name.replace('­', '').toUpperCase()} ${verOf(d.id)} · ${HERO_NAME[d.h].toUpperCase()}`} kickColor={HOUSE_THEME[d.h].label} />
       {c && c.m === 'kino' ? <KinoCard key={i} done={(v) => { setRates([...rates, v]); setI(i + 1); }} /> : c ? <CardChat key={i} d={d} c={c} seed={i + 7} done={(v) => { setRates([...rates, v]); setI(i + 1); }} /> : (
         <View style={{ marginTop: S.s8, gap: S.s4 }}>
           <Txt style={[T.title, { color: C.cream }]}>Колода пройдена</Txt>

@@ -5,7 +5,7 @@ import { C, F, HOUSE_THEME, R, S, T, type HouseId } from '../theme';
 import { HERO } from '../assets';
 import { Avatar, Button, Chip, Head, Kicker, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
-import { DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
+import { BUILD, VERSIONS, verOf, DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
 import { useStatus } from './cloud';
 import { Play, deckCards } from './Play';
 import { MechList, MechPage } from './Mechs';
@@ -26,6 +26,7 @@ function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
           <View style={{ flex: 1 }} />
           {d.ask ? <Txt style={{ fontFamily: F.sansBold, fontSize: 12, color: C.peach }}>?</Txt> : null}
           {d.paid ? <Txt style={{ fontFamily: F.sansBold, fontSize: 10, color: t.label, letterSpacing: 1 }}>PRO</Txt> : null}
+          {VERSIONS[d.id] ? <Txt style={{ fontFamily: F.sansBold, fontSize: 10, color: C.peach, marginLeft: 4 }}>{verOf(d.id)}</Txt> : null}
         </View>
         <Image source={HERO[d.h].fl} style={{ width: 54, height: 54, marginTop: 4, opacity: 0.95 }} resizeMode="contain" />
         <View style={{ flex: 1, justifyContent: 'center' }}>
@@ -59,7 +60,7 @@ function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt
   const [msg, setMsg] = useState('');
   return (
     <Screen house={d.h} foot={<Button title={d.cards ? 'Играть · ' + d.cards + ' карт' : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
-      <Top back={close} kick={'ПАСПОРТ · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + ' карт'} kickColor={t.label} />
+      <Top back={close} kick={'ПАСПОРТ · ' + verOf(d.id) + ' · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + ' карт'} kickColor={t.label} />
       <View style={{ flexDirection: 'row', gap: S.s3, alignItems: 'center', marginTop: S.s2 }}>
         <Avatar h={d.h} size={40} />
         <Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 32, color: C.cream, flex: 1 }}>{d.name}{d.ask ? ' ?' : ''}{d.paid ? ' · PRO' : ''}</Txt>
@@ -94,6 +95,13 @@ function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt
           <Txt style={[T.body, { color: C.text2, marginTop: S.s2 }]}>{d.m.map((id) => MECH[id].name).join(' · ')}</Txt>
         </>
       )}
+      <Kicker color={t.label} style={{ marginTop: S.s6 }}>ВЕРСИИ</Kicker>
+      {(VERSIONS[d.id] || [{ v: 'v0', date: '—', what: 'черновик идеи' }]).map((x, i) => (
+        <View key={x.v} style={{ flexDirection: 'row', gap: S.s3, marginTop: S.s2, opacity: i ? 0.55 : 1 }}>
+          <Txt style={{ fontFamily: F.sansBold, fontSize: 13, color: i ? C.text2 : C.peach, width: 38 }}>{x.v}</Txt>
+          <Txt style={[T.caption, { color: C.cream, flex: 1 }]}>{x.date} · {x.what}{i ? ' · устарело' : ''}</Txt>
+        </View>
+      ))}
       {msg ? <Txt style={[T.caption, { color: C.peach, marginTop: S.s4, textAlign: 'center' }]}>{msg}</Txt> : null}
       <View style={{ height: S.s8 }} />
     </Screen>
@@ -118,7 +126,7 @@ export function Rubrika() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
-        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
+        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 11, color: C.text2 }}>сборка {BUILD} </Txt><Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
         <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 3 }}>
           {([['h', 'Герои'], ['m', 'Механики']] as const).map(([k, l]) => (
             <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
