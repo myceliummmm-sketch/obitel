@@ -1,10 +1,10 @@
 /** Габил: колода «Чувства» — угадайка из комнаты «Духи чувств» (карты и механика Паши): 8 простых + 28 сложных. */
-import React, { useMemo, useState } from 'react';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import { C, F, S } from '../theme';
-import { EMO, EMO_BY, MINE, type EmoId } from '../content/rooms/emo';
+import { EMO, EMO_BY, ME, MINE, oppHint, type EmoId } from '../content/rooms/emo';
 import { COMPLEX, FORCES } from '../content/emoDeck';
-import { ComplexBack, ComplexFront, DropGrid, LoseStamp, PlayCard, SimpleFront, Tries } from '../screens/Emo';
+import { CardGlow, Chips, ComplexBack, ComplexFront, DropGrid, Hint, LoseStamp, PickGlow, PlayCard, Q, SimpleFront, Tries, useCardSize } from '../screens/Emo';
 import { Button, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
 import { doneOf, markDone } from './progress';
@@ -14,85 +14,87 @@ const mix = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q
 const ITEMS_N = EMO.length + COMPLEX.length;
 const deal = (): Item[] => [...mix(EMO.map((e) => ({ kind: 'simple' as const, id: e.id }))), ...mix(COMPLEX.map((_, i) => ({ kind: 'complex' as const, i })))];
 
-function Simple({ id, W, cw, ch, done }: { id: EmoId; W: number; cw: number; ch: number; done: (r: 0 | 1 | 2) => void }) {
+function Simple({ id, done }: { id: EmoId; done: () => void }) {
   const e = EMO_BY[id];
+  const { W, cw, ch } = useCardSize(1.05, 0.36);
   const [miss, setMiss] = useState<EmoId[]>([]);
+  const [flash, setFlash] = useState<EmoId[]>([]);
   const [res, setRes] = useState<0 | 1 | 2 | null>(null);
-  const [flip, setFlip] = useState(false);
-  const [mine, setMine] = useState<number | null>(null);
+  const [mine, setMine] = useState<number | undefined>();
   const pick = (x: EmoId) => {
     if (res != null) return;
     if (x === id) { setRes(miss.length ? 1 : 0); return; }
+    setFlash([x]); setTimeout(() => setFlash([]), 650);
     const m = [...miss, x]; setMiss(m);
-    if (m.length >= 3) setTimeout(() => setRes(2), 400);
+    if (m.length >= 3) setTimeout(() => setRes(2), 450);
   };
   const open = res != null;
   const last = miss[miss.length - 1];
-  const f = FORCES[id];
+  const hint = open ? (res === 2 ? `Попытки закончились. Это ${e.name.toLowerCase()}.` : 'Точно. Цвет растёкся по карте.') : last ? `Не «${EMO_BY[last].name}». ${oppHint(id)}` : '';
   return (
-    <>
-      <Pressable disabled={!open} onPress={() => setFlip(!flip)} style={{ alignSelf: 'center' }}>
-        <PlayCard w={cw} h={ch} color={e.color} labels={['простое чувство', 'три силы']} name={e.name} fog={!open} open={open} flipped={flip}
-          front={<SimpleFront e={e} lit={open && res !== 2} w={cw} />}
-          back={<View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>{f.map((w, k) => <Txt key={w} style={{ fontFamily: F.serif, fontSize: 18 + k * 5, color: C.cream, textAlign: 'center', opacity: 0.6 + k * 0.2 }}>{w}</Txt>)}</View>} />
-        {res === 2 && !flip ? <LoseStamp /> : null}
-      </Pressable>
-      <Txt style={{ fontFamily: F.sans, fontSize: 14, color: C.text2, textAlign: 'center', minHeight: 20 }}>
-        {open ? (res === 2 ? `Это ${e.name.toLowerCase()}. Тапни карту — три силы.` : 'Точно! Тапни карту — три силы.') : last ? `Не «${EMO_BY[last].name}».` : 'Какое это чувство?'}
-      </Txt>
-      {open ? (
-        <>
-          <Txt style={{ fontFamily: F.serif, fontSize: 22, color: C.cream, textAlign: 'center' }}>Как это чувство живёт в тебе?</Txt>
-          <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
-            {MINE.map((m, j) => (
-              <Pressable key={m} onPress={() => setMine(j)} style={({ hovered }: any) => ({ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: mine === j || hovered ? e.color : 'rgba(246,234,214,0.3)', backgroundColor: mine === j ? e.color + '44' : 'transparent' })}>
-                <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, color: C.cream }}>{m}</Txt>
-              </Pressable>
-            ))}
-          </View>
-          <Button title="Готово" disabled={mine == null} onPress={() => done(res!)} />
-        </>
-      ) : (
-        <><Tries left={3 - miss.length} /><DropGrid W={W} bad={miss} onTap={pick} /></>
-      )}
-    </>
+    <Shell2 foot={open ? <Button title="Готово" disabled={mine == null} onPress={done} /> : undefined}>
+      {open ? null : <Tries left={3 - miss.length} />}
+      <View style={{ alignSelf: 'center' }}>
+        <PlayCard w={cw} h={ch} color={e.color} labels={['простое чувство', 'три силы']} name={e.name} fog={!open} open={open}
+          trace={mine != null ? MINE[mine] : undefined} front={<SimpleFront e={e} lit={open && res !== 2} w={cw} />} />
+        <CardGlow tone={res === 2 ? null : res != null ? 'ok' : miss.length ? 'bad' : null} n={miss.length} />
+        {res === 2 ? <LoseStamp /> : null}
+      </View>
+      {hint ? <Hint t={hint} ok={open && res !== 2} /> : null}
+      <Q t={open ? 'Как это чувство живёт в тебе?' : 'Какое это чувство?'} />
+      {open
+        ? <Chips opts={MINE} value={mine} color={e.color} onPick={setMine} />
+        : <PickGlow on={!miss.length}><DropGrid W={W - 8} bad={miss} flash={flash} onTap={pick} /></PickGlow>}
+    </Shell2>
   );
 }
 
-function Complex({ i, W, cw, ch, done }: { i: number; W: number; cw: number; ch: number; done: (r: 0 | 1 | 2) => void }) {
+function Complex({ i, done }: { i: number; done: () => void }) {
   const c = COMPLEX[i];
-  const color = useMemo(() => EMO_BY[c.mix[0]].color, [c]);
-  const [sel, setSel] = useState<EmoId[]>([]);
+  const { W, cw, ch } = useCardSize(1.1);
+  const color = EMO_BY[c.mix[0]].color;
+  const [pick, setPick] = useState<EmoId[]>([]);
+  const [flash, setFlash] = useState<EmoId[]>([]);
   const [tries, setTries] = useState(0);
-  const [bad, setBad] = useState<EmoId[]>([]);
-  const [res, setRes] = useState<0 | 1 | 2 | null>(null);
-  const tap = (x: EmoId) => {
-    if (res != null) return;
-    const s = sel.includes(x) ? sel.filter((y) => y !== x) : [...sel, x].slice(-2);
-    setSel(s);
-    if (s.length < 2) return;
-    const ok = s.every((y) => c.mix.includes(y));
-    if (ok) { setRes(tries ? 1 : 0); return; }
-    const t = tries + 1; setTries(t); setBad(s.filter((y) => !c.mix.includes(y)));
-    setTimeout(() => setSel([]), 500);
-    if (t >= 3) setTimeout(() => setRes(2), 500);
+  const [hint, setHint] = useState('');
+  const [open, setOpen] = useState(false);
+  const [flip, setFlip] = useState(false);
+  const [me, setMe] = useState<number | undefined>();
+  const finish = (t: string) => { setHint(t); setOpen(true); setTimeout(() => setFlip(true), 800); };
+  const tap = (q: EmoId) => {
+    if (open) return;
+    if (pick.includes(q)) { setPick(pick.filter((x) => x !== q)); return; }
+    const p = [...pick, q]; setPick(p);
+    if (p.length < 2) return;
+    const hit = p.filter((x) => c.mix.includes(x)).length;
+    if (hit === 2) { finish('Точно. Карта перевернулась.'); return; }
+    setFlash(p); setTimeout(() => setFlash([]), 650);
+    if (tries === 0) { setTries(1); setHint(hit === 1 ? 'Одна капля верная. Ищи вторую!' : 'Обе мимо. Перечитай пример на карте!'); setTimeout(() => setPick([]), 420); return; }
+    finish('Вот из чего оно сложено.');
   };
-  const open = res != null;
   return (
-    <>
-      <View style={{ alignSelf: 'center' }}>
-        <PlayCard w={cw} h={ch} color={color} labels={['сложное чувство', 'рецепт']} name={c.name} open={open} flipped={open}
-          front={<ComplexFront c={c} hideDesc={false} />} back={<ComplexBack c={c} />} />
-        {res === 2 ? <LoseStamp /> : null}
-      </View>
-      <Txt style={{ fontFamily: F.sans, fontSize: 14, color: C.text2, textAlign: 'center', minHeight: 20 }}>
-        {open ? (res === 2 ? 'Попытки кончились — вот рецепт.' : 'Точно, вот рецепт.') : c.conflict ? 'Это конфликт: из каких двух противоположностей?' : 'Из каких двух простых чувств? Тапни две капли.'}
-      </Txt>
-      {open ? <Button title="Готово" onPress={() => done(res!)} /> : (
-        <><Tries left={3 - tries} /><DropGrid W={W} sel={sel} bad={bad} onTap={tap} /></>
+    <Shell2 foot={flip ? <Button title="Готово" disabled={me == null} onPress={done} /> : undefined}>
+      <PlayCard w={cw} h={ch} color={color} labels={[c.conflict ? 'две противоположности' : 'сложное чувство', 'из двух чувств']} name={c.name}
+        open={open} flipped={flip} trace={me != null ? ME[me] : undefined} front={<ComplexFront c={c} hideDesc={!open} />} back={<ComplexBack c={c} />} />
+      {hint ? <Hint t={hint} ok={open} /> : null}
+      {!flip ? (
+        <>
+          <Q t="Из каких двух чувств оно сложено?" />
+          <DropGrid W={W} sel={pick} good={open ? c.mix : undefined} off={open} flash={flash} onTap={tap} />
+        </>
+      ) : (
+        <>
+          <Q t="Узнаёшь в себе?" />
+          <Chips opts={ME} value={me} color={color} onPick={setMe} />
+        </>
       )}
-    </>
+    </Shell2>
   );
+}
+
+/** каркас как у Паши: контент по центру, кнопка внизу */
+function Shell2({ foot, children }: { foot?: React.ReactNode; children: React.ReactNode }) {
+  return <View style={{ gap: 14 }}>{children}{foot ? <View style={{ marginTop: 6 }}>{foot}</View> : null}</View>;
 }
 
 const keyOf = (it: Item) => (it.kind === 'simple' ? it.id : 'c' + it.i);
@@ -104,9 +106,6 @@ const drawOne = (): Item => {
 };
 
 export function FeelDeck({ title, close }: { title: string; close: () => void }) {
-  const { width } = useWindowDimensions();
-  const W = Math.min(width, 440) - 32;
-  const cw = Math.min(W * 0.78, 300), ch = cw * 1.25;
   const [it] = useState(drawOne);
   const n = doneOf('zen-feel').length;
   const fin = () => { markDone('zen-feel', keyOf(it)); close(); };
@@ -115,8 +114,8 @@ export function FeelDeck({ title, close }: { title: string; close: () => void })
       <Top back={close} kick={`${title.toUpperCase()} · ${Math.min(n + 1, ITEMS_N)} ИЗ ${ITEMS_N}`} />
       <View style={{ gap: S.s3 }}>
         {it.kind === 'simple'
-          ? <Simple id={it.id} W={W} cw={cw} ch={ch} done={fin} />
-          : <Complex i={it.i} W={W} cw={cw} ch={ch} done={fin} />}
+          ? <Simple id={it.id} done={fin} />
+          : <Complex i={it.i} done={fin} />}
       </View>
       <View style={{ height: S.s8 }} />
     </Screen>

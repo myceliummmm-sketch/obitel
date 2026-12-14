@@ -174,7 +174,7 @@ function Pulse({ children }: { children: React.ReactNode }) {
 }
 
 /** подсветка места выбора: пульсирующая рамка вокруг вариантов, пока игрок ещё не выбрал */
-function PickGlow({ on, children }: { on: boolean; children: React.ReactNode }) {
+export function PickGlow({ on, children }: { on: boolean; children: React.ReactNode }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!on) { v.setValue(0); return; }
@@ -241,8 +241,8 @@ function Beat({ f, next, leave }: { f: Extract<EmoFrame, { t: 'beat' }> } & Nav)
 
 /* ---------- игровая карта: прототип «Игровая карта» и спека e1327 (30.11) ---------- */
 const INK = 'rgba(214,180,112,0.5)';
-const Q = ({ t }: { t: string }) => <Txt style={[T.question, { textAlign: 'center' }]}>{t}</Txt>;
-const Hint = ({ t, ok }: { t: string; ok?: boolean }) => (
+export const Q = ({ t }: { t: string }) => <Txt style={[T.question, { textAlign: 'center' }]}>{t}</Txt>;
+export const Hint = ({ t, ok }: { t: string; ok?: boolean }) => (
   <Soft key={t}><Txt style={[T.body, { fontSize: 19, lineHeight: 26, textAlign: 'center', color: ok ? '#9fd8b0' : C.peach }]}>{t}</Txt></Soft>
 );
 function useShake() {
@@ -389,7 +389,7 @@ export function DropGrid({ W, sel, bad, good, off, onTap, flash }: { W: number; 
   );
 }
 /** ход «Моё»: один тап после хода — это след в профиле */
-function Chips<T extends string>({ opts, value, color, onPick }: { opts: readonly T[]; value?: number; color: string; onPick: (i: number) => void }) {
+export function Chips<T extends string>({ opts, value, color, onPick }: { opts: readonly T[]; value?: number; color: string; onPick: (i: number) => void }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
       {opts.map((m, q) => {
@@ -405,7 +405,7 @@ function Chips<T extends string>({ opts, value, color, onPick }: { opts: readonl
     </View>
   );
 }
-function useCardSize(k = 1.05, share = 0.44) {
+export function useCardSize(k = 1.05, share = 0.44) {
   const { width, height } = useWindowDimensions();
   const W = Math.min(width, 520) - (COMPACT ? 32 : 40);
   const cw = Math.min(W, height * share / k);
@@ -428,7 +428,7 @@ export function Tries({ left }: { left: number }) {
   );
 }
 /** рамка карты загорается: красным при ошибке (вспышка), зелёным при верном ответе (остаётся) */
-function CardGlow({ tone, n }: { tone: 'bad' | 'ok' | null; n: number }) {
+export function CardGlow({ tone, n }: { tone: 'bad' | 'ok' | null; n: number }) {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!tone) { a.setValue(0); return; }
