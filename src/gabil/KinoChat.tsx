@@ -7,7 +7,8 @@ import { C, F, HOUSE_THEME, R, S, T } from '../theme';
 import { HERO } from '../assets';
 import { Back } from '../ui/kit';
 import { Txt } from '../ui/text';
-import { Steps3, Wheel } from '../screens/Emo';
+import { Steps3 } from '../screens/Emo';
+import { WheelH } from './WheelH';
 import { EMO_BY, type EmoId } from '../content/rooms/emo';
 import { FILMS, type Film } from './Kino';
 
@@ -141,7 +142,8 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
   })(); }, []);
 
   const nextFilm = (e: EmoId, n: 'stay' | 'out') => {
-    const pool = [...FILMS.filter((f) => f.e.includes(e) && f.need === n), ...FILMS.filter((f) => f.e.includes(e) && f.need !== n), ...FILMS];
+    const base = FILMS.filter((f) => !f.rare);
+    const pool = [...base.filter((f) => f.e.includes(e) && f.need === n), ...base.filter((f) => f.e.includes(e) && f.need !== n), ...base];
     return pool.find((f) => !seen.current.includes(f.t)) || null;
   };
   const showFilm = async (e: EmoId, n: 'stay' | 'out', again?: boolean) => {
@@ -165,8 +167,18 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
     widget('need');
   };
   const onNeed = async (n: 'stay' | 'out') => {
-    setNeed(n); setAsk(null); me(n === 'stay' ? 'Побыть в этом' : 'Стать легче');
+    setNeed(n); setAsk(null); me(n === 'stay' ? 'Прожить это чувство' : 'Переключиться на другое');
     await showFilm(emo!, n);
+  };
+  const onRare = async () => {
+    setAsk(null); me('Я киноман — удиви меня');
+    const r = FILMS.filter((f) => f.rare && !seen.current.includes(f.t));
+    const f = r.find((x) => x.e.includes(emo!)) || r[0];
+    if (!f) { await say('Редкие на сегодня закончились. Ночью я соберу настоящую полку киномана.'); widget('seen'); return; }
+    seen.current.push(f.t); setFilm(f);
+    await say('Тогда держи не из подборок — его знают немногие.');
+    push({ k: 'w', id: 'ticket:' + f.t }); await wait(500);
+    widget('seen');
   };
   const onSeen = async (known: boolean) => {
     setAsk(null); me(known ? 'Уже знаю этот' : 'Новый для меня');
@@ -194,13 +206,13 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
   const e = emo ? EMO_BY[emo] : null;
   const renderW = (id: string, i: number) => {
     const live = ask === id && i === msgs.length - 1 - msgs.slice().reverse().findIndex((m) => m.k === 'w' && m.id === id);
-    if (id === 'wheel') return <Rise><View style={{ alignItems: 'center', opacity: live ? 1 : 0.9 }}><Wheel size={300} on={emo} onPick={live ? onWheel : undefined} /></View></Rise>;
+    if (id === 'wheel') return <Rise><View style={{ alignItems: 'center', opacity: live ? 1 : 0.9 }}><WheelH size={300} on={emo} onPick={live ? onWheel : undefined} /></View></Rise>;
     if (id === 'ladder' && e) return <Rise><View style={{ alignItems: 'center' }}><Steps3 color={e.color} words={e.steps} lit h={200} level={lvl} onLevel={live ? onLadder : undefined} /></View></Rise>;
     if (id === 'need' && e) return <NeedCards e={e} live={live} chosen={need} onPick={onNeed} />;
     if (id.startsWith('ticket:') && e) { const f = FILMS.find((x) => x.t === id.slice(7)); return f ? <Ticket film={f} e={e} /> : null; }
     if (id.startsWith('fact:') && film) return <Fact text={film.facts[+id.slice(5)]} />;
     if (!live) return null;
-    if (id === 'seen') return <Rise><View style={{ flexDirection: 'row', gap: 10, marginLeft: 38 }}><Pick wide title="Уже знаю этот" onPress={() => onSeen(true)} /><Pick wide title="Новый для меня" onPress={() => onSeen(false)} /></View></Rise>;
+    if (id === 'seen') return <Rise><View style={{ gap: 10, marginLeft: 38 }}><View style={{ flexDirection: 'row', gap: 10 }}><Pick wide title="Уже знаю этот" onPress={() => onSeen(true)} /><Pick wide title="Новый для меня" onPress={() => onSeen(false)} /></View><Pick tone="peach" title="Я киноман — удиви меня" onPress={onRare} /></View></Rise>;
     if (id === 'want') return <Rise><View style={{ flexDirection: 'row', gap: 10, marginLeft: 38 }}><Pick wide tone="peach" title="Хочу посмотреть" onPress={() => onWant(true)} /><Pick wide title="Не сейчас" onPress={() => onWant(false)} /></View></Rise>;
     if (id === 'rate') return <Rise><View style={{ flexDirection: 'row', gap: 10, marginLeft: 38 }}><Pick wide title="В точку" onPress={() => onRate(true)} /><Pick wide title="Мимо" onPress={() => onRate(false)} /></View></Rise>;
     if (id === 'end') return <Rise><View style={{ marginLeft: 38 }}><Pick tone="peach" title="К колодам" onPress={close} /></View></Rise>;
@@ -249,8 +261,8 @@ function NeedCards({ e, live, chosen, onPick }: { e: (typeof EMO_BY)[EmoId]; liv
                   <G stroke="#f6d36b" strokeWidth={6} strokeLinecap="round">{['M100 22 V38', 'M100 162 V178', 'M22 100 H38', 'M162 100 H178', 'M45 45 L56 56', 'M144 144 L155 155', 'M45 155 L56 144', 'M144 56 L155 45'].map((d) => <Path key={d} d={d} />)}</G>
                 </Svg>
               )}
-              <Txt style={{ fontFamily: F.serif, fontSize: 26, lineHeight: 28, color: top ? CREAM : INK }}>{top ? 'Побыть в этом' : 'Стать легче'}</Txt>
-              <Txt style={{ fontFamily: F.sans, fontSize: 12, lineHeight: 16, color: top ? '#d6e0f7' : '#3a2618', marginTop: 4 }}>{top ? 'Фильм, который чувствует вместе с тобой' : 'После него улыбаешься и хочется позвонить близким'}</Txt>
+              <Txt style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 23, color: top ? CREAM : INK }}>{top ? 'Прожить это чувство' : 'Переключиться на другое'}</Txt>
+              <Txt style={{ fontFamily: F.sans, fontSize: 12, lineHeight: 16, color: top ? '#d6e0f7' : '#3a2618', marginTop: 4 }}>{top ? 'Фильм, который проживёт его вместе с тобой' : 'Фильм, после которого внутри станет по-другому'}</Txt>
             </Pressable>
           );
         })}
