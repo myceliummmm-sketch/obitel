@@ -7,7 +7,7 @@ import { C, F, HOUSE_THEME, R, S, T } from '../theme';
 import { HERO } from '../assets';
 import { Back } from '../ui/kit';
 import { Txt } from '../ui/text';
-import { Steps3 } from '../screens/Emo';
+import { Steps3H as Steps3 } from './Steps3H';
 import { WheelH } from './WheelH';
 import { EMO_BY, type EmoId } from '../content/rooms/emo';
 import { FILMS, type Film } from './Kino';
@@ -181,7 +181,7 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
     widget('seen');
   };
   const onSeen = async (known: boolean) => {
-    setAsk(null); me(known ? 'Уже знаю этот' : 'Новый для меня');
+    setAsk(null); me(known ? 'Уже знаю этот' : 'Смотрю!');
     if (known) { await showFilm(emo!, need!, true); return; }
     const f = film!;
     await say('Сцена, ради которой стоит смотреть:');
@@ -212,7 +212,7 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
     if (id.startsWith('ticket:') && e) { const f = FILMS.find((x) => x.t === id.slice(7)); return f ? <Ticket film={f} e={e} /> : null; }
     if (id.startsWith('fact:') && film) return <Fact text={film.facts[+id.slice(5)]} />;
     if (!live) return null;
-    if (id === 'seen') return <Rise><View style={{ gap: 10, marginLeft: 38 }}><View style={{ flexDirection: 'row', gap: 10 }}><Pick wide title="Уже знаю этот" onPress={() => onSeen(true)} /><Pick wide title="Новый для меня" onPress={() => onSeen(false)} /></View><Pick tone="peach" title="Я киноман — удиви меня" onPress={onRare} /></View></Rise>;
+    if (id === 'seen') return <Rise><View style={{ gap: 10, marginLeft: 38 }}><View style={{ flexDirection: 'row', gap: 10 }}><Pick wide title="Уже знаю этот" onPress={() => onSeen(true)} /><Pick wide title="Смотрю!" onPress={() => onSeen(false)} /></View><Pick tone="peach" title="Я киноман — удиви меня" onPress={onRare} /></View></Rise>;
     if (id === 'want') return <Rise><View style={{ flexDirection: 'row', gap: 10, marginLeft: 38 }}><Pick wide tone="peach" title="Хочу посмотреть" onPress={() => onWant(true)} /><Pick wide title="Не сейчас" onPress={() => onWant(false)} /></View></Rise>;
     if (id === 'rate') return <Rise><View style={{ flexDirection: 'row', gap: 10, marginLeft: 38 }}><Pick wide title="В точку" onPress={() => onRate(true)} /><Pick wide title="Мимо" onPress={() => onRate(false)} /></View></Rise>;
     if (id === 'end') return <Rise><View style={{ marginLeft: 38 }}><Pick tone="peach" title="К колодам" onPress={close} /></View></Rise>;
