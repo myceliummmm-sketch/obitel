@@ -9,9 +9,10 @@ import * as Haptics from 'expo-haptics';
 import { C, COMPACT, F, HOUSE_THEME, T, TINY } from '../theme';
 import { ART } from '../assets';
 import {
-  EFRAMES, EMO, EMO_BY, GUESS, LADDER_MAIN, LADDER_MORE, LEVELS, MOTTO, STORIES, WARM, YOU_SAY, emoResult, islandNo, missHint,
-  type EmoFrame, type EmoId,
+  EFRAMES, EMO, EMO_BY, GUESS, LADDER_MAIN, LADDER_MORE, LEVELS, MINE, MOTTO, STORIES, WARM, YOU_SAY, ME, emoResult, islandNo, oppHint,
+  type EmoFrame, type EmoId, type Story,
 } from '../content/rooms/emo';
+import { COMPLEX, type Complex } from '../content/emoDeck';
 import { emoSet, finishEmo, get, go, useStore } from '../state/store';
 import { track } from '../state/track';
 import { tx } from '../content/text';
@@ -62,7 +63,7 @@ function EFrame({ f, next, leave }: { f: EmoFrame } & Nav) {
     case 'guess': return <Guess next={next} leave={leave} />;
     case 'wheel': return <WheelQ q={f.q} next={next} leave={leave} />;
     case 'ladder': return <LadderStep emo={LADDER_MAIN[f.i]} kick={f.kick} next={next} leave={leave} />;
-    case 'more': return <More next={next} leave={leave} />;
+    case 'more': return f.what === 'story' ? <MoreStory next={next} leave={leave} /> : <More next={next} leave={leave} />;
     case 'story': return <StoryStep i={f.i} next={next} leave={leave} />;
     case 'board': return <Board stage={f.stage} next={next} leave={leave} />;
     case 'you': return <You next={next} leave={leave} />;
@@ -155,34 +156,23 @@ function Cover({ next, leave }: Nav) {
 function Promise({ f, next, leave }: { f: Extract<EmoFrame, { t: 'promise' }> } & Nav) {
   const { height } = useWindowDimensions();
   const h = Math.min(260, height * 0.3);
+  /* 2/3: ступени крупнее, текст внизу */
+  const hs = Math.min(400, height * 0.44);
   const last = f.n === 3;
   return (
     <Shell leave={leave} kick={f.kick} bg={`emo-1-0${f.n + 1}`} foot={<Button title={last ? 'Войти' : 'Дальше →'} icon={last ? <KeyIcon size={18} color={C.night} /> : undefined} onPress={next} />}>
       <Spacer />
-      <View style={{ height: h, alignItems: 'center', justifyContent: 'center' }}>
-        {f.n === 1 ? <FogDrops w={Math.min(320, h * 1.3)} /> : f.n === 2 ? <Steps3 color="#e2523f" words={['раздражение', 'гнев', 'ярость']} lit h={h * 0.8} /> : <Flask a="#f2c94c" b="#5b84dc" size={h * 0.85} mix />}
-      </View>
+      {/* 1/3 и 3/3: предмет уже на арте (круг чувств, колба) — рисуем только ступени 2/3; текст внизу */}
+      {f.n !== 2 ? null : <View style={{ height: f.n === 2 ? hs : h, alignItems: 'center', justifyContent: 'center' }}>
+        {f.n === 2 ? <Steps3 color="#e2523f" words={['раздражение', 'гнев', 'ярость']} lit h={hs} /> : <Flask a="#f2c94c" b="#5b84dc" size={h * 0.85} mix />}
+      </View>}
       <Floaty delay={250} style={{ gap: 8 }}>
         <Rich s={f.title} style={T.display} accent={{ fontSize: T.display.fontSize, color: '#c8a2ff' }} />
         <Txt style={[T.body, { color: C.text2, fontSize: 17, lineHeight: 24 }]}>{f.text}</Txt>
       </Floaty>
-      <Spacer />
     </Shell>
   );
 }
-/** восемь капель выходят из тумана по очереди */
-function FogDrops({ w }: { w: number }) {
-  const a = useRef(new Animated.Value(0)).current;
-  useEffect(() => { const l = Animated.loop(Animated.timing(a, { toValue: 8, duration: 6400, easing: Easing.linear, useNativeDriver: false })); l.start(); return () => l.stop(); }, []);
-  const [k, setK] = useState(0);
-  useEffect(() => { const id = a.addListener(({ value }) => setK(Math.floor(value))); return () => a.removeListener(id); }, []);
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: w + 36, justifyContent: 'center', gap: 14, padding: 18, borderRadius: 26, backgroundColor: 'rgba(10,8,6,0.78)', borderWidth: 1, borderColor: 'rgba(214,180,112,0.3)' }}>
-      {EMO.map((e, i) => <Drop key={e.id} size={w / 6} color={i === k ? e.color : undefined} dim={i !== k} />)}
-    </View>
-  );
-}
-
 /* ---------- кадры истории ---------- */
 function bgOf(f: { id: string; bg?: string }) {
   if (roomArt('emo-' + f.id)) return 'emo-' + f.id;
@@ -208,106 +198,266 @@ function Beat({ f, next, leave }: { f: Extract<EmoFrame, { t: 'beat' }> } & Nav)
   );
 }
 
+/* ---------- игровая карта: прототип «Игровая карта» и спека e1327 (30.11) ---------- */
+const INK = 'rgba(214,180,112,0.5)';
+const Q = ({ t }: { t: string }) => <Txt style={[T.question, { textAlign: 'center' }]}>{t}</Txt>;
+const Hint = ({ t, ok }: { t: string; ok?: boolean }) => (
+  <Soft key={t}><Txt style={[T.body, { textAlign: 'center', color: ok ? '#9fd8b0' : C.peach }]}>{t}</Txt></Soft>
+);
+function useShake() {
+  const v = useRef(new Animated.Value(0)).current;
+  return {
+    style: { transform: [{ translateX: v.interpolate({ inputRange: [-1, 1], outputRange: [-8, 8] }) }] },
+    run: () => Animated.sequence([0, 1, -1, 1, 0].map((t) => Animated.timing(v, { toValue: t, duration: 60, useNativeDriver: nat }))).start(),
+  };
+}
+/** имя под туманом: размытое пятно той же длины, настоящего слова на экране нет */
+function FogName({ name, fog, color }: { name: string; fog: boolean; color: string }) {
+  return (
+    <Txt accessibilityLabel={fog ? 'название скрыто туманом' : name} numberOfLines={1} adjustsFontSizeToFit
+      style={{ fontFamily: F.serif, fontSize: TINY ? 34 : 42, lineHeight: TINY ? 38 : 46, textAlign: 'center',
+        color: fog ? 'transparent' : '#fff6e6', textShadowColor: fog ? 'rgba(246,234,214,0.6)' : color, textShadowRadius: fog ? 14 : 12, textShadowOffset: { width: 0, height: 0 } }}>
+      {fog ? 'о'.repeat(name.length) : name}
+    </Txt>
+  );
+}
+/**
+ * Карта чувства. Состояния: в тумане (серая, имя размыто) → открыта (цвет растекается кругом от центра — награда)
+ * → оборот (карта переворачивается). След игрока («часто», «замечаю: тихо», «это про меня») — метка внизу карты.
+ */
+function PlayCard({ w, h, color, labels, name, fog, open, flipped, front, back, trace }: {
+  w: number; h: number; color: string; labels: [string, string]; name: string; fog?: boolean; open?: boolean; flipped?: boolean;
+  front?: React.ReactNode; back?: React.ReactNode; trace?: string;
+}) {
+  const spread = useRef(new Animated.Value(open ? 1 : 0)).current;
+  const turn = useRef(new Animated.Value(1)).current;
+  const [side, setSide] = useState(flipped ? 1 : 0);
+  const [turning, setTurning] = useState(false);
+  useEffect(() => { if (open) Animated.timing(spread, { toValue: 1, duration: 1200, easing: Easing.out(Easing.cubic), useNativeDriver: nat }).start(); }, [open]);
+  useEffect(() => {
+    const want = flipped ? 1 : 0;
+    if (want === side) return;
+    setTurning(true);
+    Animated.timing(turn, { toValue: 0, duration: 260, easing: Easing.in(Easing.quad), useNativeDriver: nat }).start(() => {
+      setSide(want);
+      /* в конце кадр без transform — правило Safari */
+      Animated.timing(turn, { toValue: 1, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: nat }).start(() => setTurning(false));
+    });
+  }, [flipped]);
+  const lit = !!open || side === 1;
+  const frame = lit ? color : INK;
+  const corner = (st: object) => <View style={[{ position: 'absolute', width: 8, height: 8, transform: [{ rotate: '45deg' }], backgroundColor: frame }, st]} />;
+  return (
+    <Animated.View style={{ alignSelf: 'center', width: w, height: h, ...(turning ? { transform: [{ scaleX: turn }] } : null) }}>
+      <View style={{ flex: 1, borderRadius: 22, overflow: 'hidden', backgroundColor: '#15110d', borderWidth: 1.5, borderColor: frame,
+        boxShadow: lit ? `0px 0px 34px ${color}77` : '0px 16px 36px rgba(0,0,0,0.55)' }}>
+        {/* цвет растекается кругом от центра (слой без текста) */}
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: w / 2 - w, top: h * 0.5 - w, width: w * 2, height: w * 2, borderRadius: w, backgroundColor: color,
+          opacity: side === 1 ? 0.2 : spread.interpolate({ inputRange: [0, 1], outputRange: [0, 0.24] }),
+          transform: [{ scale: side === 1 ? 1.3 : spread.interpolate({ inputRange: [0, 1], outputRange: [0.04, 1.3] }) }] }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, top: 8, bottom: 8, borderRadius: 16, borderWidth: 1, borderColor: lit ? color + 'aa' : 'rgba(214,180,112,0.28)' }} />
+        {corner({ left: 10, top: 10 })}{corner({ right: 10, top: 10 })}{corner({ left: 10, bottom: 10 })}{corner({ right: 10, bottom: 10 })}
+        <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 18, paddingBottom: trace ? 40 : 18, gap: 6 }}>
+          <Kicker color={lit ? color : C.text2} style={{ fontSize: 10, letterSpacing: 1.6, textAlign: 'center' }}>{labels[side]}</Kicker>
+          <FogName name={name} fog={!!fog && side === 0} color={color} />
+          {side ? back : front}
+        </View>
+        {trace ? (
+          <View style={{ position: 'absolute', bottom: 14, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.72)' }}>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 12, lineHeight: 15, letterSpacing: 0.8, color: C.cream }}>{trace}</Txt>
+          </View>
+        ) : null}
+      </View>
+    </Animated.View>
+  );
+}
+/** лицо простой карты: капля и «как ощущается» */
+function SimpleFront({ e, lit, w }: { e: (typeof EMO)[number]; lit: boolean; w: number }) {
+  return (
+    <>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Drop size={w * 0.2} color={lit ? e.color : undefined} dim={!lit} /></View>
+      <Txt style={{ fontFamily: F.serif, fontSize: TINY ? 20 : 24, lineHeight: TINY ? 25 : 30, color: C.cream, textAlign: 'center' }}>«{e.desc}»</Txt>
+    </>
+  );
+}
+/** оборот простой карты: три ступени силы — тихо · обычно · громко */
+function Slots({ color, words, paint, onSlot }: { color: string; words: (string | null)[]; paint: boolean; onSlot?: (i: number) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {[0, 1, 2].map((i) => {
+        const dark = paint && i === 2;
+        return (
+          <Pressable key={i} disabled={!onSlot || !words[i]} onPress={() => onSlot?.(i)} accessibilityRole="button" accessibilityLabel={`${LEVELS[i]}: ${words[i] || 'пусто'}`}
+            style={{ flex: 1, minHeight: 64, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', gap: 3,
+              borderWidth: 1.5, borderStyle: paint ? 'solid' : 'dashed', borderColor: paint ? color : 'rgba(246,234,214,0.35)',
+              backgroundColor: paint ? color + ['55', '99', 'ee'][i] : 'rgba(255,255,255,0.06)' }}>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1.4, color: dark ? '#1a120b' : 'rgba(246,234,214,0.75)' }}>{LEVELS[i].toUpperCase()}</Txt>
+            <Txt numberOfLines={1} style={{ fontFamily: F.serif, fontSize: (words[i] || '').length > 10 ? 13 : (words[i] || '').length > 8 ? 14.5 : 16, lineHeight: 20, color: dark ? '#1a120b' : '#fff6e6' }}>{words[i] ?? '?'}</Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+/** лицо сложной карты: описание (скрыто до рецепта) и пример */
+function ComplexFront({ c, hideDesc }: { c: Complex; hideDesc: boolean }) {
+  const [desc, ex] = c.face.split('\n');
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
+      {hideDesc ? null : <Soft><Txt style={{ fontFamily: F.sans, fontSize: TINY ? 16 : 18, lineHeight: TINY ? 21 : 24, color: C.cream, textAlign: 'center' }}>{desc}</Txt></Soft>}
+      <Txt style={{ fontFamily: F.serifItalic, fontSize: TINY ? 19 : 22, lineHeight: TINY ? 24 : 28, color: C.cream, opacity: 0.85, textAlign: 'center' }}>{ex}</Txt>
+    </View>
+  );
+}
+/** оборот сложной карты: из каких двух чувств и почему */
+function ComplexBack({ c }: { c: Complex }) {
+  const [p, q] = c.mix.map((id) => EMO_BY[id]);
+  const one = (x: typeof p) => (
+    <View style={{ alignItems: 'center', gap: 4, minWidth: 84 }}>
+      <Drop size={34} color={x.color} />
+      <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, lineHeight: 17, color: C.cream }}>{x.name}</Txt>
+    </View>
+  );
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        {one(p)}<Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 32, color: C.cream }}>+</Txt>{one(q)}
+      </View>
+      <Txt style={{ fontFamily: F.sans, fontSize: TINY ? 15 : 17, lineHeight: TINY ? 20 : 23, color: C.cream, textAlign: 'center' }}>{c.why}</Txt>
+    </View>
+  );
+}
+/** 8 капель без цвета, крупно под палец; цвет получает только верная — после ответа */
+function DropGrid({ W, sel, bad, good, off, onTap, flash }: { W: number; sel?: EmoId[]; bad?: EmoId[]; good?: EmoId[]; off?: boolean; onTap: (id: EmoId) => void; flash?: EmoId[] }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+      {EMO.map((x) => {
+        const s = !!sel?.includes(x.id), b = !!bad?.includes(x.id) && !flash?.includes(x.id), gd = !!good?.includes(x.id), fl = !!flash?.includes(x.id);
+        return (
+          <Pressable key={x.id} accessibilityRole="button" accessibilityLabel={x.name} accessibilityState={{ selected: s, disabled: off || b }} disabled={off || b} onPress={() => onTap(x.id)}
+            style={{ width: (W - 24) / 4, minHeight: TINY ? 68 : 80, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8,
+              backgroundColor: fl ? 'rgba(226,82,63,0.35)' : b ? 'rgba(120,30,24,0.35)' : gd ? x.color + '33' : s ? 'rgba(240,160,110,0.16)' : 'rgba(18,15,12,0.82)',
+              borderWidth: gd || s || fl || b ? 2 : 1, borderColor: fl ? '#e2523f' : b ? 'rgba(226,82,63,0.6)' : gd ? x.color : s ? C.peach : 'rgba(214,180,112,0.32)', opacity: b ? 0.6 : 1,
+              boxShadow: fl ? '0px 0px 18px rgba(226,82,63,0.7)' : undefined }}>
+            <Drop size={28} color={gd ? x.color : undefined} />
+            <Txt numberOfLines={1} style={{ fontFamily: F.sansSemi, fontSize: x.name.length > 9 || TINY ? 11.5 : 13.5, lineHeight: 17, color: b ? '#ff9a8a' : C.cream, textAlign: 'center', textDecorationLine: b ? 'line-through' : 'none' }}>{x.name}</Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+/** ход «Моё»: один тап после хода — это след в профиле */
+function Chips<T extends string>({ opts, value, color, onPick }: { opts: readonly T[]; value?: number; color: string; onPick: (i: number) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+      {opts.map((m, q) => {
+        const on = value === q;
+        return (
+          <Pressable key={m} accessibilityRole="button" accessibilityLabel={m} accessibilityState={{ selected: on }} onPress={() => onPick(q)}
+            style={{ flexGrow: 1, minWidth: 96, minHeight: 56, borderRadius: 28, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center',
+              borderWidth: on ? 1.5 : 1, borderColor: on ? color : 'rgba(214,180,112,0.4)', backgroundColor: on ? color + '33' : 'rgba(18,15,12,0.82)' }}>
+            <Txt style={{ fontFamily: F.sansSemi, fontSize: 17, lineHeight: 21, color: C.cream }}>{m}</Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+function useCardSize(k = 1.05, share = 0.44) {
+  const { width, height } = useWindowDimensions();
+  const W = Math.min(width, 520) - (COMPACT ? 32 : 40);
+  const cw = Math.min(W, height * share / k);
+  return { W, cw, ch: cw * k };
+}
+
 /* ---------- 2-02 испытание 1: угадай чувство ---------- */
+/** три огонька попыток: гаснут с каждой ошибкой */
+function Tries({ left }: { left: number }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 64 }} accessibilityLabel={`Осталось попыток: ${left} из 3`}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, lineHeight: 18, letterSpacing: 2, color: C.text2 }}>ПОПЫТКИ</Txt>
+      {[0, 1, 2].map((i) => <View key={i} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: i < left ? C.peach : 'rgba(120,20,14,0.25)', borderWidth: 2.5, borderColor: i < left ? '#ffd7b8' : 'rgba(226,82,63,0.8)',
+        boxShadow: i < left ? '0px 0px 16px rgba(240,160,110,0.55)' : undefined, alignItems: 'center', justifyContent: 'center' }}>
+        {i < left ? null : ['45deg', '-45deg'].map((r) => <View key={r} style={{ position: 'absolute', width: 22, height: 3, borderRadius: 2, backgroundColor: '#ff6a55', transform: [{ rotate: r }] }} />)}
+      </View>)}
+      </View>
+    </View>
+  );
+}
+/** печать «Мимо»: падает на карту в момент проигрыша, красная вспышка по краю */
+function LoseStamp() {
+  const a = useRef(new Animated.Value(0)).current;
+  const [done, setDone] = useState(false);
+  useEffect(() => { Animated.timing(a, { toValue: 1, duration: 420, easing: Easing.out(Easing.back(2)), useNativeDriver: Platform.OS !== 'web' }).start(() => setDone(true)); }, []);
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 22, borderWidth: 3, borderColor: '#e2523f', backgroundColor: 'rgba(120,20,14,0.28)', opacity: a.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 0.85] }) }} />
+      <Animated.View style={{ paddingHorizontal: 22, paddingVertical: 8, borderRadius: 12, borderWidth: 3, borderColor: '#ff6a55', backgroundColor: 'rgba(30,6,4,0.75)', opacity: a,
+        transform: done ? [{ rotate: '-8deg' }] : [{ rotate: '-8deg' }, { scale: a.interpolate({ inputRange: [0, 1], outputRange: [2.2, 1] }) }] }}>
+        <Txt style={{ fontFamily: F.sansBold, fontSize: 34, lineHeight: 40, letterSpacing: 4, color: '#ff6a55' }}>МИМО</Txt>
+      </Animated.View>
+    </View>
+  );
+}
+/** время андроида по картам: разное, но в среднем ровно 0,2 с (как на табло и в реплике Техножреца) */
+const ANDROID_SEC = ['0,2', '0,1', '0,3', '0,2', '0,3', '0,1', '0,2', '0,2'];
 function Guess({ next, leave }: Nav) {
   const a = useStore().rooms.emo!.a;
-  const all = a.guess.length >= GUESS.length;
-  /* номер карты держим локально: ответ сразу пишется в стор, а карта должна остаться открытой до «Дальше» */
-  const [k, setK] = useState(Math.min(a.guess.length, GUESS.length - 1));
+  /* вход в испытание (и возврат назад) — играем заново, ничего не выбрано заранее */
+  useEffect(() => { emoSet((x) => { x.a.guess = []; x.a.mine = {}; }); }, []);
+  const [k, setK] = useState(0);
   const right = GUESS[k];
-  const [miss, setMiss] = useState<EmoId | null>(null);
-  const [res, setRes] = useState<0 | 1 | 2 | null>(all ? (a.guess[GUESS.length - 1] as 0 | 1 | 2) : null);
+  /* три попытки: ошибки копятся (капли зачёркнуты красным), на третьей — проигрыш с печатью «Мимо» */
+  const [misses, setMisses] = useState<EmoId[]>([]);
+  const miss = misses[misses.length - 1] || null;
+  const [flash, setFlash] = useState<EmoId[]>([]);
+  const [res, setRes] = useState<0 | 1 | 2 | null>(null);
   const t0 = useRef(Date.now());
-  const shake = useRef(new Animated.Value(0)).current;
-  const { width } = useWindowDimensions();
-  const W = Math.min(width, 440) - (COMPACT ? 40 : 48);
+  const sh = useShake();
+  const cardSh = useShake();
+  const { W, cw, ch } = useCardSize(1.05, 0.36);
   const pick = (id: EmoId) => {
     if (res != null) return;
     if (id === right) {
       buzz(true);
-      const v = miss ? 1 : 0;
+      const v = misses.length ? 1 : 0;
       setRes(v);
       emoSet((x) => { x.a.guess[k] = v; x.a.ms.push(Date.now() - t0.current); });
       return;
     }
-    buzz(false);
-    Animated.sequence([0, 1, -1, 1, 0].map((v) => Animated.timing(shake, { toValue: v, duration: 60, useNativeDriver: nat }))).start();
-    if (!miss) { setMiss(id); return; }
-    setRes(2);
-    emoSet((x) => { x.a.guess[k] = 2; x.a.ms.push(Date.now() - t0.current); });
+    buzz(false); sh.run(); cardSh.run(); setFlash([id]); setTimeout(() => setFlash([]), 650);
+    const m = [...misses, id];
+    setMisses(m);
+    if (m.length < 3) return;
+    setTimeout(() => { setRes(2); emoSet((x) => { x.a.guess[k] = 2; x.a.ms.push(Date.now() - t0.current); }); }, 450);
   };
   const go2 = () => {
     if (k + 1 >= GUESS.length) { next(); return; }
-    setMiss(null); setRes(null); t0.current = Date.now(); setK(k + 1);
-    if (all) emoSet((x) => { x.a.guess = x.a.guess.slice(0, k + 1); });
+    setMisses([]); setRes(null); t0.current = Date.now(); setK(k + 1);
   };
   const e = EMO_BY[right];
   const open = res != null;
-  const cw = Math.min(W, 300);
+  const mine = a.mine?.[right];
+  const left = 3 - misses.length;
+  const hint = open ? (res === 2 ? `Попытки закончились. Это ${e.name.toLowerCase()}.` : 'Точно. Цвет растёкся по карте.') : miss ? `Не «${EMO_BY[miss].name}». ${oppHint(right)}` : '';
   return (
-    <Shell leave={leave} kick={`краски · ${k + 1} из 8`} foot={open ? <Button title={k + 1 >= GUESS.length ? 'Дальше' : 'Следующее чувство'} onPress={go2} /> : undefined}>
-      <EmoCard key={k} e={e} open={open} w={cw} />
-      {miss && !open ? <Plate key={'m' + miss} t={missHint(miss, right)} /> : null}
-      {open ? <Soft><Txt style={[T.caption, { textAlign: 'center', color: C.text2 }]}>{res === 0 ? 'С первой попытки.' : res === 1 ? 'Со второй попытки.' : `Это была ${e.name.toLowerCase()}.`}  Андроид: 0,2 с.</Txt></Soft> : null}
-      <Spacer />
-      <Animated.View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', transform: [{ translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-8, 8] }) }] }}>
-        {EMO.map((x) => {
-          const isRight = open && x.id === right, wrong = miss === x.id;
-          return (
-            <Pressable key={x.id} accessibilityRole="button" accessibilityLabel={x.name} onPress={() => pick(x.id)} disabled={open || wrong}
-              style={{ width: (W - 24) / 4, minHeight: 78, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8,
-                backgroundColor: isRight ? x.color + '33' : 'rgba(18,15,12,0.78)', borderWidth: isRight ? 1.5 : 1, borderColor: isRight ? x.color : 'rgba(214,180,112,0.32)', opacity: wrong ? 0.35 : 1,
-                boxShadow: isRight ? `0px 0px 18px ${x.color}88` : '0px 6px 14px rgba(0,0,0,0.35)' }}>
-              <Drop size={24} color={isRight ? x.color : undefined} />
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: TINY ? 11 : 12, lineHeight: 15, color: C.cream, textAlign: 'center' }} numberOfLines={1}>{x.name}</Txt>
-            </Pressable>
-          );
-        })}
+    <Shell leave={leave} kick={`угадай чувство · ${k + 1} из ${GUESS.length}`}
+      foot={open ? <Button title={k + 1 >= GUESS.length ? 'Дальше' : 'Следующая карта'} disabled={mine == null} onPress={go2} /> : undefined}>
+      <Animated.View style={[{ alignSelf: 'center' }, cardSh.style]}>
+        <PlayCard key={k} w={cw} h={ch} color={e.color} labels={['простое чувство', 'три силы']} name={e.name} fog={!open} open={open}
+          trace={mine != null ? MINE[mine] : undefined} front={<SimpleFront e={e} lit={open && res !== 2} w={cw} />} />
+        {res === 2 ? <LoseStamp key={'l' + k} /> : null}
       </Animated.View>
+      {hint ? <Hint t={hint} ok={open && res !== 2} /> : null}
+      {open ? <Meta style={{ textAlign: 'center' }}>{res === 0 ? 'С первой попытки.' : res === 1 ? (misses.length === 1 ? 'Со второй попытки.' : 'С третьей попытки.') : 'Проигрыш на этой карте.'}  Андроид: {ANDROID_SEC[k % ANDROID_SEC.length]} с.</Meta> : null}
+      {open ? <Spacer /> : <Tries left={left} />}
+      <Q t={open ? 'Как это чувство живёт в тебе?' : 'Какое это чувство?'} />
+      {open
+        ? <Chips opts={MINE} value={mine} color={e.color} onPick={(q) => emoSet((x) => { x.a.mine = { ...(x.a.mine || {}), [right]: q as 0 | 1 | 2 }; })} />
+        : <Animated.View style={sh.style}><DropGrid W={W} bad={misses} flash={flash} onTap={pick} /></Animated.View>}
     </Shell>
-  );
-}
-/** Карта чувства: в тумане — серая, описание видно, название скрыто; открытая — цвет растекается кругом от центра */
-function EmoCard({ e, open, w }: { e: (typeof EMO)[number]; open: boolean; w: number }) {
-  const spread = useRef(new Animated.Value(open ? 1 : 0)).current;
-  const fog = useRef(new Animated.Value(0)).current;
-  useEffect(() => { if (open) Animated.timing(spread, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: nat }).start(); }, [open]);
-  useEffect(() => { const l = Animated.loop(Animated.sequence([Animated.timing(fog, { toValue: 1, duration: 5200, easing: Easing.inOut(Easing.sin), useNativeDriver: nat }), Animated.timing(fog, { toValue: 0, duration: 5200, easing: Easing.inOut(Easing.sin), useNativeDriver: nat })])); l.start(); return () => l.stop(); }, []);
-  const h = w * 0.82;
-  const frame = open ? e.color : 'rgba(214,180,112,0.55)';
-  const corner = (st: object) => <View style={[{ position: 'absolute', width: 8, height: 8, transform: [{ rotate: '45deg' }], backgroundColor: frame }, st]} />;
-  return (
-    <View style={{ alignSelf: 'center', width: w, height: h, borderRadius: 22, overflow: 'hidden', backgroundColor: '#15110d', borderWidth: 1.5, borderColor: open ? e.color : 'rgba(214,180,112,0.5)', boxShadow: open ? `0px 0px 38px ${e.color}88` : '0px 16px 36px rgba(0,0,0,0.55)' }}>
-      {/* слой цвета (без текста): круг растёт от центра */}
-      <Animated.View pointerEvents="none" style={{ position: 'absolute', left: w / 2 - w, top: h / 2 - w, width: w * 2, height: w * 2, borderRadius: w, backgroundColor: e.color, opacity: spread.interpolate({ inputRange: [0, 1], outputRange: [0, 0.3] }), transform: [{ scale: spread.interpolate({ inputRange: [0, 1], outputRange: [0.05, 1] }) }] }} />
-      {/* туман: два медленных облака, рассеиваются, когда карта открыта (слой без текста) */}
-      {[0, 1].map((k) => (
-        <Animated.View key={k} pointerEvents="none" style={{ position: 'absolute', top: k ? h * 0.42 : -h * 0.1, left: -w * 0.3, width: w * 1.6, height: h * 0.7,
-          opacity: open ? spread.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] }) : 0.9,
-          transform: [{ translateX: fog.interpolate({ inputRange: [0, 1], outputRange: k ? [w * 0.12, -w * 0.12] : [-w * 0.1, w * 0.1] }) }] }}>
-          <Svg width="100%" height="100%" viewBox="0 0 160 70" preserveAspectRatio="none">
-            <Defs><RadialGradient id={'fg' + k} cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor="#cfc6bb" stopOpacity={0.2} /><Stop offset="1" stopColor="#cfc6bb" stopOpacity={0} /></RadialGradient></Defs>
-            <Ellipse cx={k ? 60 : 100} cy={35} rx={70} ry={30} fill={`url(#fg${k})`} />
-            <Ellipse cx={k ? 120 : 40} cy={40} rx={50} ry={22} fill={`url(#fg${k})`} />
-          </Svg>
-        </Animated.View>
-      ))}
-      {/* внутренняя рамка с уголками, как у карт колоды */}
-      <View pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, top: 8, bottom: 8, borderRadius: 16, borderWidth: 1, borderColor: open ? e.color + 'aa' : 'rgba(214,180,112,0.28)' }} />
-      {corner({ left: 10, top: 10 })}{corner({ right: 10, top: 10 })}{corner({ left: 10, bottom: 10 })}{corner({ right: 10, bottom: 10 })}
-      <View style={{ flex: 1, paddingHorizontal: 22, paddingVertical: 20, justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Drop size={30} color={open ? e.color : undefined} />
-          <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: open ? '#fff6e6' : 'rgba(246,234,214,0.35)', textShadowColor: open ? e.color : 'transparent', textShadowRadius: 14 }}>{open ? e.name : '· · ·'}</Txt>
-        </View>
-        <Txt style={{ fontFamily: F.serif, fontSize: TINY ? 19 : 22, lineHeight: TINY ? 24 : 28, color: C.cream }}>«{e.desc}»</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ flex: 1, height: 1, backgroundColor: open ? e.color + '88' : 'rgba(214,180,112,0.25)' }} />
-          <Kicker color={open ? e.color : C.text2} style={{ fontSize: 10, letterSpacing: 1.6 }}>{open ? 'карта открыта' : 'дух чувства · в тумане'}</Kicker>
-          <View style={{ flex: 1, height: 1, backgroundColor: open ? e.color + '88' : 'rgba(214,180,112,0.25)' }} />
-        </View>
-      </View>
-    </View>
   );
 }
 
@@ -375,7 +525,7 @@ export function Wheel({ size, on, off, onPick }: { size: number; on?: EmoId; off
 
 /* ---------- 2-10… испытание 2: лесенка ---------- */
 export function Steps3({ color, words, lit, h, level, onLevel }: { color: string; words: (string | null)[]; lit?: boolean; h: number; level?: number; onLevel?: (i: number) => void }) {
-  const bw = Math.min(104, h * 0.42);
+  const bw = Math.min(118, h * 0.42);
   const gid = 'st' + color.slice(1);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: h }}>
@@ -413,50 +563,74 @@ export function Steps3({ color, words, lit, h, level, onLevel }: { color: string
     </View>
   );
 }
+/** Лесенка: три ступени на весь экран — тихая низкая, громкая высокая. Слова ставятся по тапу, снимаются тапом по последней. */
+function Stairs({ e, words, state, onStep, W, H }: { e: (typeof EMO)[number]; words: (string | null)[]; state: 'play' | 'bad' | 'ok'; onStep: (i: number) => void; W: number; H: number }) {
+  const bw = (W - 20) / 3;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: H }}>
+      {[0, 1, 2].map((i) => {
+        const w = words[i], bad = state === 'bad', ok = state === 'ok', bh = H * [0.46, 0.73, 1][i];
+        const fill = ok ? e.color + ['66', 'aa', 'ee'][i] : bad ? 'rgba(226,82,63,0.35)' : w ? 'rgba(246,234,214,0.12)' : 'rgba(246,234,214,0.04)';
+        return (
+          <Pressable key={i} disabled={!w || state !== 'play'} onPress={() => onStep(i)} accessibilityRole="button" accessibilityLabel={`${LEVELS[i]}: ${w || 'пусто'}`}
+            style={{ width: bw, height: bh, borderRadius: 18, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 4, backgroundColor: fill,
+              borderWidth: 2, borderStyle: w || ok ? 'solid' : 'dashed', borderColor: bad ? '#e2523f' : ok ? e.color : w ? 'rgba(246,234,214,0.6)' : 'rgba(246,234,214,0.3)',
+              boxShadow: ok ? `0px 0px 24px ${e.color}88` : bad ? '0px 0px 22px rgba(226,82,63,0.7)' : undefined }}>
+            <Txt numberOfLines={1} style={{ fontFamily: F.serif, fontSize: (w || '').length > 10 ? 17 : (w || '').length > 8 ? 19 : 22, lineHeight: 26, color: ok && i === 2 ? '#1a120b' : '#fff6e6' }}>{w || ''}</Txt>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 11, lineHeight: 14, letterSpacing: 1.6, color: ok && i === 2 ? '#1a120b' : 'rgba(246,234,214,0.7)' }}>{LEVELS[i].toUpperCase()}</Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 function LadderStep({ emo, kick, next, leave }: { emo: EmoId; kick: string; next: () => void; leave: () => void }) {
-  const a = useStore().rooms.emo!.a;
   const e = EMO_BY[emo];
   const seed = EMO.findIndex((x) => x.id === emo);
   const chips = useMemo(() => shuffle3([...e.steps], seed), [emo]);
-  const [placed, setPlaced] = useState<string[]>(a.ladderOk[emo] != null ? [...e.steps] : []);
+  const [placed, setPlaced] = useState<string[]>([]);
   const [tries, setTries] = useState(0);
-  const [ok, setOk] = useState<boolean | null>(a.ladderOk[emo] ?? null);
-  const shake = useRef(new Animated.Value(0)).current;
-  const { height } = useWindowDimensions();
+  const [state, setState] = useState<'play' | 'bad' | 'ok'>('play');
+  const sh = useShake();
+  const { width, height } = useWindowDimensions();
+  const W = Math.min(width, 520) - (COMPACT ? 32 : 40);
   const t0 = useRef(Date.now());
+  /* вернулся назад — играем заново */
+  useEffect(() => { emoSet((x) => { delete x.a.ladderOk[emo]; delete x.a.ladder[emo]; }); }, [emo]);
+  const check = (p: string[]) => {
+    if (p.every((x, i) => x === e.steps[i])) { buzz(true); setState('ok'); emoSet((x) => { x.a.ladderOk[emo] = tries === 0; x.a.ms.push(Date.now() - t0.current); }); return; }
+    /* ошибка: ступени мигают красным, трясутся и пустеют; дальше — только когда расставлено верно */
+    buzz(false); sh.run(); setState('bad'); setTries(tries + 1);
+    setTimeout(() => { setPlaced([]); setState('play'); }, 650);
+  };
   const put = (w: string) => {
-    if (ok != null || placed.includes(w)) return;
+    if (state !== 'play' || placed.includes(w) || placed.length >= 3) return;
     const p = [...placed, w];
     setPlaced(p);
-    if (p.length < 3) return;
-    const good = p.every((x, i) => x === e.steps[i]);
-    if (good) { buzz(true); setOk(true); emoSet((x) => { x.a.ladderOk[emo] = tries === 0; x.a.ms.push(Date.now() - t0.current); }); return; }
-    buzz(false);
-    Animated.sequence([0, 1, -1, 1, 0].map((v) => Animated.timing(shake, { toValue: v, duration: 70, useNativeDriver: nat }))).start();
-    if (tries === 0) { setTries(1); setTimeout(() => setPlaced([]), 450); return; }
-    setTimeout(() => { setPlaced([...e.steps]); setOk(false); emoSet((x) => { x.a.ladderOk[emo] = false; x.a.ms.push(Date.now() - t0.current); }); }, 450);
+    if (p.length === 3) setTimeout(() => check(p), 250);
   };
-  const lvl = a.ladder[emo];
+  const unput = (i: number) => { if (state !== 'play' || i !== placed.length - 1) return; setPlaced(placed.slice(0, -1)); };
   const words = [0, 1, 2].map((i) => placed[i] || null);
+  const hint = state === 'ok' ? 'Верно! Ступени окрасились.' : tries ? 'Не тот порядок. Тихая ступень — то, что едва заметно. Ещё раз!' : '';
   return (
-    <Shell leave={leave} kick={kick} foot={ok != null ? <Button title="Дальше" disabled={lvl == null} onPress={next} /> : undefined}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Drop size={26} color={e.color} />
-        <Txt style={[T.display, { fontSize: TINY ? 30 : 34, lineHeight: TINY ? 34 : 38 }]}>{e.name}</Txt>
+    <Shell leave={leave} kick={kick} foot={state === 'ok' ? <Button title="Дальше" onPress={next} /> : undefined}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+        <Drop size={34} color={e.color} />
+        <Txt style={[T.display, { fontSize: TINY ? 36 : 44, lineHeight: TINY ? 40 : 48 }]}>{e.name}</Txt>
       </View>
-      {ok == null ? <Txt style={[T.body, { color: C.text2 }]}>{tries ? 'Не тот порядок. Ещё раз: от тихого к громкому.' : 'Тапни слова по порядку: от тихого к громкому.'}</Txt>
-        : <Plate key="lv" t={ok ? 'Верно. А где ты обычно бываешь? Тапни ступень.' : `Вот так: ${e.steps.join(' → ')}. А где ты обычно бываешь?`} />}
+      <Q t="Расставь от тихого к громкому" />
+      {hint ? <Hint t={hint} ok={state === 'ok'} /> : placed.length ? <Meta style={{ textAlign: 'center' }}>Последнее слово можно снять — тапни его ступень.</Meta> : null}
       <Spacer />
-      <Animated.View style={{ alignItems: 'center', transform: [{ translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-8, 8] }) }] }}>
-        <Steps3 color={e.color} words={words} h={Math.min(230, height * 0.3)} level={lvl} onLevel={ok != null ? (i) => emoSet((x) => { x.a.ladder[emo] = i as 0 | 1 | 2; }) : undefined} />
+      <Animated.View style={[{ alignItems: 'center' }, sh.style]}>
+        <Stairs e={e} words={words} state={state} onStep={unput} W={W} H={Math.min(360, height * 0.4)} />
       </Animated.View>
       <Spacer />
-      {ok == null ? (
-        <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+      {state !== 'ok' ? (
+        <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
           {chips.map((w) => (
             <Pressable key={w} onPress={() => put(w)} disabled={placed.includes(w)} accessibilityRole="button" accessibilityLabel={w}
-              style={{ minHeight: 48, paddingHorizontal: 16, borderRadius: 24, justifyContent: 'center', backgroundColor: 'rgba(18,15,12,0.8)', borderWidth: 1, borderColor: e.color, opacity: placed.includes(w) ? 0.25 : 1 }}>
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: 16, lineHeight: 20, color: C.cream }}>{w}</Txt>
+              style={{ minHeight: 56, paddingHorizontal: 20, borderRadius: 28, justifyContent: 'center', backgroundColor: 'rgba(18,15,12,0.82)', borderWidth: 1.5, borderColor: e.color, opacity: placed.includes(w) ? 0.25 : 1 }}>
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 18, lineHeight: 22, color: C.cream }}>{w}</Txt>
             </Pressable>
           ))}
         </View>
@@ -467,11 +641,11 @@ function LadderStep({ emo, kick, next, leave }: { emo: EmoId; kick: string; next
 /** 2-12m «Хочу ещё»: пять лесенок по желанию */
 function More({ next, leave }: Nav) {
   const [i, setI] = useState(-1);
-  if (i >= 0) return <LadderStep key={i} emo={LADDER_MORE[i]} kick={`ещё лесенки · ${i + 1} из 5`} next={() => (i + 1 < LADDER_MORE.length ? setI(i + 1) : next())} leave={leave} />;
+  if (i >= 0) return <LadderStep key={i} emo={LADDER_MORE[i]} kick={`ещё лесенки · ${i + 1} из ${LADDER_MORE.length}`} next={() => (i + 1 < LADDER_MORE.length ? setI(i + 1) : next())} leave={leave} />;
   return (
-    <Shell leave={leave} kick="испытание 2 · громкость" foot={<View style={{ gap: 10 }}><Button title="Дальше" onPress={next} /><Button2 title="Хочу ещё · 5 чувств" onPress={() => setI(0)} /></View>}>
+    <Shell leave={leave} kick="испытание 2 · громкость" foot={<View style={{ gap: 10 }}><Button title="Дальше" onPress={next} /><Button2 title={`Хочу ещё · ${LADDER_MORE.length} чувства`} onPress={() => setI(0)} /></View>}>
       <Spacer />
-      <Say l={{ who: 'virgilia', t: 'Гнев, страх и радость ты слышишь. Хочешь — пройдём ещё пять чувств. Или дальше.' }} />
+      <Say l={{ who: 'virgilia', t: 'Гнев, страх, радость и грусть ты слышишь. Хочешь — пройдём ещё четыре чувства. Или дальше.' }} />
       <Spacer />
     </Shell>
   );
@@ -533,13 +707,79 @@ function Flask({ a, b, size, mix }: { a: string; b: string; size: number; mix?: 
     </View>
   );
 }
+/** «Рецепт» (спека 30.11): лицо сложной карты, описание скрыто; выбрать две капли → карта переворачивается; потом «Узнаёшь в себе?» */
+function RecipeScreen({ c, id, kick, house, bg, top, reply, leave, foot, onSolved }: {
+  c: Complex; id: string; kick: string; house?: Story['h']; bg?: string; top?: React.ReactNode; reply?: string; leave: () => void;
+  foot: (ready: boolean) => React.ReactNode; onSolved?: () => void;
+}) {
+  const a = useStore().rooms.emo!.a;
+  /* вход и возврат назад — рецепт заново */
+  useEffect(() => { emoSet((x) => { if (x.a.recipe) delete x.a.recipe[id]; if (x.a.me) delete x.a.me[id]; x.a.aboutMe = (x.a.aboutMe || []).filter((q) => q !== id); }); }, [id]);
+  const [pick, setPick] = useState<EmoId[]>([]);
+  const [flash, setFlash] = useState<EmoId[]>([]);
+  const [tries, setTries] = useState(0);
+  const [hint, setHint] = useState('');
+  const [open, setOpen] = useState(false);
+  const [flip, setFlip] = useState(false);
+  const me = a.me?.[id];
+  const sh = useShake();
+  const { W, cw, ch } = useCardSize(1.1);
+  const color = EMO_BY[c.mix[0]].color;
+  const finish = (first: boolean, t: string) => {
+    emoSet((x) => { x.a.recipe = { ...(x.a.recipe || {}), [id]: first }; });
+    onSolved?.();
+    setHint(t); setOpen(true);
+    setTimeout(() => setFlip(true), 800);
+  };
+  const tap = (q: EmoId) => {
+    if (open) return;
+    if (pick.includes(q)) { setPick(pick.filter((x) => x !== q)); return; }
+    const p = [...pick, q];
+    setPick(p);
+    if (p.length < 2) return;
+    const hit = p.filter((x) => c.mix.includes(x)).length;
+    if (hit === 2) { buzz(true); finish(tries === 0, 'Точно. Карта перевернулась.'); return; }
+    buzz(false); sh.run(); setFlash(p); setTimeout(() => setFlash([]), 650);
+    if (tries === 0) { setTries(1); setHint(hit === 1 ? 'Одна капля верная. Ищи вторую!' : 'Обе мимо. Перечитай пример на карте!'); setTimeout(() => setPick([]), 420); return; }
+    finish(false, 'Вот из чего оно сложено.');
+  };
+  const setMe = (v: number) => emoSet((x) => {
+    x.a.me = { ...(x.a.me || {}), [id]: v as 0 | 1 };
+    const l = (x.a.aboutMe || []).filter((q) => q !== id);
+    x.a.aboutMe = v === 0 ? [...l, id] : l;
+  });
+  return (
+    <Shell leave={leave} house={house} bg={bg} kick={kick} foot={foot(flip && me != null)}>
+      {top}
+      <PlayCard w={cw} h={ch} color={color} labels={[c.conflict ? 'две противоположности' : 'сложное чувство', 'из двух чувств']} name={c.name}
+        open={open} flipped={flip} trace={me != null ? ME[me] : undefined} front={<ComplexFront c={c} hideDesc={!open} />} back={<ComplexBack c={c} />} />
+      {hint ? <View style={{ alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, backgroundColor: bg ? 'rgba(10,8,6,0.72)' : 'transparent' }}><Hint t={hint} ok={open} /></View> : null}
+      {flip && me != null && reply ? <Say l={{ who: 'virgilia', t: reply }} /> : null}
+      <Spacer />
+      <View style={{ gap: 8, padding: bg ? 12 : 0, borderRadius: 22, backgroundColor: bg ? 'rgba(10,8,6,0.72)' : 'transparent' }}>
+        {!flip ? (
+          <>
+            <Q t="Из каких двух чувств оно сложено?" />
+            <Meta style={{ textAlign: 'center' }}>Подсказка — пример на карте</Meta>
+            <Animated.View style={sh.style}><DropGrid W={W - (bg ? 24 : 0)} sel={pick} good={open ? c.mix : undefined} off={open} flash={flash} onTap={tap} /></Animated.View>
+          </>
+        ) : (
+          <>
+            <Q t="Узнаёшь в себе?" />
+            <Chips opts={ME} value={me} color={color} onPick={setMe} />
+          </>
+        )}
+      </View>
+    </Shell>
+  );
+}
 function StoryStep({ i, next, leave }: { i: number } & Nav) {
   const st = STORIES[i];
-  const a = useStore().rooms.emo!.a;
-  const done0 = a.story[st.id] != null;
+  /* вход и возврат назад — история заново */
+  useEffect(() => { emoSet((x) => { delete x.a.story[st.id]; }); }, [st.id]);
   const [miss, setMiss] = useState<number | null>(null);
-  const [res, setRes] = useState<boolean | null>(done0 ? !!a.story[st.id] : null);
-  const [read, setRead] = useState(done0 ? st.text.length : 1);
+  const [res, setRes] = useState<boolean | null>(null);
+  const [read, setRead] = useState(1);
   const t0 = useRef(Date.now());
   const open = res != null;
   const pick = (k: number) => {
@@ -551,24 +791,21 @@ function StoryStep({ i, next, leave }: { i: number } & Nav) {
   };
   const reading = read < st.text.length;
   const H = HOUSE_THEME[st.h];
+  const name = st.opts[st.right];
+  const kick = `чужое чувство · ${i + 1} из ${STORIES.length} · ${st.who}`;
+  if (open) {
+    const c = COMPLEX.find((x) => x.name.toLowerCase() === name.toLowerCase()) || { id: st.id, name: name[0].toUpperCase() + name.slice(1), mix: st.mix, face: '\n' + st.text[st.text.length - 1], why: '' };
+    return (
+      <RecipeScreen key={st.id} c={c} id={st.id} kick={kick} house={st.h} reply={st.reply} leave={leave}
+        top={<View style={{ alignSelf: 'center' }}><Meta style={{ textAlign: 'center' }}>{res ? 'С первой попытки.' : 'Вот что она чувствовала.'} Теперь — рецепт.</Meta></View>}
+        foot={(ready) => (ready ? <Button title="Дальше" onPress={next} /> : undefined)} />
+    );
+  }
   return (
-    <Shell leave={leave} house={st.h} bg={`emo-story-${st.id}`} kick={`чужое чувство · ${i + 1} из 5 · ${st.who}`} onTap={reading ? () => setRead(read + 1) : undefined}
-      foot={reading ? <TapNext onPress={() => setRead(read + 1)} /> : open ? <Button title="Дальше" onPress={next} /> : undefined}>
-      {!open ? st.text.slice(0, read).map((t, k) => <Plate key={k} t={t} />) : null}
-      {open ? (
-        <>
-          {/* колба ниже лица героини на картинке и на тёмной подложке */}
-          <Spacer />
-          <View style={{ alignItems: 'center', gap: 6, alignSelf: 'center', paddingVertical: 14, paddingHorizontal: 22, borderRadius: 22, backgroundColor: 'rgba(10,8,6,0.72)' }}>
-            <Flask a={EMO_BY[st.mix[0]].color} b={EMO_BY[st.mix[1]].color} size={130} mix />
-            <Soft delay={1500}><Txt style={{ fontFamily: F.serif, fontSize: 26, lineHeight: 30, color: C.cream, textAlign: 'center' }}>{st.opts[st.right][0].toUpperCase() + st.opts[st.right].slice(1)}</Txt></Soft>
-            <Soft delay={1800}><Meta style={{ textAlign: 'center' }}>{EMO_BY[st.mix[0]].name.toLowerCase()} + {EMO_BY[st.mix[1]].name.toLowerCase()}</Meta></Soft>
-          </View>
-          <View style={{ height: 14 }} />
-          <Say l={{ who: 'virgilia', t: st.reply }} delay={2300} />
-        </>
-      ) : null}
-      {!open && !reading ? (
+    <Shell leave={leave} house={st.h} bg={`emo-story-${st.id}`} kick={kick} onTap={reading ? () => setRead(read + 1) : undefined}
+      foot={reading ? <TapNext onPress={() => setRead(read + 1)} /> : undefined}>
+      {st.text.slice(0, read).map((t, k) => <Plate key={k} t={t} />)}
+      {!reading ? (
         <>
           <Spacer />
           {miss != null ? <Soft><Txt style={[T.body, { color: H.label, textAlign: 'center' }]}>{st.hint}</Txt></Soft> : null}
@@ -586,13 +823,37 @@ function StoryStep({ i, next, leave }: { i: number } & Nav) {
     </Shell>
   );
 }
+/** сложные карты колоды, которых нет среди пяти историй — для «Хочу ещё» */
+const STORY_NAMES = STORIES.map((x) => x.opts[x.right].toLowerCase());
+const DECK_MORE: Complex[] = COMPLEX.filter((c) => !STORY_NAMES.includes(c.name.toLowerCase()));
+/** 2-22m «Хочу ещё»: остальные сложные карты (24 смеси + 4 противоположности) тем же «Рецептом»; в счёт табло не идут */
+function MoreStory({ next, leave }: Nav) {
+  const [i, setI] = useState(-1);
+  const c = i >= 0 ? DECK_MORE[i] : null;
+  const go2 = () => { if (i + 1 >= DECK_MORE.length) { next(); return; } setI(i + 1); };
+  if (!c) return (
+    <Shell leave={leave} kick="испытание 3 · люди" foot={<View style={{ gap: 10 }}><Button title="Идём к счёту" onPress={next} /><Button2 title={`Хочу ещё · ${DECK_MORE.length} карты`} onPress={() => setI(0)} /></View>}>
+      <Spacer />
+      <Say l={{ who: 'virgilia', t: 'Хочешь — разберём, из чего сложены остальные чувства. Или идём к счёту.' }} />
+      <Meta style={{ textAlign: 'center' }}>Эти карты не идут в счёт табло — только в твою коллекцию.</Meta>
+      <Spacer />
+    </Shell>
+  );
+  const add = () => emoSet((x) => { const l = x.a.extra || []; if (!l.includes(c.id)) x.a.extra = [...l, c.id]; });
+  return (
+    <RecipeScreen key={c.id} c={c} id={c.id} kick={`рецепт · ${i + 1} из ${DECK_MORE.length}`} leave={leave} onSolved={add}
+      foot={(ready) => (ready
+        ? <View style={{ gap: 6 }}><Button title={i + 1 >= DECK_MORE.length ? 'К счёту' : 'Следующее чувство'} onPress={go2} /><TextBtn title="Хватит, идём к счёту" onPress={next} /></View>
+        : <TextBtn title="Хватит, идём к счёту" onPress={next} />)} />
+  );
+}
 
 /* ---------- табло ---------- */
 const BOARD_SET = [
   { who: 'virgilia', t: 'Эвер, считать будешь ты. Ты ни за кого.' },
   { who: 'ever', t: 'Я считаю <em>только цифры</em>. Баллы ставлю после каждого раунда.' },
 ] as const;
-const SET_PLATE = 'Эвер выкатывает табло острова: две номинации — скорость и восприятие.';
+const SET_PLATE = 'Эвер выкатывает табло: две номинации — скорость и восприятие.';
 /** имя игрока для табло; если не знаем — «ты» */
 function playerName() { const s = get(); return (s.p.name || '').trim() || 'ты'; }
 /** фон табло: свой кадр (emo-1-16 / 3-01 / 3-02), а пока нет — мастерская с табло под тканью */
@@ -648,7 +909,7 @@ function Scoreboard({ stage, you }: { stage: 'set' | 'speed' | 'percept'; you: R
       <View style={{ borderRadius: 18, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18, gap: 14, backgroundColor: '#17110c', borderWidth: 1, borderColor: '#d6b470', overflow: 'hidden' }}>
         {/* медная табличка */}
         <View style={{ alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 3, borderRadius: 6, backgroundColor: '#2a1f14', borderWidth: 1, borderColor: '#b48a4a' }}>
-          <Txt style={{ fontFamily: F.serif, fontSize: 15, lineHeight: 18, color: '#f3d9a4', letterSpacing: 1 }}>Табло острова</Txt>
+          <Txt style={{ fontFamily: F.serif, fontSize: 15, lineHeight: 18, color: '#f3d9a4', letterSpacing: 1 }}>Табло</Txt>
         </View>
         <View style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -661,7 +922,7 @@ function Scoreboard({ stage, you }: { stage: 'set' | 'speed' | 'percept'; you: R
           </View>
           {row('скорость', cell(stage === 'set' ? '—' : '0,2 с', stage !== 'set'), cell(stage === 'set' ? '—' : you.avgSec ? `${String(you.avgSec).replace('.', ',')} с` : '—'))}
         </View>
-        {row('восприятие', cell(stage === 'percept' ? '4 из 16' : '—', false, stage === 'percept'), cell(stage === 'percept' ? `${you.total} из 16` : '—', stage === 'percept'))}
+        {row('восприятие', cell(stage === 'percept' ? `4 из ${GUESS.length + LADDER_MAIN.length + STORIES.length}` : '—', false, stage === 'percept'), cell(stage === 'percept' ? `${you.total} из ${GUESS.length + LADDER_MAIN.length + STORIES.length}` : '—', stage === 'percept'))}
       </View>
       {rivet({ left: 9, top: 9 })}{rivet({ right: 9, top: 9 })}{rivet({ left: 9, bottom: 9 })}{rivet({ right: 9, bottom: 9 })}
     </View>
@@ -770,7 +1031,7 @@ function Diploma({ w }: { w: number }) {
       <Txt style={{ fontFamily: F.serif, fontStyle: 'italic', fontSize: 21 * k, lineHeight: 25 * k, color: VIO, textAlign: 'center' }}>{name}</Txt>
       {rule}
       {row('Краски', 'узнаю чувство по описанию', res.colors, 8, '#c9892f')}
-      {row('Громкость', 'слышу силу чувства', res.loud, 3, '#c0503e')}
+      {row('Громкость', 'слышу силу чувства', res.loud, LADDER_MAIN.length, '#c0503e')}
       {row('Люди', 'понимаю, что чувствует другой', res.people, 5, VIO)}
       {rule}
       <Txt style={{ fontFamily: F.serif, fontSize: 19 * k, lineHeight: 23 * k, color: INK, textAlign: 'center' }}>Дарю людям: <Txt style={{ color: VIO }}>{res.gift || '…'}</Txt></Txt>
@@ -828,11 +1089,17 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
     </View>
   );
   const often = a.often ? EMO_BY[a.often] : null;
+  const hidden = EMO.filter((x) => a.mine?.[x.id] === 2).map((x) => x.id);
+  /* «Мой рецепт»: первая отмеченная «это про меня» история, иначе светлая грусть */
+  const mineSt = STORIES.find((x) => (a.aboutMe || []).includes(x.id)) || STORIES[STORIES.length - 1];
   const ang = a.ladder.anger, joy = a.ladder.joy;
-  const motto = ang != null && joy != null ? `Злюсь ${LOUD_WORD[ang]}. Радуюсь ${LOUD_WORD[joy]}.` : '';
+  const motto = '';
+  const art = roomArt('emo-wrap-' + w);
   return (
     <View style={{ width: SW, height: SH, borderRadius: 26, overflow: 'hidden', backgroundColor: '#120d18' }}>
-      <Svg width={SW} height={SH} style={{ position: 'absolute' }}><Defs><RadialGradient id={'wp' + w} cx="50%" cy="45%" r="70%"><Stop offset="0" stopColor={often?.color || '#8a62c8'} stopOpacity={0.4} /><Stop offset="1" stopColor="#120d18" stopOpacity={0} /></RadialGradient></Defs><Rect width={SW} height={SH} fill={`url(#wp${w})`} /></Svg>
+      {art ? <Image source={art} resizeMode="cover" style={{ position: 'absolute', width: SW, height: SH, opacity: w === 'loud' ? 0.35 : 1 }} /> : null}
+      <Svg width={SW} height={SH} style={{ position: 'absolute' }}><Defs><LinearGradient id={'wd' + w} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#0c0910" stopOpacity={0.6} /><Stop offset="0.5" stopColor="#0c0910" stopOpacity={0.5} /><Stop offset="0.75" stopColor="#0c0910" stopOpacity={0.15} /><Stop offset="1" stopColor="#0c0910" stopOpacity={0} /></LinearGradient></Defs><Rect width={SW} height={SH} fill={`url(#wd${w})`} /></Svg>
+      <Svg width={SW} height={SH} style={{ position: 'absolute', opacity: art ? 0.5 : 1 }}><Defs><RadialGradient id={'wp' + w} cx="50%" cy="45%" r="70%"><Stop offset="0" stopColor={often?.color || '#8a62c8'} stopOpacity={0.4} /><Stop offset="1" stopColor="#120d18" stopOpacity={0} /></RadialGradient></Defs><Rect width={SW} height={SH} fill={`url(#wp${w})`} /></Svg>
       {/* звёздная пыль (слой без текста) */}
       <Svg pointerEvents="none" width={SW} height={SH} style={{ position: 'absolute' }}>
         {STARS.map(([x, y, r, o], q) => <Circle key={q} cx={x * SW} cy={y * SH} r={r} fill="#f6ead6" opacity={o} />)}
@@ -846,13 +1113,14 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
           <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: C.cream }}>Чаще всего во мне живёт — <Txt style={{ color: often?.color }}>{often?.name.toLowerCase() || '…'}</Txt></Txt>
           <View style={{ alignItems: 'center', marginTop: 8 }}><Wheel size={250} on={a.often} /></View>
           {a.rare ? <Txt style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 20, color: C.text2 }}>Реже всего замечаю — {EMO_BY[a.rare].name.toLowerCase()}.</Txt> : null}
+          {hidden.length ? <Txt style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 25, color: C.cream }}>А {hidden.length > 1 ? 'эти чувства я прячу' : 'это чувство я прячу'}: <Txt style={{ color: EMO_BY[hidden[0]].color }}>{hidden.map((q) => EMO_BY[q].name.toLowerCase()).join(', ')}</Txt></Txt> : null}
         </>) : null}
         {w === 'loud' ? (<>
           <Txt style={{ fontFamily: F.serif, fontSize: 30, lineHeight: 34, color: C.cream }}>{motto || 'Мой радар чувств'}</Txt>
           <View style={{ gap: 14, marginTop: 10 }}>
             {LADDER_MAIN.map((id) => { const e = EMO_BY[id], l = a.ladder[id]; return (
               <View key={id} style={{ gap: 6 }}>
-                <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, lineHeight: 19, color: C.cream }}>{e.name} · замечаю, когда {l != null ? e.steps[l] : '…'}</Txt>
+                <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, lineHeight: 19, color: C.cream }}>{e.name} · {e.steps.join(' → ')}{a.ladderOk[id] ? ' · с первой попытки' : ''}</Txt>
                 <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-end', height: 46 }}>{[0, 1, 2].map((q) => (
                   <View key={q} style={{ flex: 1, height: 16 + q * 14, borderRadius: 7, overflow: 'hidden', borderWidth: l === q ? 1.5 : 1, borderColor: l === q ? '#fff3d6' : 'rgba(201,163,90,0.45)', boxShadow: l === q ? `0px 0px 14px ${e.color}` : undefined, backgroundColor: e.color + (l === q ? '' : '30') }}>
                     {l === q ? <View style={{ position: 'absolute', left: 4, right: 4, top: 3, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.45)' }} /> : null}
@@ -865,13 +1133,13 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
         {w === 'people' ? (<>
           <Txt style={{ fontFamily: F.serif, fontSize: 64, lineHeight: 66, color: '#d9bdff', textShadowColor: 'rgba(170,120,255,0.75)', textShadowRadius: 18 }}>{res.people} из 5</Txt>
           <Txt style={{ fontFamily: F.serif, fontSize: 26, lineHeight: 31, color: C.cream }}>чужих чувств я понял{s.p.g === 'f' ? 'а' : s.p.g === 'n' ? '(а)' : ''} с первого раза</Txt>
-          <View style={{ alignItems: 'center', marginTop: 6 }}><Flask a={EMO_BY.joy.color} b={EMO_BY.sad.color} size={150} /></View>
-          <Txt style={{ fontFamily: F.serif, fontSize: 22, lineHeight: 27, color: C.cream, textAlign: 'center' }}>Светлая грусть = радость + грусть.{'\n'}<Txt style={{ color: C.peach }}>А ты знал?</Txt></Txt>
+          {art ? null : <View style={{ alignItems: 'center', marginTop: 6 }}><Flask a={EMO_BY[mineSt.mix[0]].color} b={EMO_BY[mineSt.mix[1]].color} size={150} /></View>}
+          <Txt style={{ fontFamily: F.serif, fontSize: 22, lineHeight: 27, color: C.cream, textAlign: 'center' }}>Мой рецепт: {mineSt.opts[mineSt.right]} = {EMO_BY[mineSt.mix[0]].name.toLowerCase()} + {EMO_BY[mineSt.mix[1]].name.toLowerCase()}.{'\n'}<Txt style={{ color: C.peach }}>А ты знал?</Txt></Txt>
         </>) : null}
         {w === 'diploma' ? <View style={{ alignItems: 'center', marginTop: 20 }}><Diploma w={290} /></View> : null}
         {w === 'invite' ? (
-          <View style={{ alignItems: 'center', gap: 20, marginTop: 50 }}>
-            <Flacon size={220} />
+          <View style={{ alignItems: 'center', gap: 20, marginTop: art ? 0 : 50 }}>
+            {art ? null : <Flacon size={220} />}
             <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: C.cream, textAlign: 'center' }}>А ты различаешь свои чувства?</Txt>
             <Txt style={[T.caption, { color: C.text2 }]}>пройди «Духи чувств» в Обители</Txt>
           </View>

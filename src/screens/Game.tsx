@@ -8,7 +8,7 @@ import { CARDS, DECK, ROUND_SIZE, type Answers, type Card } from '../content/car
 import { HOUSES } from '../content/houses';
 import { plural } from '../content/text';
 import {
-  avail, coreWord, drawNext, endRound, enterRoom, historyOpen, finishCard, get, go, houseCards, need, openable, replayDeck, roundPlays, set, skipCard, stepOk, useStore, type Round,
+  avail, coreWord, deckPos, DECK_TOTAL, drawNext, enterRoom, historyOpen, finishCard, get, go, handExtra, handRefill, handTaken, handWait, houseCards, need, openable, toInsight, replayDeck, roundPlays, set, skipCard, stepOk, useStore, type Round,
 } from '../state/store';
 import {
   Ans, Avatar, Backdrop, Button, Button2, Chip, Chips, Field, Figure, Go, Head, Keys, Kicker, Meta, Pill, Private, Rich, Row, Screen, Spacer, Speech,
@@ -16,15 +16,18 @@ import {
 } from '../ui/kit';
 import { ChevronRight, Insta, Lock, Share, Spark, Telegram } from '../ui/icons';
 import { canShareFile, captureFrameWeb, downloadWeb, shareFileWeb, shareFrameNative, shareTelegram, shareText } from '../state/share';
-import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinear, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgLinear, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { CardObject } from '../objects/cards';
 import { SealTag } from '../objects/parts';
 import { CardBack, Deck, DeckCover, Fade, ObitelMark } from '../objects/svg';
+import { Oracle, DRAW_MS } from '../objects/oracle';
 import { Embers, Floaty, LiveFlower, ObjStage } from '../ui/hero';
 
 const TOTAL = DECK.flat().length;
 
-/* ---------- стол (главный экран вкладки «Колода») ---------- */
+const devOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem('obitel:dev') === '1'; } catch { return false; } };
+
+/* ---------- стол (главный экран вкладки «Оракул») ---------- */
 /** Отвечает на три вопроса: где я (одна строка прогресса), что дальше (колода и одна кнопка),
  *  зачем (путь раунда к итогу). Ниже — подсказка проводника и одна карточка «ещё на острове». */
 export function Table() {
@@ -32,58 +35,79 @@ export function Table() {
   const rd = openable();
   const pl = roundPlays();
   const act = s.g.cur ? () => go({ tab: 'ya', scr: 'card' }) : s.g.done ? replayDeck : drawNext;
-  const btn = <Button title={s.g.cur ? 'Продолжить карту' : s.g.done ? 'Сыграть колоду заново' : 'Вытянуть карту'} onPress={act} />;
-  const slot = Math.min(pl.length + 1, ROUND_SIZE);
+  /* в руке Оракула три карты; каждая вытянутая уходит слева направо; после третьей — ждать 8 часов */
+  const [fly, setFly] = useState(false);
+  const [, setTickN] = useState(0);
+  /* tw — таймер на экране (идёт и при открытой третьей карте); wait — блокировка вытягивания */
+  const tw = s.g.done ? 0 : handWait();
+  const wait = s.g.cur ? 0 : tw;
+  useEffect(() => { if (!tw) return; const t = setInterval(() => setTickN((x) => x + 1), 1000); return () => clearInterval(t); }, [tw > 0]);
+  const taken = s.g.done ? 0 : handTaken();
+  const press = () => {
+    if (fly || wait) return;
+    if (s.g.cur || s.g.done) return act();
+    setFly(true);
+    setTimeout(() => { act(); setFly(false); }, DRAW_MS + 40);
+  };
+  /* живой отсчёт до новых карт: чч:мм:сс, тикает каждую секунду */
+  const secs = Math.ceil(tw / 1000), p2 = (n: number) => String(n).padStart(2, '0');
+  const clock = `${p2(Math.floor(secs / 3600))}:${p2(Math.floor((secs % 3600) / 60))}:${p2(secs % 60)}`;
+  const mins = Math.max(1, Math.ceil(wait / 60000)), hh = Math.floor(mins / 60), mm = mins % 60;
+  const left = hh ? (mm ? `${hh} ч ${mm} мин` : `${hh} ч`) : `${mm} мин`;
+  const btn = wait
+    ? <><Button fill title={`Новые карты через ${left}`} onPress={() => {}} disabled />{devOn() ? <TextBtn title="dev: вернуть карты сейчас" onPress={handRefill} /> : null}</>
+    : <Button fill title={s.g.cur ? 'Вернуться к карте' : s.g.done ? 'Сыграть колоду заново' : 'Вытянуть карту'} onPress={press} />;
   /* на низких экранах колода меньше, чтобы путь, подсказка и карточка острова влезли без прокрутки */
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const low = height < 720;
-  const kick = s.g.done ? 'колода сыграна · 42 карты' : `раунд ${s.g.r + 1} из ${DECK.length} · карта ${slot} из ${ROUND_SIZE}`;
+  /* Оракул вместо колоды: занимает свободную высоту экрана, но не выше 440 */
+  const oh = Math.round(Math.max(240, Math.min(height - 300, Math.min(width, 520) * 1.32)));
+  /* счётчик до инсайта: каждые три сыгранные (не пропущенные) карты; 0 — инсайт готов, тап ведёт на полку */
+  const toIns = toInsight();
+  const kick = s.g.done ? 'колода сыграна · 42 карты' : `карта ${Math.min(deckPos() + 1, DECK_TOTAL)} из ${DECK_TOTAL}`;
   return (
-    <Screen tabs="ya" foot={btn}>
-      <Head kick={kick} title="Колода" />
-      <Stage h={low ? 160 : 250}>
-        <Pressable accessibilityRole="button" accessibilityLabel={s.g.cur ? 'Продолжить карту' : 'Вытянуть карту'} onPress={act}>{ART.cover ? <DeckCover w={low ? 104 : 156} /> : <Deck w={low ? 80 : 130} />}</Pressable>
+    <Screen tabs="ya">
+      <Head kick={kick} title="Оракул" right={s.g.done && toIns ? null : (
+        <Pressable disabled={!!toIns} accessibilityRole={toIns ? undefined : 'button'} onPress={() => go({ tab: 'ins', scr: 'shelf' })}
+          accessibilityLabel={toIns ? `До инсайта ${toIns} ${plural(toIns, 'карта', 'карты', 'карт')}` : 'Инсайт готов — выбрать героя'}
+          style={{ alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: toIns ? 'rgba(10,8,6,0.45)' : 'rgba(243,207,138,0.16)', borderWidth: 1, borderColor: toIns ? 'rgba(243,207,138,0.3)' : '#f3cf8a', boxShadow: toIns ? 'none' : '0px 0px 16px rgba(232,168,74,0.45)' }}>
+          <Txt style={{ fontFamily: F.sansBold, fontSize: 10, lineHeight: 14, letterSpacing: 1.4, color: C.text2 }}>{toIns ? 'ДО ИНСАЙТА' : 'ИНСАЙТ ГОТОВ'}</Txt>
+          <Txt style={{ fontFamily: F.sansBold, fontSize: 15, lineHeight: 20, color: '#f3cf8a' }}>{toIns ? `${toIns} ${plural(toIns, 'карта', 'карты', 'карт')}` : 'выбрать героя →'}</Txt>
+        </Pressable>
+      )} />
+      <Stage h={oh}>
+        <Pressable accessibilityRole="button" accessibilityLabel={wait ? `Новые карты через ${left}` : 'Вытянуть карту'} onPress={press}><Oracle h={oh} taken={taken} flying={fly} /></Pressable>
+        {tw ? (
+          <View pointerEvents="box-none" accessibilityLabel={`До новых карт ${left}`} style={{ position: 'absolute', left: 0, right: 0, top: oh * 0.4, alignItems: 'center' }}>
+            <View style={{ alignItems: 'center', paddingHorizontal: 18, paddingVertical: 8, borderRadius: 18, backgroundColor: 'rgba(10,8,6,0.62)', borderWidth: 1, borderColor: 'rgba(232,168,74,0.45)', boxShadow: '0px 0px 22px rgba(232,168,74,0.28)' }}>
+              <Txt style={{ fontFamily: F.sansBold, fontSize: 30, lineHeight: 36, letterSpacing: 1.5, color: '#f3cf8a', fontVariant: ['tabular-nums'], textShadowColor: 'rgba(232,168,74,0.7)', textShadowRadius: 12 }}>{clock}</Txt>
+              <Txt style={{ fontFamily: F.sansBold, fontSize: 10, lineHeight: 14, letterSpacing: 1.6, color: C.text2 }}>ДО НОВЫХ КАРТ</Txt>
+            </View>
+            {wait ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Вытянуть ещё карту за рекламу" onPress={handExtra} hitSlop={8} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(10,8,6,0.62)', borderWidth: 1, borderColor: 'rgba(243,207,138,0.35)', opacity: pressed ? 0.7 : 1 })}>
+                <AdIcon />
+                <Txt style={{ fontFamily: F.sansBold, fontSize: 14, lineHeight: 18, color: '#f3cf8a' }}>Вытянуть ещё</Txt>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
       </Stage>
-      {s.g.done ? null : <RoundPath plays={pl.map(([p]) => p)} cur={!!s.g.cur} />}
-      <Spacer />
-      <IslandCard ins={rd} />
+      {/* путь раунда и карточка «ещё на острове» временно убраны: экран отдан Оракулу */}
+      {tw ? <Meta style={{ textAlign: 'center', marginTop: 4 }}>Оракул раздал три карты. Он ждёт тебя с новыми.</Meta> : null}
+      {/* главная кнопка занимает всё свободное место под Оракулом */}
+      <View style={{ flex: 1, minHeight: 64, paddingTop: S.s3, paddingBottom: S.s3 }}>{btn}</View>
     </Screen>
   );
 }
 
-/** Путь раунда: семь точек к золотому итогу. Сыгранные горят цветом дома, пропущенные тусклые, текущая пульсирует. */
-function RoundPath({ plays, cur }: { plays: { h: HouseId; skip?: boolean }[]; cur: boolean }) {
-  const pulse = useRef(new Animated.Value(0)).current;
-  useEffect(() => { const l = loopOf(pulse, 900); l.start(); return () => l.stop(); }, []);
-  const now = plays.length;
-  const line = (on: boolean, k: number) => <View key={'l' + k} style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: on ? 'rgba(244,180,138,0.55)' : 'rgba(246,234,214,0.12)' }} />;
-  const nodes: React.ReactNode[] = [];
-  for (let i = 0; i < ROUND_SIZE; i++) {
-    const p = plays[i];
-    if (i) nodes.push(line(i <= now, i));
-    if (p) nodes.push(<View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: p.skip ? 'rgba(246,234,214,0.18)' : HC[p.h], boxShadow: p.skip ? undefined : `0px 0px 8px ${HC[p.h]}` }} />);
-    else if (i === now) nodes.push(
-      <View key={i} style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.peach, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }), boxShadow: '0px 0px 10px rgba(244,180,138,0.6)' }} />
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: cur ? C.peach : 'rgba(244,180,138,0.45)' }} />
-      </View>);
-    else nodes.push(<View key={i} style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 1, borderColor: 'rgba(246,234,214,0.28)' }} />);
-  }
-  nodes.push(line(now >= ROUND_SIZE, 99));
+
+/** значок рекламного ролика: экран с треугольником «пуск» */
+function AdIcon() {
   return (
-    <Floaty delay={200} style={{ gap: 8 }}>
-      <View accessibilityLabel={`Сыграно ${now} из ${ROUND_SIZE} карт раунда`} style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {nodes}
-        {/* итог раунда — золотой медальон */}
-        <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e2bd72', borderWidth: 2, borderColor: '#f6deaa', boxShadow: '0px 0px 14px rgba(240,196,110,0.5)' }}>
-          <Spark size={16} color="#2a1d0e" />
-        </View>
-      </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Meta style={{ fontSize: 13 }}>{now ? `сыграно ${now} из ${ROUND_SIZE}` : 'начало раунда'}</Meta>
-        <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, lineHeight: 17, color: '#e2bd72' }}>итог раунда: инсайт о тебе</Txt>
-      </View>
-    </Floaty>
+    <Svg width={20} height={16} viewBox="0 0 20 16">
+      <Rect x={0.75} y={0.75} width={18.5} height={14.5} rx={3.5} stroke="#f3cf8a" strokeWidth={1.5} fill="none" />
+      <Path d="M8 4.6v6.8l5.6-3.4z" fill="#f3cf8a" />
+    </Svg>
   );
 }
 
@@ -96,9 +120,9 @@ function IslandCard({ ins }: { ins: HouseId[] }) {
   const r = s.rooms.ktoya;
   if (r?.done) return null;
   const open = historyOpen();
-  const sub = !open ? 'откроется после первого раунда' : r ? 'начато — продолжи с того же места' : 'на кого ты похож · суперсила · имя';
+  const sub = !open ? 'откроется после первой карты' : r ? 'начато — продолжи с того же места' : 'на кого ты похож · суперсила · имя';
   const press = () => {
-    if (!open) { toast('Эпизод откроется после первого раунда'); return; }
+    if (!open) { toast('Эпизод откроется после первой карты'); return; }
     if (enterRoom() === 'nokey') { toast('Нужен ключ — загляни в Сокровищницу'); go({ tab: 'hist', scr: 'wallet' }); }
   };
   return (
@@ -179,7 +203,7 @@ export function Draw() {
   return (
     <Screen house={card.house} scroll={false} foot={<>
       <Button title="Играть" onPress={play} />
-      <TextBtn title="пропустить карту — без следа" onPress={() => { if (skipCard() === 'table') toast('Карта пропущена — без следа'); }} />
+      <TextBtn title="пропустить карту — без следа" onPress={() => { skipCard(); }} />
     </>}>
       <Top back={() => go({ tab: 'ya', scr: 'table' })} kick={`карта ${c.id} · ${HOUSES[card.house].name}`} kickColor={HOUSE_THEME[card.house].label} />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }} onLayout={(e) => { const { width, height } = e.nativeEvent.layout; setK(Math.max(0.6, Math.min((width + 2 * S.s6 - 24) / cw, (height - 8) / ch, 1.6))); }}>
@@ -242,7 +266,7 @@ export function CardPlay() {
   const leave = () => go({ tab: 'ya', scr: 'table' });
   const back = () => { if (c.i === 0) return leave(); set((x) => { const r = x.g.cur!; r.i--; r.own = false; r.edit = false; }); };
   const next = () => { if (!stepOk()) return; set((x) => { const r = x.g.cur!; r.i = Math.min(r.i + 1, card.steps.length - 1); r.own = false; r.edit = false; }); };
-  const skip = <TextBtn title="пропустить карту — без следа" onPress={() => { if (skipCard() === 'table') toast('Карта пропущена — без следа'); }} />;
+  const skip = <TextBtn title="пропустить карту — без следа" onPress={() => { skipCard(); }} />;
   const head = (
     <>
       <Top back={back} prog={[card.steps.length - 1, c.i]} />
@@ -511,9 +535,9 @@ export function Trace() {
   const H = HOUSES[p.h];
   const av = avail(p.h).length, nd = need(p.h);
   const ready = av >= nd;
-  const last = s.g.slot >= ROUND_SIZE;
+  const last = s.g.done;
   return (
-    <Screen house={p.h} foot={last ? <Button title="Итог раунда" onPress={endRound} /> : <><Button title="Следующая карта" onPress={drawNext} /><TextBtn title="на стол" onPress={() => go({ tab: 'ya', scr: 'table' })} /></>}>
+    <Screen house={p.h} foot={last ? <Button title="На стол" onPress={() => go({ tab: 'ya', scr: 'table' })} /> : <><Button title="Следующая карта" onPress={drawNext} /><TextBtn title="на стол" onPress={() => go({ tab: 'ya', scr: 'table' })} /></>}>
       <Spacer />
       {/* цветок дома прорастает, сзади пульсирует свет дома, вверх летят искры */}
       <Stage h={240}>
@@ -534,15 +558,15 @@ export function Trace() {
           {ready ? <Sheen /> : null}
           {ready ? <Twinkle><Spark /></Twinkle> : null}
           <View style={{ flex: 1, gap: 2 }}>
-            <Txt style={T.chip}>{ready ? `Во фракции ${H.name} проявился инсайт` : `До инсайта: ${nd - av} ${plural(nd - av, 'ответ', 'ответа', 'ответов')}`}</Txt>
-            <Meta>{ready ? 'откроешь во вкладке «Инсайт»' : `собрано ${av} из ${nd}`}</Meta>
+            <Txt style={T.chip}>{ready ? 'Проявился инсайт' : `До инсайта: ${nd - av} ${plural(nd - av, 'карта', 'карты', 'карт')}`}</Txt>
+            <Meta>{ready ? 'выбери героя во вкладке «Инсайт»' : `собрано ${av} из ${nd}`}</Meta>
           </View>
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {Array.from({ length: nd }, (_, i) => <Dot key={i} on={i < av} color={HOUSE_THEME[p.h].label} delay={1100 + i * 160} />)}
           </View>
         </Row>
       </Floaty>
-      <Floaty delay={950}><Kicker color={C.text2} center>ход {s.g.slot} из {ROUND_SIZE}</Kicker></Floaty>
+      <Floaty delay={950}><Kicker color={C.text2} center>карта {deckPos()} из {DECK_TOTAL}</Kicker></Floaty>
       <Spacer />
     </Screen>
   );
@@ -660,7 +684,7 @@ export function Story() {
   const f = v.sf || 0;
   const H = HOUSE_THEME[p.h];
   const [k, setK] = useState(1);
-  const done = () => go(v.next === 'round' ? { tab: 'ya', scr: 'round', ri: v.ri } : { tab: 'ya', scr: 'trace', pi: v.pi });
+  const done = () => go({ tab: 'ya', scr: 'trace', pi: v.pi });
   const adv = () => { if (f < 2) set((x) => { x.v.sf = f + 1; }); else done(); };
   const y = card.story;
   const kick = y.kick || card.object;
@@ -734,70 +758,3 @@ export function Story() {
   );
 }
 
-/* ---------- итог раунда ---------- */
-export function RoundView({ R: Rd, fromIns }: { R: Round; fromIns?: boolean }) {
-  const s = get();
-  const rows = Rd.pis.map((i) => [s.plays[i], i] as const);
-  const rd = openable();
-  return (
-    <>
-      {fromIns ? <Top back={() => go({ tab: 'ins', scr: 'shelf' })} kick="инсайт · итоги раундов" /> : null}
-      <Head kick={`колода · раунд ${Rd.n} · ${Rd.at}`} title={`Итог раунда ${Rd.n}`} right={<Keys />} />
-      <View style={{ flexDirection: 'row', gap: S.s2 }}>
-        {([[Rd.avg, 'средняя'], [Rd.top, 'лучшая'], [Rd.houses, plural(Number(Rd.houses), 'фракция', 'фракции', 'фракций')]] as const).map(([val, l]) => (
-          <View key={l} style={{ flex: 1, backgroundColor: C.surface100, borderRadius: R.md, paddingVertical: 12, alignItems: 'center', gap: 2 }}>
-            <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 34 }}>{String(val)}</Txt>
-            <Kicker color={C.text2} style={{ fontSize: 10, lineHeight: 13, letterSpacing: 1.4 }}>{l}</Kicker>
-          </View>
-        ))}
-      </View>
-      <View>
-        <Kicker color={C.text2} style={{ fontSize: 10, letterSpacing: 1.6, marginBottom: 6 }}>оценки героев по критериям карт</Kicker>
-        {rows.map(([p, i]) => {
-          const card = CARDS[p.id];
-          const best = i === Rd.best;
-          return (
-            <View key={i} style={[{ flexDirection: 'row', gap: S.s3, alignItems: 'center', paddingVertical: 11, borderTopWidth: 1, borderColor: C.line }, best && { borderWidth: 1.5, borderTopWidth: 1.5, borderColor: C.peach, borderRadius: R.md, paddingHorizontal: 12, marginVertical: 8 }]}>
-              {best ? <View style={{ position: 'absolute', left: 12, top: -10, backgroundColor: C.peach, borderRadius: R.pill, paddingHorizontal: 9, paddingVertical: 2 }}><Txt style={{ fontFamily: F.sansBold, fontSize: 9, lineHeight: 14, letterSpacing: 1.4, color: C.night }}>ЛУЧШИЙ ОТВЕТ</Txt></View> : null}
-              <Avatar h={p.h} size={34} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Kicker color={C.text2} style={{ fontSize: 10, lineHeight: 14, letterSpacing: 1.2 }}>{p.id} · {card.title}</Kicker>
-                {p.skip ? <Meta>пропущена — без следа</Meta> : <Txt style={{ fontFamily: F.serifItalic, fontSize: 18, lineHeight: 22 }}>{g(card.line(p.a))}</Txt>}
-              </View>
-              {p.skip ? null : (
-                <View style={{ alignItems: 'flex-end', minWidth: 64 }}>
-                  <Txt style={{ fontFamily: F.serif, fontSize: 26, lineHeight: 28, color: C.peach }}>{p.sc}</Txt>
-                  <Txt style={{ fontFamily: F.sansBold, fontSize: 9, lineHeight: 12, letterSpacing: 0.8, color: C.text2, textTransform: 'uppercase' }}>{card.criterion}</Txt>
-                </View>
-              )}
-            </View>
-          );
-        })}
-      </View>
-      {rd.length && !fromIns ? (
-        <Row onPress={() => go({ tab: 'ins', scr: 'shelf' })} style={{ borderWidth: 1, borderColor: 'rgba(244,180,138,0.4)' }}>
-          <Spark />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt style={T.chip}>{rd.length === 1 ? `Во фракции ${HOUSES[rd[0]].name} проявился инсайт` : `Проявилось инсайтов: ${rd.length}`}</Txt>
-            <Meta>{rd.map((h) => HOUSES[h].name).join(' · ')}</Meta>
-          </View>
-          <Go />
-        </Row>
-      ) : null}
-    </>
-  );
-}
-
-export function RoundScreen() {
-  const s = useStore();
-  const Rd = s.rounds[s.v.ri!];
-  const fromIns = s.v.tab === 'ins';
-  return (
-    <Screen tabs={fromIns ? 'ins' : 'ya'} foot={<>
-      {Rd.best != null ? <Button title="Поделиться лучшим ответом" icon={<Share />} onPress={() => go({ tab: 'ya', scr: 'story', pi: Rd.best!, sf: 0, next: 'round', ri: s.v.ri })} /> : null}
-      {fromIns ? null : <TextBtn title={s.g.done ? 'на стол' : 'следующий раунд'} onPress={() => go({ tab: 'ya', scr: 'table' })} />}
-    </>}>
-      <RoundView R={Rd} fromIns={fromIns} />
-    </Screen>
-  );
-}

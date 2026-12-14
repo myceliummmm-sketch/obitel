@@ -26,6 +26,7 @@ function emoDemo(): EmoAns {
     guess: GUESS.map((_, i) => (i % 4 === 3 ? 1 : 0)) as (0 | 1 | 2)[], often: 'joy', rare: 'anger',
     ladder: Object.fromEntries(LADDER_MAIN.map((id, i) => [id, (i % 3) as 0 | 1 | 2])), ladderOk: Object.fromEntries(LADDER_MAIN.map((id) => [id, true])),
     story: Object.fromEntries(STORIES.map((st, i) => [st.id, i !== 4])), you: 0, gift: 4, ms: [2400, 3100, 1900, 4200, 2800, 3600, 2200, 3000],
+    mine: { joy: 0, fear: 2, trust: 0, anger: 1, surprise: 0, sad: 2, anticip: 1, disgust: 1 }, recipe: Object.fromEntries(STORIES.map((st, i) => [st.id, i !== 1])), aboutMe: ['ever'], me: Object.fromEntries(STORIES.map((st) => [st.id, st.id === 'ever' ? 0 : 1])), extra: [],
   };
 }
 function emoJump(at: string, full: boolean) {
@@ -103,7 +104,6 @@ function gameGroups(): [string, Tile[]][] {
     { key: 'draw', t: 'Вытянуть', sub: 'лицо карты', go: () => gameJump({ tab: 'ya', scr: 'draw' }, { id: DEMO.plays[0]?.id || '01', i: 0, a: {} }) },
     { key: 'trace', t: 'След', sub: 'после карты', go: () => gameJump({ tab: 'ya', scr: 'trace', pi: lastPi }) },
     { key: 'story', t: 'Сторис', sub: 'ответ карты', go: () => gameJump({ tab: 'ya', scr: 'story', pi: lastPi, sf: 0 }) },
-    ...DEMO.rounds.map((_, i) => ({ key: 'round' + i, t: 'Раунд ' + (i + 1), sub: 'итог раунда', go: () => gameJump({ tab: 'ya', scr: 'round', ri: i }) })),
   ];
   const ins: Tile[] = [{ key: 'shelf', t: 'Полка', sub: 'инсайты', go: () => gameJump({ tab: 'ins', scr: 'shelf' }) }];
   ORDER.forEach((h) => {
@@ -188,6 +188,13 @@ export function DevMap() {
             <Chip t="+1 ключ" a={false} onPress={() => set((x) => { x.p.keys += 1; })} />
             <Chip t="+10 ключей" a={false} onPress={() => set((x) => { x.p.keys += 10; })} />
             <Chip t="0" a={false} onPress={() => set((x) => { x.p.keys = 0; })} />
+          </View>
+          {/* рука Оракула на главном экране: сколько карт осталось */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingBottom: 10 }}>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 12, lineHeight: 16, color: C.text2, marginRight: 2 }}>Оракул</Txt>
+            {([['3 карты', 0], ['2 карты', 1], ['1 карта', 2], ['ожидание', 3]] as const).map(([t, n]) => (
+              <Chip key={t} t={t} a={false} onPress={() => { skipOnboarding(); set((x) => { x.hand = { n, at: n === 3 ? Date.now() : 0 }; x.g.cur = null; x.v = { tab: 'ya', scr: 'table' }; }); devOpen(false); }} />
+            ))}
           </View>
           {mode === 'ep' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingBottom: 10 }}>

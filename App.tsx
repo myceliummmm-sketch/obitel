@@ -10,11 +10,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FONTS } from './src/assets';
 import { CARDS } from './src/content/cards';
 import { C } from './src/theme';
-import { enterGift, get, go, isLoaded, load, resetAll, set, setAccount, skipOnboarding, useStore } from './src/state/store';
+import { enterGift, get, go, isLoaded, load, resetAll, set, setAccount, skipOnboarding, useStore, handRefill, setNoLimit } from './src/state/store';
 import { onAccount } from './src/state/auth';
 import { ToastHost } from './src/ui/kit';
 import { O1, O2, O3, O4, O5, O6, O7, O8, O9, T1, T2, T3, T31, T4s, T5 } from './src/screens/Onboarding';
-import { CardPlay, Draw, RoundScreen, Story, Table, Trace } from './src/screens/Game';
+import { CardPlay, Draw, Story, Table, Trace } from './src/screens/Game';
 import { Book, InsightScreen, Shelf } from './src/screens/Insight';
 import { Profile, Wallet } from './src/screens/Profile';
 import { History } from './src/screens/History';
@@ -30,9 +30,8 @@ import { BackToGabil } from './src/gabil/Base42';
 const SCREENS: Record<string, React.ComponentType> = {
   o1: O1, o2: O2, o3: O3, o4: O4, o5: O5, o6: O6, o7: O7, o8: O8, o9: O9,
   t1: T1, t2: T2, t3: T3, t31: T31, t4: T4s, t5: T5,
-  table: Table, draw: Draw, card: CardPlay, trace: Trace, story: Story, round: RoundScreen,
-  shelf: Shelf, insight: InsightScreen, book: Book, prof: Profile, hist: History, wallet: Wallet, room: Room, emo: Emo,
-  gabil: Rubrika,
+  table: Table, draw: Draw, card: CardPlay, trace: Trace, story: Story,
+  shelf: Shelf, insight: InsightScreen, book: Book, prof: Profile, hist: History, wallet: Wallet, room: Room, emo: Emo, gabil: Rubrika,
 };
 
 /** Куда ведёт «назад» (кнопка Android и жест) */
@@ -43,8 +42,8 @@ function backTarget(): boolean {
   if (ob.includes(v.scr)) { go({ scr: prev[v.scr] }); return true; }
   if (v.scr === 'wallet') { const t = v.tab || 'ya'; go({ tab: t, scr: t === 'ya' ? 'table' : t === 'hist' ? 'hist' : t === 'ins' ? 'shelf' : 'prof' }); return true; }
   if (v.scr === 'room' || v.scr === 'emo') { go({ tab: 'hist', scr: 'hist' }); return true; }
-  if (['card', 'draw', 'trace', 'story', 'round'].includes(v.scr)) { go({ tab: 'ya', scr: 'table' }); return true; }
-  if (['insight', 'book'].includes(v.scr) || (v.tab === 'ins' && v.scr === 'round')) { go({ tab: 'ins', scr: 'shelf' }); return true; }
+  if (['card', 'draw', 'trace', 'story'].includes(v.scr)) { go({ tab: 'ya', scr: 'table' }); return true; }
+  if (['insight', 'book'].includes(v.scr)) { go({ tab: 'ins', scr: 'shelf' }); return true; }
   if (v.tab && v.tab !== 'ya') { go({ tab: 'ya', scr: 'table' }); return true; }
   return false;
 }
@@ -52,7 +51,7 @@ function backTarget(): boolean {
 /** Для Обитель OS: перезапуск и быстрый переход в рамках-превью */
 if (Platform.OS === 'web') {
   (globalThis as Record<string, unknown>).ObitelApp = {
-    reset: () => { resetAll(); go({ scr: 'o1' }); }, skipOnboarding, state: get, events,
+    reset: () => { resetAll(); go({ scr: 'o1' }); }, skipOnboarding, state: get, events, handRefill, noLimit: setNoLimit,
     /** текущий шаг карты — для автопроверки всех экранов */
     step: () => { const c = get().g.cur; if (!c) return null; const st = CARDS[c.id].steps[c.i]; return JSON.parse(JSON.stringify({ ...st, q: undefined, items: undefined })); },
     /** открыть любую карту сразу — для проверки одной карты (npm run cards -- 01 02) */

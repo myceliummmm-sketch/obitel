@@ -17,7 +17,7 @@ import { C, COMPACT, F, HOUSE_THEME, NEUTRAL, TINY, R, S, T, glassHighlight, gla
 import { NOISE, HERO } from '../assets';
 import { HOUSES } from '../content/houses';
 import { plural, tx } from '../content/text';
-import { get, go, type Tab, readyHouses, historyOpen, useStore } from '../state/store';
+import { get, go, type Tab, insightsReady, historyOpen, useStore } from '../state/store';
 import { RULES, plat } from '../platform';
 import { ArrowBack, Check, Chevron, ChevronRight, Crystal, Key, Lock, Tap } from './icons';
 import { Txt } from './text';
@@ -167,7 +167,8 @@ function PaletteMist({ w, h }: { w: number; h: number }) {
   const t = useLoop(20000, 'linear');
   const R = Math.max(w, h) * 0.75;
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    /* overflow: пятна шире экрана — без обрезки браузер прокручивал весь экран вбок при фокусе на кнопке */
+    <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none">
       {HOUSE_HUES.map((c, i) => {
         const a0 = (i / 7) * Math.PI * 2;
         const steps = 13;
@@ -272,13 +273,14 @@ export const Stage = ({ children, h = 200, style }: { children: React.ReactNode;
 /* ---------- кнопки ---------- */
 const tick = () => { if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {}); };
 /** Главная кнопка: коралловое стекло. Одна на экран. */
-export function Button({ title, onPress, disabled, icon, trail }: { title: string; onPress: () => void; disabled?: boolean; icon?: React.ReactNode; trail?: React.ReactNode }) {
+/** fill — кнопка растягивается на всю свободную высоту родителя */
+export function Button({ title, onPress, disabled, icon, trail, fill }: { title: string; onPress: () => void; disabled?: boolean; icon?: React.ReactNode; trail?: React.ReactNode; fill?: boolean }) {
   const { t } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={() => { tick(); onPress(); }}
-      style={({ pressed }) => [st.btn, disabled && { backgroundColor: t.s3, borderColor: 'transparent', boxShadow: 'none' }, pressed && { transform: [{ scale: 0.98 }] }]}>
+      style={({ pressed }) => [st.btn, fill && { flex: 1, height: undefined, minHeight: 56, borderRadius: 32 }, disabled && { backgroundColor: t.s3, borderColor: 'transparent', boxShadow: 'none' }, pressed && { transform: [{ scale: 0.98 }] }]}>
       {icon}
-      <Txt numberOfLines={1} style={[T.button, { color: disabled ? C.text2 : C.night, flexShrink: 1 }]}>{title}</Txt>
+      <Txt numberOfLines={1} style={[T.button, fill && { fontSize: 22, lineHeight: 28 }, { color: disabled ? C.text2 : C.night, flexShrink: 1 }]}>{title}</Txt>
       {trail}
     </Pressable>
   );
@@ -490,14 +492,14 @@ export const CRYSTAL = '#c9b6f2';
 
 /* ---------- таб-бар: стекло ---------- */
 function TabBar({ on, bottom }: { on: Tab; bottom: number }) {
-  const rd = readyHouses().length;
-  const tabs: [Tab, string][] = [['ya', 'Колода'], ['hist', 'История'], ['ins', 'Инсайт'], ['prof', 'Профиль']];
+  const rd = insightsReady();
+  const tabs: [Tab, string][] = [['ya', 'Оракул'], ['hist', 'История'], ['ins', 'Инсайт'], ['prof', 'Профиль']];
   const hOpen = historyOpen();
   const inner = (
     <View style={{ flexDirection: 'row', padding: 5 }}>
       {tabs.map(([k, label]) => (
         <Pressable key={k} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on === k }}
-          onPress={() => k === 'hist' && !hOpen ? toast('История откроется после первого раунда') : go({ tab: k, scr: k === 'ya' ? 'table' : k === 'hist' ? 'hist' : k === 'ins' ? 'shelf' : 'prof' })}
+          onPress={() => k === 'hist' && !hOpen ? toast('История откроется после первой карты') : go({ tab: k, scr: k === 'ya' ? 'table' : k === 'hist' ? 'hist' : k === 'ins' ? 'shelf' : 'prof' })}
           style={[st.tab, on === k && { backgroundColor: 'rgba(255,255,255,0.09)' }]}>
           {k === 'hist' && !hOpen ? <Lock size={11} color={C.text2} /> : <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: on === k ? C.cream : 'transparent' }} />}
           <Txt style={[T.kicker, { fontSize: 10, lineHeight: 14, letterSpacing: 1, color: on === k ? C.cream : C.text2, textTransform: 'uppercase' }]}>{label}</Txt>

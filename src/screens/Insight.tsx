@@ -12,9 +12,10 @@ import { avail, get, go, houseCards, need, openInsight, openable, set, useStore,
 import { Ans, Avatar, Button, Price, Chip, Chips, Go, Head, Keys, Kicker, Meta, Option, Rich, Row, Rule, Screen, Top, Txt, g, toast } from '../ui/kit';
 import { Spark } from '../ui/icons';
 import { P, Tape, shadow } from '../objects/parts';
+import { ObitelMark } from '../objects/svg';
 
 /** Сколько инсайтов всего в книге дома */
-const bookSize = (h: HouseId) => (h === 'toxic' ? houseCards(h).length : 2);
+const bookSize = (h: HouseId) => Math.max(2, (get().books[h] || []).length);
 const answersWord = (n: number) => `${n} ${plural(n, 'ответа', 'ответов', 'ответов')}`;
 
 /* ---------- вклейка: карточка с портретом героя и главной фразой ---------- */
@@ -42,72 +43,74 @@ function Insert({ h, I, w = 236, tilt = -2, onPress }: { h: HouseId; I: Insight;
 }
 
 /* ---------- полка ---------- */
+/** Одна большая книга инсайтов: тап — выбор героя, который даст инсайт по трём сыгранным картам; ниже — все вклейки */
 export function Shelf() {
   const s = useStore();
-  const rd = openable();
-  const [pick, setPick] = useState<HouseId | null>(null);
-  const sel = pick && rd.includes(pick) ? pick : rd[0] || null;
+  const pool = avail(), ready = pool.length >= 3, left = 3 - pool.length;
+  const [picking, setPicking] = useState(false);
+  const [sel, setSel] = useState<HouseId | null>(null);
+  /* все инсайты всех героев по порядку получения */
+  const all = ORDER.flatMap((h) => (s.books[h] || []).map((I, n) => ({ h, n, I }))).sort((x, y) => Math.min(...x.I.from) - Math.min(...y.I.from));
   const open = () => {
     if (!sel) return;
     const r = openInsight(sel);
     if (r === 'nocrystals') toast('Кристаллы закончились — больше будет в подписке, скоро');
   };
-  const spine = (h: HouseId) => {
-    const n = (s.books[h] || []).length, a = avail(h).length, r = rd.includes(h);
-    const t = HOUSE_THEME[h], on = sel === h;
-    const onPress = () => {
-      if (r) { setPick(h); return; }
-      if (n) { go({ tab: 'ins', scr: 'book', h }); return; }
-      toast(a ? `Во фракции ${HOUSES[h].name}: ${a} из ${need(h)} ответов до инсайта` : `Сыграй карты фракции ${HOUSES[h].name}`);
-    };
+  if (picking && ready) {
+    const three = pool.slice(0, 3).map((i) => CARDS[s.plays[i].id]).filter(Boolean);
     return (
-      <Pressable key={h} accessibilityRole="button" accessibilityLabel={`Книга ${HOUSES[h].full}`} accessibilityState={{ selected: on }} onPress={onPress}
-        style={[{ flex: 1, minWidth: 0, height: SPINE_H[h] + (on ? 10 : 0), borderTopLeftRadius: 4, borderTopRightRadius: 4, backgroundColor: t.s3, alignItems: 'center', paddingTop: r ? 26 : 20, paddingBottom: 24, gap: 5, overflow: 'hidden',
-          boxShadow: '2px 0px 0px rgba(0,0,0,0.35), inset 0px 0px 0px 1px rgba(0,0,0,0.25)' },
-          on && { boxShadow: `0px 0px 0px 1.5px ${C.peach}, 0px 8px 18px rgba(0,0,0,0.5)` }, !n && !r && !a && { opacity: 0.55 }]}>
-        {ART.books[h] ? <><Image source={ART.books[h]} resizeMode="cover" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, width: '100%', height: '100%' }} /><View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.18)' }} /></> : <Spine h={h} />}
-        {r ? <Txt style={{ position: 'absolute', top: 14, fontFamily: F.sansBold, fontSize: 7.5, lineHeight: 10, letterSpacing: 0.8, color: C.peach }}>МОЖНО</Txt> : null}
-        <View style={{ borderRadius: 99, padding: 2, backgroundColor: 'rgba(201,168,106,0.55)', boxShadow: '0px 2px 6px rgba(0,0,0,0.5)' }}><Avatar h={h} size={30} /></View>
-        <Txt numberOfLines={1} style={{ fontFamily: F.sansBold, fontSize: 7.5, lineHeight: 10, letterSpacing: 0.6, color: t.label }}>{HOUSES[h].name.split(' ')[0]}</Txt>
-        <Txt numberOfLines={1} style={{ fontFamily: F.serifItalic, fontSize: 13, lineHeight: 15 }}>{HOUSES[h].word}</Txt>
-        <View style={{ marginTop: 'auto', flexDirection: 'row', gap: 3 }}>
-          {Array.from({ length: bookSize(h) }, (_, i) => <View key={i} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: i < n ? t.label : 'transparent', borderWidth: 1, borderColor: i < n ? t.label : 'rgba(246,234,214,0.35)' }} />)}
+      <Screen tabs="ins" foot={<Button title={sel ? `Получить инсайт от ${HOUSES[sel].name}` : 'Выбери героя'} disabled={!sel} icon={sel ? <Spark color={C.night} /> : undefined} trail={sel ? <Price n={1} kind="crystal" /> : undefined} onPress={open} />}>
+        <Top back={() => setPicking(false)} kick="книга инсайтов" />
+        <Head kick="по твоим трём картам" title="Кто даст инсайт?" right={<Keys />} />
+        <Meta>{three.map((c) => `${c.id} · ${c.title}`).join('   ')}</Meta>
+        <View style={{ gap: S.s2 }}>
+          {ORDER.map((h) => <Option key={h} lead={<Avatar h={h} size={38} />} title={`${HOUSES[h].name} · ${HOUSES[h].word}`} sub={HOUSES[h].q} on={sel === h} onPress={() => setSel(h)} />)}
         </View>
-      </Pressable>
+      </Screen>
     );
-  };
+  }
+  const tap = () => { if (ready) setPicking(true); else toast(`До инсайта ${left} ${plural(left, 'карта', 'карты', 'карт')}`); };
   return (
-    <Screen tabs="ins" foot={sel ? <Button title={`Открыть инсайт ${HOUSES[sel].name}`} icon={<Spark color={C.night} />} trail={<Price n={1} kind="crystal" />} onPress={open} /> : undefined}>
-      <Head kick="моя полка" title="Инсайт" right={<Keys />} />
-      <View>
-        <View style={{ flexDirection: 'row', gap: 4, alignItems: 'flex-end', height: 162 }}>{ORDER.map(spine)}</View>
-        <View style={{ height: 7, borderRadius: 2, backgroundColor: P.wood, marginHorizontal: -6, boxShadow: shadow(6, 12, 0.4) }} />
+    <Screen tabs="ins" foot={ready ? <Button title="Получить инсайт" icon={<Spark color={C.night} />} onPress={tap} /> : undefined}>
+      <Head kick="моя книга" title="Инсайт" right={<Keys />} />
+      <View style={{ alignItems: 'center', paddingVertical: S.s3 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={ready ? 'Книга инсайтов: инсайт готов, выбрать героя' : `Книга инсайтов: до инсайта ${left}`} onPress={tap}
+          style={({ pressed }) => ({ width: 216, height: 288, borderRadius: 10, borderTopLeftRadius: 4, borderBottomLeftRadius: 4, backgroundColor: '#4a2a18', alignItems: 'center', justifyContent: 'center', gap: 10, transform: [{ rotate: '-2deg' }, { scale: pressed ? 0.98 : 1 }],
+            boxShadow: ready ? '0px 0px 34px rgba(232,168,74,0.55), 0px 14px 30px rgba(0,0,0,0.55)' : '0px 14px 30px rgba(0,0,0,0.55), inset 0px 0px 0px 1px rgba(0,0,0,0.3)' })}>
+          {/* корешок и страницы */}
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 20, backgroundColor: '#32190d', borderTopLeftRadius: 4, borderBottomLeftRadius: 4, boxShadow: 'inset -3px 0px 6px rgba(0,0,0,0.45)' }} />
+          <View pointerEvents="none" style={{ position: 'absolute', right: -5, top: 8, bottom: 8, width: 6, backgroundColor: P.paper, borderTopRightRadius: 3, borderBottomRightRadius: 3 }} />
+          {/* двойная золотая рамка тиснения */}
+          <View pointerEvents="none" style={{ position: 'absolute', left: 32, right: 12, top: 12, bottom: 12, borderWidth: 1.5, borderColor: 'rgba(201,168,106,0.85)', borderRadius: 6 }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: 37, right: 17, top: 17, bottom: 17, borderWidth: 1, borderColor: 'rgba(201,168,106,0.4)', borderRadius: 4 }} />
+          <View style={{ marginLeft: 20, alignItems: 'center', gap: 8 }}>
+            <Svg width={92} height={92} viewBox="0 0 92 92"><ObitelMark cx={46} cy={46} size={76} /></Svg>
+            <Txt style={{ fontFamily: F.serif, fontSize: 25, lineHeight: 29, color: '#e9d3a3', textAlign: 'center' }}>Книга{'\n'}инсайтов</Txt>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 10, lineHeight: 14, letterSpacing: 1.6, color: 'rgba(233,211,163,0.75)' }}>{all.length ? `${all.length} ${plural(all.length, 'ВКЛЕЙКА', 'ВКЛЕЙКИ', 'ВКЛЕЕК')}` : 'ПОКА ПУСТО'}</Txt>
+          </View>
+          {ready ? (
+            <View pointerEvents="none" style={{ position: 'absolute', top: -12, right: -14, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 99, backgroundColor: C.peach, transform: [{ rotate: '4deg' }], boxShadow: '0px 4px 12px rgba(0,0,0,0.45)' }}>
+              <Spark size={12} color={C.night} /><Txt style={{ fontFamily: F.sansBold, fontSize: 11, lineHeight: 14, letterSpacing: 1, color: C.night }}>ИНСАЙТ ГОТОВ</Txt>
+            </View>
+          ) : null}
+        </Pressable>
       </View>
-      {rd.length ? (
-        <View style={{ gap: S.s2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Spark size={13} /><Kicker style={{ fontSize: 11 }}>готовы открыться · выбери книгу</Kicker></View>
-          {rd.map((h) => {
-            const n = (s.books[h] || []).length + 1;
-            return <Option key={h} lead={<Avatar h={h} size={38} />} title={`${HOUSES[h].name} · ${HOUSES[h].word}`} sub={`инсайт ${n} из ${bookSize(h)} · из ${answersWord(need(h))}`} on={sel === h} onPress={() => setPick(h)} />;
-          })}
-          <Kicker color={C.text2} style={{ fontSize: 10, letterSpacing: 1.6, marginTop: 4 }}>остальные — когда сыграешь их карты</Kicker>
-        </View>
-      ) : (
-        <Meta style={{ fontSize: 15 }}>Инсайт проявляется, когда во фракции набирается три твоих ответа. Книги с вклейками открываются тапом.</Meta>
-      )}
-      {s.rounds.length ? (
-        <View style={{ gap: S.s2 }}>
-          <Kicker color={C.text2} style={{ fontSize: 10, letterSpacing: 1.6 }}>итоги раундов</Kicker>
-          {s.rounds.slice().reverse().map((Rd) => (
-            <Row key={Rd.n} onPress={() => go({ tab: 'ins', scr: 'round', ri: Rd.n - 1 })}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Txt style={[T.title, { fontSize: 20 }]}>Раунд {Rd.n} · <Txt style={{ fontFamily: F.serif, color: C.peach }}>{Rd.avg}</Txt></Txt>
-                <Meta>{Rd.at} · {ROUND_SIZE} карт · {Rd.houses} {plural(Rd.houses, 'фракция', 'фракции', 'фракций')}</Meta>
+      <Meta style={{ fontSize: 15, textAlign: 'center' }}>
+        {ready ? 'Три карты сыграны. Нажми на книгу и выбери, кто из семи героев даст тебе инсайт.' : `Инсайт проявляется каждые три сыгранные карты. Осталось: ${left} ${plural(left, 'карта', 'карты', 'карт')}.`}
+      </Meta>
+      {all.length ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s3 }}><Rule style={{ flex: 1 }} /><Kicker color={C.text2} style={{ fontSize: 10, letterSpacing: 1.6 }}>страницы книги</Kicker><Rule style={{ flex: 1 }} /></View>
+          <View style={{ backgroundColor: P.paper, borderRadius: 6, paddingVertical: 26, paddingHorizontal: 14, gap: 22, boxShadow: shadow(14, 30, 0.45) }}>
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 10, backgroundColor: P.paperShade, borderTopLeftRadius: 6, borderBottomLeftRadius: 6 }} />
+            {all.map(({ h, n, I }, k) => (
+              <View key={h + n} style={{ alignSelf: k % 2 ? 'flex-end' : 'flex-start', marginLeft: k % 2 ? 0 : 10, gap: 6 }}>
+                <Insert h={h} I={I} w={196} tilt={k % 2 ? 3 : -3} onPress={() => go({ tab: 'ins', scr: 'insight', h, n })} />
+                <Txt style={{ fontFamily: F.sansBold, fontSize: 9, lineHeight: 12, letterSpacing: 1.4, color: P.brown, textAlign: 'center', textTransform: 'uppercase' }}>{I.at} · от {HOUSES[h].name}{I.pasted ? '' : ' · не вклеен'}</Txt>
               </View>
-              <Go />
-            </Row>
-          ))}
-        </View>
+            ))}
+          </View>
+        </>
       ) : null}
     </Screen>
   );
@@ -170,9 +173,9 @@ export function InsightScreen() {
   const fb = ['Согласен{а}', 'Не совсем', 'Уже не так'];
   return (
     <Screen house={h} tabs="ins" foot={I.pasted
-      ? <Button title={`Открыть книгу ${H.name}`} onPress={() => go({ tab: 'ins', scr: 'book', h })} />
-      : <Button title={`Вклеить в книгу ${H.name}`} onPress={() => { upd((x) => { x.pasted = true; }); toast('Вклеено в книгу ' + H.name); go({ tab: 'ins', scr: 'book', h }); }} />}>
-      <Top back={() => go({ tab: 'ins', scr: 'shelf' })} kick={`инсайт · ${H.name} · ${I.n} из ${bookSize(h)}`} kickColor={t.label} />
+      ? <Button title="К книге инсайтов" onPress={() => go({ tab: 'ins', scr: 'shelf' })} />
+      : <Button title="Вклеить в книгу инсайтов" onPress={() => { upd((x) => { x.pasted = true; }); toast('Вклеено в книгу инсайтов'); go({ tab: 'ins', scr: 'shelf' }); }} />}>
+      <Top back={() => go({ tab: 'ins', scr: 'shelf' })} kick={`инсайт · ${H.name} · № ${I.n}`} kickColor={t.label} />
       <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 6 }}><Insert h={h} I={I} /></View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s3 }}>
         <Rule style={{ flex: 1 }} /><Kicker color={C.text2} style={{ fontSize: 10, letterSpacing: 1.6 }}>разбор {H.name} · по каждому из {answersWord(I.from.length)}</Kicker><Rule style={{ flex: 1 }} />
@@ -224,7 +227,7 @@ export function Book() {
             {pasted} из {size} {plural(size, 'вклейки', 'вклеек', 'вклеек')}{pasted >= size ? ` · книга ${H.name} собрана` : ' · тап открывает весь инсайт'}
           </Kicker>
         </>
-      ) : <Meta style={{ fontSize: 15 }}>Пока пусто. Сыграй карты фракции {H.name} — после трёх ответов здесь появится первая вклейка.</Meta>}
+      ) : <Meta style={{ fontSize: 15 }}>Пока пусто. Сыграй три карты и выбери {H.name} — здесь появится первая вклейка.</Meta>}
     </Screen>
   );
 }

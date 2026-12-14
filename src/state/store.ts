@@ -29,6 +29,8 @@ export type State = {
   o: { q1: string | null; q2: number; q3: number; guide: HouseId | null; card0: string };
   p: { name: string; g: Gender; keys: number; crystals: number; story: 'words' | 'obj'; photo?: string; /** когда впервые показали предложение −50% (мс); через 30 мин оно исчезает навсегда */ offerAt?: number; acc?: { id: string; email: string; name?: string; photo?: string } };
   g: { r: number; slot: number; cur: CardRun | null; done: boolean };
+  /** рука Оракула: n — сколько карт вытянуто из трёх, at — когда вытянута третья (отсюда 8 часов до новых) */
+  hand?: { n: number; at: number };
   plays: Play[];
   rounds: Round[];
   books: Partial<Record<HouseId, Insight[]>>;
@@ -103,29 +105,24 @@ export function useStore(): State {
 }
 
 /* ---------- логика игры ---------- */
-export function avail(h: HouseId): number[] {
-  const used = new Set((S.books[h] || []).flatMap((x) => x.from));
-  return S.plays.map((p, i) => [p, i] as const).filter(([p, i]) => p.h === h && !p.skip && !used.has(i)).map(([, i]) => i);
+/**
+ * Ответы, ещё не вошедшие ни в один инсайт. Инсайт общий: собирается из любых трёх сыгранных карт,
+ * а героя, который его даст, выбирает игрок. Параметр дома оставлен для старых вызовов и не влияет.
+ */
+export function avail(_h?: HouseId): number[] {
+  const used = new Set(ORDER.flatMap((h) => (S.books[h] || []).flatMap((x) => x.from)));
+  return S.plays.map((p, i) => [p, i] as const).filter(([p, i]) => !p.skip && !used.has(i)).map(([, i]) => i);
 }
 /** Карты дома по порядку номеров */
 export const houseCards = (h: HouseId): string[] => Object.keys(CARDS).filter((id) => CARDS[id].house === h).sort();
-/**
- * Сколько ответов нужно для следующего инсайта дома.
- * Первый инсайт — из первых трёх ответов, второй — из всех остальных карт дома.
- * Toxic: один ответ = один инсайт.
- */
-export function need(h: HouseId): number {
-  if (h === 'toxic') return 1;
-  const b = S.books[h] || [];
-  if (!b.length) return INSIGHT_FIRST;
-  const used = new Set(b.flatMap((x) => x.from).map((i) => S.plays[i].id));
-  const skipped = new Set(S.plays.filter((p) => p.h === h && p.skip).map((p) => p.id));
-  const answered = new Set(S.plays.filter((p) => p.h === h && !p.skip).map((p) => p.id));
-  const left = houseCards(h).filter((id) => !used.has(id) && (answered.has(id) || !skipped.has(id)));
-  return Math.max(1, left.length);
-}
-/** Дома, где инсайт готов открыться */
-export const openable = (): HouseId[] => ORDER.filter((h) => avail(h).length >= need(h));
+/** Сколько ответов нужно для инсайта: всегда три, у любого героя */
+export const need = (_h?: HouseId): number => INSIGHT_FIRST;
+/** Сколько инсайтов можно открыть прямо сейчас */
+export const insightsReady = (): number => Math.floor(avail().length / INSIGHT_FIRST);
+/** Сколько карт осталось сыграть до инсайта; 0 — инсайт готов */
+export const toInsight = (): number => (insightsReady() ? 0 : INSIGHT_FIRST - avail().length);
+/** Герои, у которых можно открыть инсайт: либо все семь, либо никто */
+export const openable = (): HouseId[] => (insightsReady() ? [...ORDER] : []);
 export const readyHouses = openable;
 export const roundPlays = () => S.plays.map((p, i) => [p, i] as const).filter(([p]) => p.r === S.g.r);
 
@@ -167,45 +164,73 @@ export function stepOk(): boolean {
   }
 }
 
+/* ---------- рука Оракула: три карты, потом ждать 8 часов ---------- */
+export const HAND_SIZE = 3;
+export const HAND_WAIT = 8 * 60 * 60 * 1000;
+let noLimit = false;
+/** для проверочных скриптов: играть без ожидания */
+export function setNoLimit(v: boolean) { noLimit = v; emit(); }
+/** сколько карт уже ушло из руки (0–3); истёкшее ожидание возвращает полную руку */
+/** рука ещё действует: 8 часов с третьей карты не вышли */
+const handLive = (h: State['hand'], now: number) => !!h && !(h.at && now >= h.at + HAND_WAIT);
+export function handTaken(now = Date.now()): number {
+  const h = S.hand;
+  if (!h || noLimit) return noLimit ? (h ? h.n % HAND_SIZE : 0) : 0;
+  if (!handLive(h, now)) return 0;
+  return Math.min(h.n, HAND_SIZE);
+}
+/** сколько мс ждать новых карт; 0 — можно тянуть */
+export function handWait(now = Date.now()): number {
+  const h = S.hand;
+  if (noLimit || !h || h.n < HAND_SIZE) return 0;
+  return Math.max(0, h.at + HAND_WAIT - now);
+}
+/** ещё одна карта за рекламу: возвращает в руку одну карту, таймер не сбрасывается */
+export function handExtra() { set((s) => { if (s.hand && s.hand.n >= HAND_SIZE) s.hand = { n: HAND_SIZE - 1, at: s.hand.at }; }); }
+export function handRefill() { set((s) => { s.hand = { n: 0, at: 0 }; }); }
+
 export function drawNext() {
   if (S.g.cur) return go({ tab: 'ya', scr: 'card' });
   if (S.g.done) return go({ tab: 'ya', scr: 'table' });
+  if (handWait() > 0) return go({ tab: 'ya', scr: 'table' });
+  if (!DECK[S.g.r]) { set((s) => { s.g.done = true; s.v = { tab: 'ya', scr: 'table' }; }); return; }
   const id = DECK[S.g.r][S.g.slot];
-  set((s) => { s.g.cur = { id, i: 0, a: { _r: Math.floor(Math.random() * 10000) } }; s.v = { tab: 'ya', scr: 'draw' }; });
-}
-
-export function endRound() {
-  const pl = roundPlays();
-  const sc = pl.filter(([p]) => !p.skip);
-  const avg = sc.length ? (sc.reduce((n, [p]) => n + p.sc, 0) / sc.length).toFixed(1) : '—';
-  let best: number | null = null, top = 0;
-  sc.forEach(([p, i]) => { if (p.sc > top) { top = p.sc; best = i; } });
-  const R: Round = { n: S.rounds.length + 1, at: today(), pis: pl.map((x) => x[1]), avg, top: top || '—', best, houses: new Set(sc.map(([p]) => p.h)).size, ready: readyHouses() };
   set((s) => {
-    s.rounds.push(R); s.g.r++; s.g.slot = 0; if (s.g.r >= DECK.length) s.g.done = true;
-    s.v = { tab: 'ya', scr: 'round', ri: s.rounds.length - 1 };
+    const prev = s.hand && s.hand.n < HAND_SIZE && handLive(s.hand, Date.now()) ? s.hand : null;
+    const n = (prev ? prev.n : 0) + 1;
+    /* карта за рекламу не сбрасывает таймер: время третьей карты сохраняется */
+    s.hand = { n, at: prev && prev.at ? prev.at : n >= HAND_SIZE ? Date.now() : 0 };
+    s.g.cur = { id, i: 0, a: { _r: Math.floor(Math.random() * 10000) } }; s.v = { tab: 'ya', scr: 'draw' };
   });
 }
+
+/** Раундов и их итогов больше нет: колода идёт подряд. Семёрки остались только как порядок карт в DECK. */
+function advance(s: State) {
+  if (s.g.slot >= ROUND_SIZE) { s.g.r++; s.g.slot = 0; }
+  if (s.g.r >= DECK.length) s.g.done = true;
+}
+/** сколько карт колоды уже пройдено в этом заходе (сыгранные и пропущенные) */
+export const deckPos = () => Math.min(S.g.r, DECK.length) * ROUND_SIZE + (S.g.r >= DECK.length ? 0 : S.g.slot);
+export const DECK_TOTAL = DECK.length * ROUND_SIZE;
 
 export function finishCard(mode: 'show' | 'keep') {
   const c = S.g.cur!; const C = CARDS[c.id];
   set((s) => {
     s.plays.push({ id: c.id, h: C.house, a: c.a, sc: score(c.id, c.a), r: s.g.r, at: today() });
-    s.g.slot++; s.g.cur = null;
+    s.g.slot++; s.g.cur = null; advance(s);
     const pi = s.plays.length - 1;
     s.v = mode === 'show' ? { tab: 'ya', scr: 'story', pi, sf: 0, next: 'trace' } : { tab: 'ya', scr: 'trace', pi };
   });
 }
 
-export function skipCard(): 'round' | 'table' {
+export function skipCard(): 'table' {
   const c = S.g.cur!;
-  set((s) => { s.plays.push({ id: c.id, h: CARDS[c.id].house, a: {}, sc: 0, r: s.g.r, at: today(), skip: true }); s.g.slot++; s.g.cur = null; });
-  if (S.g.slot >= ROUND_SIZE) { endRound(); return 'round'; }
+  set((s) => { s.plays.push({ id: c.id, h: CARDS[c.id].house, a: {}, sc: 0, r: s.g.r, at: today(), skip: true }); s.g.slot++; s.g.cur = null; advance(s); });
   go({ tab: 'ya', scr: 'table' }); return 'table';
 }
 
-/** История открывается после первого сыгранного раунда */
-export const historyOpen = () => S.rounds.length > 0;
+/** История открывается после первой пройденной карты (раньше — после первого раунда) */
+export const historyOpen = () => S.plays.length > 0 || S.rounds.length > 0;
 
 /** Открыть инсайт дома: вклейка и разбор сразу, цена — один кристалл. Ключи — для комнат. */
 export function openInsight(h: HouseId): 'ok' | 'early' | 'nocrystals' {
