@@ -10,6 +10,7 @@ import { useStatus } from './cloud';
 import { Play, deckCards } from './Play';
 import { MechList, MechPage } from './Mechs';
 import { KinoBack } from './Kino';
+import { Base42, BaseBanner } from './Base42';
 import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
@@ -118,7 +119,9 @@ export function Rubrika() {
   const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st, cards: deckCards(d.id).length }));
   const [playing, setPlaying] = useState(false);
   const [mech, setMech] = useState<Mech | null>(null);
+  const [base, setBase] = useState(() => (globalThis as Record<string, unknown>).__fromGabil === 'base');
   const open = all.find((d) => d.id === openId);
+  if (base) return <Base42 close={() => { (globalThis as Record<string, unknown>).__fromGabil = false; setBase(false); }} />;
   if (mech) return <MechPage m={mech} close={() => setMech(null)} />;
   if (open && playing) return <Play d={open} close={() => { setPlaying(false); setOpen(null); }} />;
   if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} play={() => setPlaying(true)} />;
@@ -151,6 +154,7 @@ export function Rubrika() {
         })}
       </View>
       ) : null}
+      {mode === 'h' ? <BaseBanner open={() => setBase(true)} /> : null}
       {mode === 'h'
         ? HERO_ORDER.map((h) => (
           by(h).length ? <Shelf key={h} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /> : null

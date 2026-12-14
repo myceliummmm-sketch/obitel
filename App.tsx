@@ -25,6 +25,7 @@ import { events } from './src/state/track';
 import { DevMap } from './src/screens/DevMap';
 import { FRAMES } from './src/content/rooms/ktoya';
 import { Rubrika } from './src/gabil/Rubrika';
+import { BackToGabil } from './src/gabil/Base42';
 
 const SCREENS: Record<string, React.ComponentType> = {
   o1: O1, o2: O2, o3: O3, o4: O4, o5: O5, o6: O6, o7: O7, o8: O8, o9: O9,
@@ -95,6 +96,7 @@ export default function App() {
           <Scr key={key} />
           <ToastHost />
           {Platform.OS === 'web' && s.v.scr !== 'gabil' ? <DevMap /> : null}
+          {Platform.OS === 'web' && s.v.scr !== 'gabil' ? <BackToGabil /> : null}
         </View>
       </View>
     </SafeAreaProvider>
