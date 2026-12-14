@@ -3,6 +3,7 @@ import React from 'react';
 import { Image, View, type ImageSourcePropType } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, Path, RadialGradient, Stop } from 'react-native-svg';
 import { C, F } from '../theme';
+import { ART } from '../assets';
 import { Txt } from '../ui/text';
 
 const SH = { textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } } as const;
@@ -125,4 +126,16 @@ export function KinoCover({ w = 132, ...p }: P) {
       </Svg>
     </Frame>
   );
+}
+
+type CoverD = { id: string; name: string; mech: string; cnt?: string; ver?: string; dot: string };
+/** своя обложка колоды или null — тогда рубашка дома */
+export function coverOf(d: CoverD, w = 132): React.ReactNode {
+  const p = { w, name: d.name, mech: d.mech, cnt: d.cnt, ver: d.ver, dot: d.dot };
+  if (d.id === 'zen-feel') return <ArtBack {...p} img={(ART as any).room?.['emo-1-01']} top={-20 * w / 132} />;
+  if (d.id === 'base-42') return <ArtBack {...p} img={ART.cover!} top={-4} />;
+  if (d.id === 'zen-practice') return <PracticeBack {...p} />;
+  if (d.id === 'virg-wise') return <WiseBack {...p} />;
+  if (d.id === 'virg-kino') return <KinoCover {...p} />;
+  return null;
 }

@@ -13,7 +13,7 @@ import { KinoBack } from './Kino';
 import { Base42 } from './Base42';
 import { ART } from '../assets';
 import { useProgress } from './progress';
-import { ArtBack, KinoCover, PracticeBack, WiseBack } from './Covers';
+import { coverOf } from './Covers';
 import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
@@ -25,11 +25,7 @@ function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
   const done = (useProgress()[d.id] || []).length;
   const cnt = d.byFlow ? 'флоу' : d.cards && done ? `${Math.min(done, d.cards)} из ${d.cards}` : d.cards ? d.cards + ' ' + (d.cards % 10 === 1 && d.cards !== 11 ? 'карта' : [2, 3, 4].includes(d.cards % 10) && ![12, 13, 14].includes(d.cards) ? 'карты' : 'карт') : '';
   const cv = { name: d.name, mech: MECH[d.m[0]].name, cnt, ver: VERSIONS[d.id] ? verOf(d.id) : undefined, dot: ST_COL[d.st] };
-  const cover = d.id === 'zen-feel' ? <ArtBack {...cv} img={(ART as any).room?.['emo-1-01']} />
-    : d.id === 'base-42' ? <ArtBack {...cv} img={ART.cover!} top={-4} />
-    : d.id === 'zen-practice' ? <PracticeBack {...cv} />
-    : d.id === 'virg-wise' ? <WiseBack {...cv} />
-    : d.id === 'virg-kino' ? <KinoCover {...cv} /> : null;
+  const cover = coverOf({ id: d.id, ...cv });
   if (cover) return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name}
       style={({ pressed, hovered }: any) => [{ borderRadius: 14, transform: [{ scale: pressed ? 0.97 : 1 }, { translateY: hovered ? -3 : 0 }] }]}>{cover}</Pressable>

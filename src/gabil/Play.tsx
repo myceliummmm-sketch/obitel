@@ -1,5 +1,6 @@
 /** Габил: проигрыватель карт колоды в виде псевдочата. Одна механика = один способ ответить. */
-import { FeelDeck } from './Feel';
+import { FeelDeck, drawOne, feelSub, feelTitle } from './Feel';
+import { DrawGate } from './Draw';
 import { doneOf, markDone } from './progress';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -113,9 +114,11 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   const [i, setI] = useState(0);
   const [rates, setRates] = useState<string[]>([]);
   const c = list[i];
-  if (c && c.m === 'feel') return <FeelDeck title={`${d.name} ${verOf(d.id)}`} close={close} />;
+  const [fi] = useState(drawOne);
+  if (c && c.m === 'feel') return <DrawGate d={d} title={feelTitle(fi)} sub={feelSub(fi)} close={close}><FeelDeck title={`${d.name} ${verOf(d.id)}`} close={close} item={fi} /></DrawGate>;
   if (c && c.m === 'kino') return <KinoChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
   return (
+    <DrawGate d={d} title={c?.t && c.t !== 'Мини-игра' ? c.t : (MECH[c?.m]?.name || d.name)} close={close}>
     <Screen house={d.h}>
       <Top back={close} kick={`${d.name.replace('­', '').toUpperCase()} ${verOf(d.id)} · ${HERO_NAME[d.h].toUpperCase()}`} kickColor={HOUSE_THEME[d.h].label} />
       {c && c.m === 'kino' ? <KinoCard key={i} done={(v) => { setRates([...rates, v]); if (i + 1 >= list.length) close(); else setI(i + 1); }} /> : c ? <CardChat key={i} d={d} c={c} seed={i + 7} done={(v) => { markDone(d.id, c._k ?? i); setRates([...rates, v]); if (i + 1 >= list.length) close(); else setI(i + 1); }} /> : (
@@ -127,5 +130,6 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
       )}
       <View style={{ height: S.s12 }} />
     </Screen>
+    </DrawGate>
   );
 }

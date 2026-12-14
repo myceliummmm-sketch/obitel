@@ -9,7 +9,7 @@ import { Button, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
 import { doneOf, markDone } from './progress';
 
-type Item = { kind: 'simple'; id: EmoId } | { kind: 'complex'; i: number };
+export type Item = { kind: 'simple'; id: EmoId } | { kind: 'complex'; i: number };
 const mix = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 const ITEMS_N = EMO.length + COMPLEX.length;
 const deal = (): Item[] => [...mix(EMO.map((e) => ({ kind: 'simple' as const, id: e.id }))), ...mix(COMPLEX.map((_, i) => ({ kind: 'complex' as const, i })))];
@@ -99,14 +99,17 @@ function Shell2({ foot, children }: { foot?: React.ReactNode; children: React.Re
 
 const keyOf = (it: Item) => (it.kind === 'simple' ? it.id : 'c' + it.i);
 /** одна карта за раз: сначала непройденные простые, потом сложные */
-const drawOne = (): Item => {
+export const drawOne = (): Item => {
   const done = doneOf('zen-feel');
   const all = deal();
   return all.find((it) => !done.includes(keyOf(it))) || all[Math.floor(Math.random() * all.length)];
 };
 
-export function FeelDeck({ title, close }: { title: string; close: () => void }) {
-  const [it] = useState(drawOne);
+export const feelTitle = (it: Item) => (it.kind === 'simple' ? 'Простое чувство' : COMPLEX[it.i].name);
+export const feelSub = (it: Item) => (it.kind === 'simple' ? 'Угадай его по описанию' : COMPLEX[it.i].conflict ? 'Из двух противоположностей' : 'Из каких двух чувств оно?');
+
+export function FeelDeck({ title, close, item }: { title: string; close: () => void; item: Item }) {
+  const it = item;
   const n = doneOf('zen-feel').length;
   const fin = () => { markDone('zen-feel', keyOf(it)); close(); };
   return (
