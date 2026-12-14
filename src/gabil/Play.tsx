@@ -7,6 +7,7 @@ import { Txt } from '../ui/text';
 import { HERO_NAME, MECH, verOf, type Deck } from './data';
 import CARDS from './cards.json';
 import { KinoCard } from './Kino';
+import { KinoChat } from './KinoChat';
 
 type Card = Record<string, any>;
 export const deckCards = (id: string): Card[] => id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : ((CARDS as Record<string, Card[]>)[id] || []);
@@ -101,6 +102,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   const [i, setI] = useState(0);
   const [rates, setRates] = useState<string[]>([]);
   const c = list[i];
+  if (c && c.m === 'kino') return <KinoChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
   return (
     <Screen house={d.h}>
       <Top back={close} kick={`${d.name.replace('­', '').toUpperCase()} ${verOf(d.id)} · ${HERO_NAME[d.h].toUpperCase()}`} kickColor={HOUSE_THEME[d.h].label} />
