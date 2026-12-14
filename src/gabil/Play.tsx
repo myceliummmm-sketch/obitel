@@ -1,4 +1,5 @@
 /** Габил: проигрыватель карт колоды в виде псевдочата. Одна механика = один способ ответить. */
+import { FeelDeck } from './Feel';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { C, F, HOUSE_THEME, R, S, T } from '../theme';
@@ -10,7 +11,7 @@ import { KinoCard } from './Kino';
 import { KinoChat } from './KinoChat';
 
 type Card = Record<string, any>;
-export const deckCards = (id: string): Card[] => id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : ((CARDS as Record<string, Card[]>)[id] || []);
+export const deckCards = (id: string): Card[] => id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
 const MID: Record<string, string> = { mirror: 'mirror', who: 'who', myth: 'myth', puzzle: 'puzzle', exp: 'exp', ritual: 'ritual', post: 'post', co: 'co', bridge: 'bridge', flip: 'myth' };
 const shuffle = <X,>(a: X[], seed: number) => a.map((x, i) => [x, ((i + 1) * 9301 + seed * 49297) % 233280] as const).sort((p, q) => p[1] - q[1]).map((p) => p[0]);
 
@@ -102,6 +103,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   const [i, setI] = useState(0);
   const [rates, setRates] = useState<string[]>([]);
   const c = list[i];
+  if (c && c.m === 'feel') return <FeelDeck title={`${d.name} ${verOf(d.id)}`} close={close} />;
   if (c && c.m === 'kino') return <KinoChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
   return (
     <Screen house={d.h}>

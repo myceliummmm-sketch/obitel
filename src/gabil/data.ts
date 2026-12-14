@@ -3,6 +3,7 @@ import type { HouseId } from '../theme';
 
 export type Mech = { id: string; name: string; does: string; sec: string; where: 'колода' | 'комната' | 'обе'; io?: [string, string, string] };
 export const MECHS: Mech[] = [
+  { id: 'guess', name: 'Угадай чувство', does: 'Описание чувства в тумане — угадай за 3 попытки', sec: '20 с на карту', where: 'обе', io: ['Карта в тумане: как ощущается или пример', 'Тапает каплю (или две — рецепт)', 'Цвет растекается или печать «МИМО»; оборот — силы и рецепт'] },
   { id: 'story', name: 'Сториплеер', does: 'Сцена героя → вопрос → мир отвечает → сторис', sec: '2–3 мин', where: 'колода', io: ['Сцена и вопрос героя', 'Пишет или выбирает ответ', 'Предмет со своими словами и сторис'] },
   { id: 'chat', name: 'Псевдочат', does: 'Герой пишет — отвечаешь кнопками, своё писать не надо', sec: '1–2 мин', where: 'колода', io: ['Реплика героя', 'Ты отвечаешь кнопкой', 'Ответ героя под твой выбор'] },
   { id: 'myth', name: 'Правда или миф', does: 'Тап «правда / миф» — карта переворачивается, факт', sec: '30 с', where: 'колода', io: ['Утверждение', 'Тап: правда или миф', 'Разворот карты: факт и источник'] },
@@ -22,12 +23,12 @@ export const MECH = Object.fromEntries(MECHS.map((m) => [m.id, m]));
 
 export type Status = 'идея' | 'черновик' | 'тест' | 'готово';
 export type Step = [string, string]; // [механика, что происходит]
-export type Deck = { flow?: Step[]; id: string; h: HouseId; name: string; ask?: boolean; promise: string; m: string[]; st: Status; cards: number; paid?: boolean };
+export type Deck = { flow?: Step[]; id: string; h: HouseId; name: string; ask?: boolean; promise: string; m: string[]; st: Status; cards: number; paid?: boolean; byFlow?: boolean };
 
 export const DECKS: Deck[] = [
-  { id: 'zen-practice', h: 'zen', name: 'Духовные практики', promise: 'Одна практика прямо сейчас — и чувствуешь разницу', m: ['ritual', 'myth', 'chat'], st: 'черновик', cards: 2 },
+  { id: 'zen-practice', h: 'zen', name: 'Духовные практики', promise: 'Одна практика прямо сейчас — и чувствуешь разницу', m: ['ritual', 'myth', 'chat'], st: 'тест', cards: 2 },
   { id: 'zen-rel', h: 'zen', name: 'Взаимо\u00ADотношения', promise: 'Живой ответ близкого рядом с твоим', m: ['bridge'], st: 'идея', cards: 6 },
-  { id: 'zen-feel', h: 'zen', name: 'Чувства', promise: 'Смешай два простых чувства — получи сложное', m: ['puzzle'], st: 'идея', cards: 0, paid: true },
+  { id: 'zen-feel', h: 'zen', name: 'Чувства', promise: 'Угадай чувство: 8 простых и 28 сложных', m: ['guess'], st: 'тест', cards: 36, paid: true },
   { id: 'zen-burn', h: 'zen', name: 'Не выгори', promise: 'Проверить себя и взять один приём отдыха', m: ['sign', 'ritual'], st: 'идея', cards: 0 },
   { id: 'zen-eyes', h: 'zen', name: 'Другие глаза', promise: 'Как мир видят нейроотличные — изнутри', m: ['myth'], st: 'идея', cards: 0 },
   { id: 'zen-detox', h: 'zen', name: 'Digital Detox', promise: 'Вернуть часы, которые съедает экран', m: ['ritual', 'exp'], st: 'идея', cards: 2 },
@@ -39,7 +40,7 @@ export const DECKS: Deck[] = [
   { id: 'ever-light', h: 'ever', name: 'Маяки', promise: 'Люди мирового уровня, на которых стоит подписаться', m: ['who'], st: 'идея', cards: 0 },
   { id: 'ever-nature', h: 'ever', name: 'Природа удивляет', promise: 'Факт о природе, после которого смотришь иначе', m: ['myth'], st: 'идея', cards: 0 },
 
-  { id: 'virg-kino', h: 'virgilia', name: 'Кинотерапия', promise: 'Фильм, который попал в твоё состояние', m: ['mirror', 'who', 'myth', 'chat'], st: 'черновик', cards: 6 },
+  { id: 'virg-kino', byFlow: true, h: 'virgilia', name: 'Кинотерапия', promise: 'Фильм, который попал в твоё состояние', m: ['mirror', 'who', 'myth', 'chat'], st: 'черновик', cards: 6 },
   { id: 'virg-story', h: 'virgilia', name: 'Искусство сторител\u00ADлинга', promise: 'Рассказать о себе так, чтобы слушали', m: ['co', 'post'], st: 'идея', cards: 2 },
   { id: 'virg-num', h: 'virgilia', name: 'Нумерология', promise: 'Проверить на себе: работает или нет', m: ['exp'], st: 'идея', cards: 0 },
   { id: 'virg-wise', h: 'virgilia', name: 'Простая мудрость', promise: 'Одна мысль великого человека — на сегодня', m: ['who', 'chat'], st: 'черновик', cards: 2 },
@@ -68,6 +69,7 @@ export const HERO_NAME: Record<HouseId, string> = { zen: 'Зен', ever: 'Эве
 
 /** Как устроена карта колоды (микс механик по шагам). Есть только у колод в работе. */
 export const FLOW: Record<string, Step[]> = {
+  'zen-feel': [['guess', 'Карта в тумане: как ощущается или пример'], ['guess', 'Тап по капле — три попытки'], ['guess', 'Угадал — цвет растекается; нет — печать «МИМО»'], ['guess', 'Оборот: три силы чувства или рецепт из двух']],
   'virg-kino': [
     ['chat', 'Вергилия здоровается и ведёт сама — лента едет вниз'],
     ['mirror', 'Колесо чувств прямо в чате'],
@@ -104,6 +106,7 @@ export const FLOW: Record<string, Step[]> = {
 
 /** Версии колод: что поменялось. Новая версия — сверху. Старые не удаляем. */
 export const VERSIONS: Record<string, { v: string; date: string; what: string }[]> = {
+  'zen-feel': [{ v: 'v1', date: '14.12 19:50', what: 'Угадайка из «Духов чувств»: 8 простых + 28 сложных, 3 попытки, «МИМО»' }],
   'virg-kino': [
     { v: 'v3.2', date: '14.12 18:25', what: 'Лесенка шире — длинные слова (восхищение, принятие) влезают; «Смотрю!» вместо «Новый для меня»' },
     { v: 'v3.1', date: '14.12 18:10', what: 'Колесо живо реагирует на наведение, «Прожить это чувство / Переключиться на другое», кнопка «Я киноман — удиви меня» (3 редких фильма)' },
@@ -122,4 +125,4 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string }[
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '14.12 · 19:35 · аппка Паши 18:18';
+export const BUILD = '14.12 · 19:55 · аппка Паши 18:18';

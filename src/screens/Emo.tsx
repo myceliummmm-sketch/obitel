@@ -225,7 +225,7 @@ function FogName({ name, fog, color }: { name: string; fog: boolean; color: stri
  * Карта чувства. Состояния: в тумане (серая, имя размыто) → открыта (цвет растекается кругом от центра — награда)
  * → оборот (карта переворачивается). След игрока («часто», «замечаю: тихо», «это про меня») — метка внизу карты.
  */
-function PlayCard({ w, h, color, labels, name, fog, open, flipped, front, back, trace }: {
+export function PlayCard({ w, h, color, labels, name, fog, open, flipped, front, back, trace }: {
   w: number; h: number; color: string; labels: [string, string]; name: string; fog?: boolean; open?: boolean; flipped?: boolean;
   front?: React.ReactNode; back?: React.ReactNode; trace?: string;
 }) {
@@ -272,7 +272,7 @@ function PlayCard({ w, h, color, labels, name, fog, open, flipped, front, back, 
   );
 }
 /** лицо простой карты: капля и «как ощущается» */
-function SimpleFront({ e, lit, w }: { e: (typeof EMO)[number]; lit: boolean; w: number }) {
+export function SimpleFront({ e, lit, w }: { e: (typeof EMO)[number]; lit: boolean; w: number }) {
   return (
     <>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Drop size={w * 0.2} color={lit ? e.color : undefined} dim={!lit} /></View>
@@ -300,7 +300,7 @@ function Slots({ color, words, paint, onSlot }: { color: string; words: (string 
   );
 }
 /** лицо сложной карты: описание (скрыто до рецепта) и пример */
-function ComplexFront({ c, hideDesc }: { c: Complex; hideDesc: boolean }) {
+export function ComplexFront({ c, hideDesc }: { c: Complex; hideDesc: boolean }) {
   const [desc, ex] = c.face.split('\n');
   return (
     <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
@@ -310,7 +310,7 @@ function ComplexFront({ c, hideDesc }: { c: Complex; hideDesc: boolean }) {
   );
 }
 /** оборот сложной карты: из каких двух чувств и почему */
-function ComplexBack({ c }: { c: Complex }) {
+export function ComplexBack({ c }: { c: Complex }) {
   const [p, q] = c.mix.map((id) => EMO_BY[id]);
   const one = (x: typeof p) => (
     <View style={{ alignItems: 'center', gap: 4, minWidth: 84 }}>
@@ -328,7 +328,7 @@ function ComplexBack({ c }: { c: Complex }) {
   );
 }
 /** 8 капель без цвета, крупно под палец; цвет получает только верная — после ответа */
-function DropGrid({ W, sel, bad, good, off, onTap, flash }: { W: number; sel?: EmoId[]; bad?: EmoId[]; good?: EmoId[]; off?: boolean; onTap: (id: EmoId) => void; flash?: EmoId[] }) {
+export function DropGrid({ W, sel, bad, good, off, onTap, flash }: { W: number; sel?: EmoId[]; bad?: EmoId[]; good?: EmoId[]; off?: boolean; onTap: (id: EmoId) => void; flash?: EmoId[] }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
       {EMO.map((x) => {
@@ -373,7 +373,7 @@ function useCardSize(k = 1.05, share = 0.44) {
 
 /* ---------- 2-02 испытание 1: угадай чувство ---------- */
 /** три огонька попыток: гаснут с каждой ошибкой */
-function Tries({ left }: { left: number }) {
+export function Tries({ left }: { left: number }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 64 }} accessibilityLabel={`Осталось попыток: ${left} из 3`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
@@ -387,7 +387,7 @@ function Tries({ left }: { left: number }) {
   );
 }
 /** печать «Мимо»: падает на карту в момент проигрыша, красная вспышка по краю */
-function LoseStamp() {
+export function LoseStamp() {
   const a = useRef(new Animated.Value(0)).current;
   const [done, setDone] = useState(false);
   useEffect(() => { Animated.timing(a, { toValue: 1, duration: 420, easing: Easing.out(Easing.back(2)), useNativeDriver: Platform.OS !== 'web' }).start(() => setDone(true)); }, []);
