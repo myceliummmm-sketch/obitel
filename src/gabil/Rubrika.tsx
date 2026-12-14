@@ -5,9 +5,11 @@ import { C, F, HOUSE_THEME, R, S, T, type HouseId } from '../theme';
 import { HERO } from '../assets';
 import { Avatar, Button, Chip, Head, Kicker, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
-import { DECKS, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck } from './data';
+import { DECKS, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
+import { useStatus } from './cloud';
 
-const ST_COL: Record<string, string> = { идея: 'rgba(246,234,214,0.35)', черновик: C.gold, тест: C.peach, готово: C.leaf };
+const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
+const STS = Object.keys(ST_COL) as Status[];
 
 /** Рубашка колоды: цвет дома, знак героя, название крупно, механика внизу */
 function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
@@ -49,7 +51,7 @@ function Shelf({ title, lead, sub, list, open }: { title: string; lead?: React.R
   );
 }
 
-function Passport({ d, close }: { d: Deck; close: () => void }) {
+function Passport({ d, close, setSt }: { d: Deck; close: () => void; setSt: (s: Status) => void }) {
   const t = HOUSE_THEME[d.h];
   const [msg, setMsg] = useState('');
   return (
@@ -63,10 +65,13 @@ function Passport({ d, close }: { d: Deck; close: () => void }) {
       </View>
       <Txt style={[T.question, { color: C.cream, marginTop: S.s4 }]}>{d.promise}</Txt>
       <View style={{ flexDirection: 'row', gap: S.s2, marginTop: S.s4, flexWrap: 'wrap' }}>
-        <Chip title={'статус: ' + d.st} on />
         <Chip title={d.cards + ' карт'} />
         {d.paid ? <Chip title="платная" /> : null}
         {d.ask ? <Chip title="имя под вопросом" /> : null}
+      </View>
+      <Kicker color={t.label} style={{ marginTop: S.s6 }}>СТАТУС · ТАП ЧТОБЫ СМЕНИТЬ</Kicker>
+      <View style={{ flexDirection: 'row', gap: S.s2, marginTop: S.s3, flexWrap: 'wrap' }}>
+        {STS.map((k) => <Chip key={k} title={k} on={d.st === k} onPress={() => setSt(k)} icon={<View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: ST_COL[k] }} />} />)}
       </View>
       <Kicker color={t.label} style={{ marginTop: S.s6 }}>МЕХАНИКИ</Kicker>
       {d.m.map((id) => {
@@ -89,9 +94,15 @@ function Passport({ d, close }: { d: Deck; close: () => void }) {
 
 export function Rubrika() {
   const [mode, setMode] = useState<'h' | 'm'>('h');
-  const [open, setOpen] = useState<Deck | null>(null);
-  if (open) return <Passport d={open} close={() => setOpen(null)} />;
-  const by = (h: HouseId) => DECKS.filter((d) => d.h === h);
+  const [openId, setOpen] = useState<string | null>(null);
+  const [flt, setFlt] = useState<Status[]>([]);
+  const [stMap, setSt] = useStatus();
+  const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st }));
+  const open = all.find((d) => d.id === openId);
+  if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} />;
+  const vis = flt.length ? all.filter((d) => flt.includes(d.st)) : all;
+  const by = (h: HouseId) => vis.filter((d) => d.h === h);
+  const go = (d: Deck) => setOpen(d.id);
   return (
     <Screen>
       <Head kick="МОЙ СТОЛ · ГАБИЛ" title={'Колоды и механики'} />
@@ -100,21 +111,21 @@ export function Rubrika() {
         <Chip title="Герои" on={mode === 'h'} onPress={() => setMode('h')} />
         <Chip title="Механики" on={mode === 'm'} onPress={() => setMode('m')} />
       </View>
-      <View style={{ flexDirection: 'row', gap: S.s4, marginTop: S.s3, flexWrap: 'wrap' }}>
-        {Object.entries(ST_COL).map(([k, c]) => (
-          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} />
-            <Txt style={[T.caption, { color: C.text2 }]}>{k}</Txt>
-          </View>
+      <View style={{ flexDirection: 'row', gap: S.s2, marginTop: S.s3, flexWrap: 'wrap' }}>
+        {STS.map((k) => (
+          <Chip key={k} title={`${k} · ${all.filter((d) => d.st === k).length}`} on={flt.includes(k)}
+            onPress={() => setFlt(flt.includes(k) ? flt.filter((x) => x !== k) : [...flt, k])}
+            icon={<View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: ST_COL[k] }} />} />
         ))}
       </View>
+      {flt.length ? <Txt style={[T.caption, { color: C.text2, marginTop: S.s2 }]}>Фильтр: {flt.join(', ')} · тап ещё раз — снять</Txt> : null}
       {mode === 'h'
         ? HERO_ORDER.map((h) => (
-          <Shelf key={h} title={HERO_NAME[h]} sub={by(h).length + ' из 6 колод'} lead={<Avatar h={h} size={44} />} list={by(h)} open={setOpen} />
+          by(h).length ? <Shelf key={h} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={44} />} list={by(h)} open={go} /> : null
         ))
         : MECHS.map((m) => {
-          const list = DECKS.filter((d) => d.m.includes(m.id));
-          return <Shelf key={m.id} title={m.name} sub={`${m.does} · ${m.sec} · ${list.length} колод`} list={list} open={setOpen} />;
+          const list = vis.filter((d) => d.m.includes(m.id));
+          return list.length ? <Shelf key={m.id} title={m.name} sub={`${m.does} · ${m.sec} · ${list.length} колод`} list={list} open={go} /> : null;
         })}
       <View style={{ height: S.s12 }} />
     </Screen>
