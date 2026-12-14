@@ -36,14 +36,14 @@ export const DECKS: Deck[] = [
   { id: 'ever-ideas', h: 'ever', name: 'Идеи из мира', ask: true, promise: 'Идеи рождаются из любопытства к миру', m: ['who', 'ritual'], st: 'идея', cards: 2 },
   { id: 'ever-soul', h: 'ever', name: 'Дело по душе', promise: 'Смелость начать своё — для людей и для себя', m: ['exp'], st: 'идея', cards: 2 },
   { id: 'ever-disc', h: 'ever', name: 'Открытия', promise: 'Как люди находили то, что меняло мир', m: ['myth'], st: 'идея', cards: 0 },
-  { id: 'ever-2036', h: 'ever', name: 'Вести из 2036', promise: 'Сегодняшняя новость глазами 2036 года', m: ['exp', 'myth', 'chat'], st: 'черновик', cards: 6 },
+  { id: 'ever-2036', h: 'ever', name: 'Вести из 2036', promise: 'Сегодняшняя новость глазами 2036 года', m: ['exp', 'myth', 'chat'], st: 'идея', cards: 6 },
   { id: 'ever-light', h: 'ever', name: 'Маяки', promise: 'Люди мирового уровня, на которых стоит подписаться', m: ['who'], st: 'идея', cards: 0 },
   { id: 'ever-nature', h: 'ever', name: 'Природа удивляет', promise: 'Факт о природе, после которого смотришь иначе', m: ['myth'], st: 'идея', cards: 0 },
 
   { id: 'virg-kino', byFlow: true, h: 'virgilia', name: 'Кинотерапия', promise: 'Фильм, который попал в твоё состояние', m: ['mirror', 'who', 'myth', 'chat'], st: 'черновик', cards: 6 },
   { id: 'virg-story', h: 'virgilia', name: 'Искусство сторител\u00ADлинга', promise: 'Рассказать о себе так, чтобы слушали', m: ['co', 'post'], st: 'идея', cards: 2 },
   { id: 'virg-num', h: 'virgilia', name: 'Нумерология', promise: 'Проверить на себе: работает или нет', m: ['exp'], st: 'идея', cards: 0 },
-  { id: 'virg-wise', h: 'virgilia', name: 'Простая мудрость', promise: 'Одна мысль великого человека — на сегодня', m: ['who', 'chat'], st: 'черновик', cards: 2 },
+  { id: 'virg-wise', h: 'virgilia', name: 'Простая мудрость', promise: 'Одна мысль великого человека — на сегодня', m: ['who', 'chat'], st: 'тест', cards: 2 },
   { id: 'virg-art', h: 'virgilia', name: 'Мастерская', ask: true, promise: 'За минуту родилось что-то твоё', m: ['co'], st: 'идея', cards: 0 },
   { id: 'virg-comedy', h: 'virgilia', name: 'Твоя комедия', promise: 'С улыбкой: где застреваешь — по Данте', m: ['sign'], st: 'идея', cards: 6 },
 
@@ -125,4 +125,4 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string }[
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '14.12 · 20:05 · аппка Паши 18:18';
+export const BUILD = '14.12 · 20:15 · аппка Паши 18:18';
