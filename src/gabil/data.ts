@@ -102,6 +102,7 @@ export const FLOW: Record<string, Step[]> = {
 /** Версии колод: что поменялось. Новая версия — сверху. Старые не удаляем. */
 export const VERSIONS: Record<string, { v: string; date: string; what: string }[]> = {
   'virg-kino': [
+    { v: 'v2', date: '14.12 15:30', what: '«Билет в кино»: рубашка-катушка, выбор на пол-экрана, фильм-билет, сцена + факт со съёмок, стопка билетов' },
     { v: 'v1.1', date: '14.12 15:00', what: '«Стать легче» вместо «выйти», без «N из 3», одна карта без повтора колеса' },
     { v: 'v1', date: '14.12 14:50', what: 'Колесо и лесенка Паши → побыть/выйти → фильм (9 фильмов) → сцена' },
     { v: 'v0', date: '11.12', what: 'Пятничные карты: 6 разных механик' },
@@ -112,4 +113,4 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string }[
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '14.12 · 15:15';
+export const BUILD = '14.12 · 15:30';
