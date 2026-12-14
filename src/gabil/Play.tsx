@@ -9,7 +9,7 @@ import CARDS from './cards.json';
 import { KinoCard } from './Kino';
 
 type Card = Record<string, any>;
-export const deckCards = (id: string): Card[] => id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }, { m: 'kino', t: 'Фильм под чувство' }, { m: 'kino', t: 'Фильм под чувство' }] : ((CARDS as Record<string, Card[]>)[id] || []);
+export const deckCards = (id: string): Card[] => id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : ((CARDS as Record<string, Card[]>)[id] || []);
 const MID: Record<string, string> = { mirror: 'mirror', who: 'who', myth: 'myth', puzzle: 'puzzle', exp: 'exp', ritual: 'ritual', post: 'post', co: 'co', bridge: 'bridge', flip: 'myth' };
 const shuffle = <X,>(a: X[], seed: number) => a.map((x, i) => [x, ((i + 1) * 9301 + seed * 49297) % 233280] as const).sort((p, q) => p[1] - q[1]).map((p) => p[0]);
 

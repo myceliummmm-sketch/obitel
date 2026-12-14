@@ -44,7 +44,7 @@ export function KinoCard({ done }: { done: (v: 'up' | 'down') => void }) {
   const film = pool.find((f) => !skip.includes(f.t));
   const head = (n: number, q: string) => (
     <View style={{ gap: S.s2 }}>
-      <Txt style={[T.kicker, { color: HOUSE_THEME.virgilia.label }]}>ВЕРГИЛИЯ · {n} ИЗ 3</Txt>
+      <Txt style={[T.kicker, { color: HOUSE_THEME.virgilia.label }]}>ВЕРГИЛИЯ</Txt>
       <Txt style={[T.question, { color: C.cream }]}>{q}</Txt>
     </View>
   );
@@ -66,7 +66,7 @@ export function KinoCard({ done }: { done: (v: 'up' | 'down') => void }) {
   if (step === 2 && e) return (
     <View style={{ gap: S.s3 }}>
       {head(3, 'Что тебе сейчас нужнее?')}
-      {([['stay', 'Побыть в этом', 'Фильм, который не торопит. Прожить чувство вместе с героем.'], ['out', 'Выйти из этого', 'Фильм, после которого хочется встать и открыть окно.']] as const).map(([k, t, s]) => (
+      {([['stay', 'Побыть в этом', 'Фильм, который не торопит. Прожить чувство вместе с героем.'], ['out', 'Стать легче', 'Фильм, после которого улыбаешься и хочется позвонить близким.']] as const).map(([k, t, s]) => (
         <Pressable key={k} onPress={() => { setNeed(k); setStep(3); }} style={({ pressed }) => [{ borderRadius: R.lg, padding: S.s4, backgroundColor: HOUSE_THEME.virgilia.s1, borderWidth: 1, borderColor: 'rgba(246,234,214,0.16)', gap: 4, opacity: pressed ? 0.8 : 1 }]}>
           <Txt style={{ fontFamily: F.serif, fontSize: 24, color: C.cream }}>{t}</Txt>
           <Txt style={[T.caption, { color: C.text2 }]}>{s}</Txt>
