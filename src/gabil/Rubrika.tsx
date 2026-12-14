@@ -8,6 +8,8 @@ import { Txt } from '../ui/text';
 import { DECKS, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
 import { useStatus } from './cloud';
 import { Play, deckCards } from './Play';
+import { MechList, MechPage } from './Mechs';
+import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
 const STS = Object.keys(ST_COL) as Status[];
@@ -100,7 +102,9 @@ export function Rubrika() {
   const [stMap, setSt] = useStatus();
   const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st, cards: deckCards(d.id).length }));
   const [playing, setPlaying] = useState(false);
+  const [mech, setMech] = useState<Mech | null>(null);
   const open = all.find((d) => d.id === openId);
+  if (mech) return <MechPage m={mech} close={() => setMech(null)} />;
   if (open && playing) return <Play d={open} close={() => setPlaying(false)} />;
   if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} play={() => setPlaying(true)} />;
   const vis = flt.length ? all.filter((d) => flt.includes(d.st)) : all;
@@ -109,7 +113,7 @@ export function Rubrika() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
-        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>Колоды <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{vis.length}/{all.length}</Txt></Txt>
+        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
         <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 3 }}>
           {([['h', 'Герои'], ['m', 'Механики']] as const).map(([k, l]) => (
             <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
@@ -118,6 +122,7 @@ export function Rubrika() {
           ))}
         </View>
       </View>
+      {mode === 'h' ? (
       <View style={{ flexDirection: 'row', gap: 6, marginTop: S.s2 }}>
         {STS.map((k) => {
           const on = flt.includes(k);
@@ -130,14 +135,12 @@ export function Rubrika() {
           );
         })}
       </View>
+      ) : null}
       {mode === 'h'
         ? HERO_ORDER.map((h) => (
           by(h).length ? <Shelf key={h} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /> : null
         ))
-        : MECHS.map((m) => {
-          const list = vis.filter((d) => d.m.includes(m.id));
-          return list.length ? <Shelf key={m.id} title={m.name} sub={`${m.does} · ${m.sec} · ${list.length} колод`} list={list} open={go} /> : null;
-        })}
+        : <MechList onOpen={setMech} />}
       <View style={{ height: S.s12 }} />
     </Screen>
   );

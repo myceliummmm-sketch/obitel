@@ -40,3 +40,30 @@ export function useStatus(): [Record<string, Status>, (id: string, st: Status) =
   };
   return [m, set];
 }
+
+/** Механики: звезда «в работе» и заметка-правка. Общая база, коллекция mechs. */
+export type MechNote = { star?: boolean; note?: string };
+let mcache: Record<string, MechNote> = (() => { try { return JSON.parse(localStorage.getItem('gabil-mechs') || '{}'); } catch { return {}; } })();
+const msubs = new Set<(m: Record<string, MechNote>) => void>();
+let mstarted = false;
+export function useMechNotes(): [Record<string, MechNote>, (id: string, v: MechNote) => void] {
+  const [m, setM] = useState(mcache);
+  useEffect(() => {
+    msubs.add(setM);
+    if (!mstarted) {
+      mstarted = true;
+      getDb().then((db) => db?.collection('mechs').onSnapshot((s) => {
+        const x: Record<string, MechNote> = {};
+        s.docs.forEach((d) => { x[d.id] = (d.data() || {}) as MechNote; });
+        mcache = { ...mcache, ...x }; msubs.forEach((f) => f({ ...mcache }));
+      }, () => {}));
+    }
+    return () => { msubs.delete(setM); };
+  }, []);
+  const set = (id: string, v: MechNote) => {
+    mcache = { ...mcache, [id]: { ...mcache[id], ...v } }; msubs.forEach((f) => f({ ...mcache }));
+    try { localStorage.setItem('gabil-mechs', JSON.stringify(mcache)); } catch { /* ок */ }
+    getDb().then((db) => db?.collection('mechs').doc(id).set({ ...mcache[id], at: new Date().toISOString() })).catch(() => {});
+  };
+  return [m, set];
+}

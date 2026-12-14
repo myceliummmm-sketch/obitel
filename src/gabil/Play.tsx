@@ -95,8 +95,8 @@ function CardChat({ d, c, seed, done }: { d: Deck; c: Card; seed: number; done: 
   );
 }
 
-export function Play({ d, close }: { d: Deck; close: () => void }) {
-  const list = deckCards(d.id);
+export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: Card[] }) {
+  const list = cards || deckCards(d.id);
   const [i, setI] = useState(0);
   const [rates, setRates] = useState<string[]>([]);
   const c = list[i];
