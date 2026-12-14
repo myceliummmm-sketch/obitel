@@ -40,7 +40,7 @@ export const DECKS: Deck[] = [
   { id: 'ever-light', h: 'ever', name: 'Маяки', promise: 'Люди мирового уровня, на которых стоит подписаться', m: ['who'], st: 'идея', cards: 0 },
   { id: 'ever-nature', h: 'ever', name: 'Природа удивляет', promise: 'Факт о природе, после которого смотришь иначе', m: ['myth'], st: 'идея', cards: 0 },
 
-  { id: 'virg-kino', byFlow: true, h: 'virgilia', name: 'Кинотерапия', promise: 'Фильм, который попал в твоё состояние', m: ['mirror', 'who', 'myth', 'chat'], st: 'черновик', cards: 6 },
+  { id: 'virg-kino', byFlow: true, h: 'virgilia', name: 'Кинотерапия', promise: 'Фильм, который попал в твоё состояние', m: ['chat', 'mirror', 'who', 'myth'], st: 'черновик', cards: 6 },
   { id: 'virg-story', h: 'virgilia', name: 'Искусство сторител\u00ADлинга', promise: 'Рассказать о себе так, чтобы слушали', m: ['co', 'post'], st: 'идея', cards: 2 },
   { id: 'virg-num', h: 'virgilia', name: 'Нумерология', promise: 'Проверить на себе: работает или нет', m: ['exp'], st: 'идея', cards: 0 },
   { id: 'virg-wise', h: 'virgilia', name: 'Простая мудрость', promise: 'Одна мысль великого человека — на сегодня', m: ['who', 'chat'], st: 'тест', cards: 2 },

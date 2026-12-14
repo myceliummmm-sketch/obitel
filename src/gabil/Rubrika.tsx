@@ -13,7 +13,7 @@ import { KinoBack } from './Kino';
 import { Base42 } from './Base42';
 import { ART } from '../assets';
 import { useProgress } from './progress';
-import { ArtBack, PracticeBack, WiseBack } from './Covers';
+import { ArtBack, KinoCover, PracticeBack, WiseBack } from './Covers';
 import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
@@ -21,7 +21,6 @@ const STS = Object.keys(ST_COL) as Status[];
 
 /** Рубашка колоды: цвет дома, знак героя, название крупно, механика внизу */
 function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
-  if (d.id === 'virg-kino') return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 132, height: 184, alignItems: 'center', justifyContent: 'center' }}><KinoBack w={112} /><Txt style={{ fontFamily: F.sans, fontSize: 10, color: C.text2, marginTop: 2 }}>флоу</Txt></Pressable>;
   const t = HOUSE_THEME[d.h];
   const done = (useProgress()[d.id] || []).length;
   const cnt = d.byFlow ? 'флоу' : d.cards && done ? `${Math.min(done, d.cards)} из ${d.cards}` : d.cards ? d.cards + ' ' + (d.cards % 10 === 1 && d.cards !== 11 ? 'карта' : [2, 3, 4].includes(d.cards % 10) && ![12, 13, 14].includes(d.cards) ? 'карты' : 'карт') : '';
@@ -29,7 +28,8 @@ function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
   const cover = d.id === 'zen-feel' ? <ArtBack {...cv} img={(ART as any).room?.['emo-1-01']} />
     : d.id === 'base-42' ? <ArtBack {...cv} img={ART.cover!} top={-4} />
     : d.id === 'zen-practice' ? <PracticeBack {...cv} />
-    : d.id === 'virg-wise' ? <WiseBack {...cv} /> : null;
+    : d.id === 'virg-wise' ? <WiseBack {...cv} />
+    : d.id === 'virg-kino' ? <KinoCover {...cv} /> : null;
   if (cover) return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name}
       style={({ pressed, hovered }: any) => [{ borderRadius: 14, transform: [{ scale: pressed ? 0.97 : 1 }, { translateY: hovered ? -3 : 0 }] }]}>{cover}</Pressable>

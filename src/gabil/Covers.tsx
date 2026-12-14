@@ -108,3 +108,21 @@ export function ArtBack({ w = 132, img, top = -20, edge = '#d6b470', glow = '#e8
     </View>
   );
 }
+
+/** Кинотерапия · Вергилия: бобина с кнопкой «play» — как в карте, в общей рамке */
+export function KinoCover({ w = 132, ...p }: P) {
+  const s = w * 0.74;
+  return (
+    <Frame w={w} bg="#1d1438" edge="#d6b470" glow="#e8c987" {...p}>
+      <Svg width={s} height={s} viewBox="0 0 200 200">
+        <Circle cx={100} cy={100} r={84} fill="#22183a" stroke="#d6b470" strokeWidth={2} />
+        <Circle cx={100} cy={100} r={66} fill="none" stroke="#f3d9a4" strokeOpacity={0.35} strokeDasharray="3 7" />
+        <G fill="#110b20" stroke="#d6b470" strokeWidth={1.5}>
+          {[[100, 48], [145, 74], [145, 126], [100, 152], [55, 126], [55, 74]].map(([x, y], i) => <Circle key={i} cx={x} cy={y} r={14} />)}
+        </G>
+        <Circle cx={100} cy={100} r={24} fill="#8f6fd1" />
+        <Path d="M93 87 L115 100 L93 113 Z" fill="#fff3d6" />
+      </Svg>
+    </Frame>
+  );
+}
