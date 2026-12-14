@@ -60,14 +60,12 @@ function FloatCard({ i, w, h, out, taken, flying }: { i: number; w: number; h: n
       boxShadow: `0px 0px ${Math.round(cw * 0.32)}px ${GLOW[i]}, 0px 0px ${Math.round(cw * 0.08)}px ${GLOW[i]}`,
       opacity: fly.interpolate({ inputRange: [0, 0.84, 1], outputRange: [1, 1, 0] }),
       transform: [
-        { perspective: 700 },
         { translateX: mx }, { translateY: my },
         { translateX: go((0.5 - to[0]) * w) },
         { translateY: fly.interpolate({ inputRange: T, outputRange: [0, -h * 0.06, -h * 0.06 + (0.5 - to[1]) * h * 0.12, -h * 0.06 + (0.5 - to[1]) * h * 0.88, (0.5 - to[1]) * h, (0.5 - to[1]) * h, (0.5 - to[1]) * h] }) },
         { scale: fly.interpolate({ inputRange: T, outputRange: [1, 1.2, 1.4, 2.5, 2.8, 2.95, 4.2] }) },
         { translateY: Animated.multiply(bob.interpolate({ inputRange: [0, 1], outputRange: [h * 0.012, -h * 0.022] }), fly.interpolate({ inputRange: [0, 0.2, 1], outputRange: [1, 0, 0] })) },
         { rotate: tilt },
-        { rotateY: fly.interpolate({ inputRange: [0, 0.2, 0.32, 0.58, 0.7, 1], outputRange: ['0deg', '0deg', '40deg', '320deg', '360deg', '360deg'] }) },
       ],
     }}>
       {/* вспышка свечения, пока карта летит */}

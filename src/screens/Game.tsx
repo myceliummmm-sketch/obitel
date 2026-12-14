@@ -30,6 +30,31 @@ const devOn = () => { try { return typeof localStorage !== 'undefined' && localS
 /* ---------- стол (главный экран вкладки «Оракул») ---------- */
 /** Отвечает на три вопроса: где я (одна строка прогресса), что дальше (колода и одна кнопка),
  *  зачем (путь раунда к итогу). Ниже — подсказка проводника и одна карточка «ещё на острове». */
+
+/** Плашка в шапке: инсайт готов, ведёт к книге инсайтов. */
+function InsightReady() {
+  const sm = useWindowDimensions().width < 380;
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const l = Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      Animated.timing(v, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+    ]));
+    l.start();
+    return () => l.stop();
+  }, [v]);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Ваш личный инсайт готов" onPress={() => go({ tab: 'ins', scr: 'shelf' })}>
+      <Animated.View style={{ position: 'absolute', left: -4, right: -4, top: -4, bottom: -4, borderRadius: 26, backgroundColor: 'rgba(72,200,120,0.35)', boxShadow: '0px 0px 26px rgba(90,220,140,0.9)', opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.9] }) }} />
+      <Animated.View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: sm ? 192 : 216, paddingLeft: sm ? 10 : 12, paddingRight: sm ? 10 : 12, paddingVertical: sm ? 11 : 13, borderRadius: 22, backgroundColor: '#3fbf73', borderWidth: 1, borderColor: '#b9f5cf', transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] }) }] }}>
+        <Spark size={sm ? 16 : 20} color="#06240f" />
+        <Txt style={{ flexShrink: 1, fontFamily: F.sansBold, fontSize: sm ? 15 : 17, lineHeight: sm ? 19 : 21, color: '#06240f' }}>Ваш личный инсайт готов!</Txt>
+        <Txt style={{ fontFamily: F.sansBold, fontSize: sm ? 19 : 22, lineHeight: sm ? 22 : 26, color: '#06240f' }}>→</Txt>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 export function Table() {
   const s = useStore();
   const rd = openable();
@@ -67,14 +92,13 @@ export function Table() {
   const kick = s.g.done ? 'колода сыграна · 42 карты' : `карта ${Math.min(deckPos() + 1, DECK_TOTAL)} из ${DECK_TOTAL}`;
   return (
     <Screen tabs="ya">
-      <Head kick={kick} title="Оракул" right={s.g.done && toIns ? null : (
-        <Pressable disabled={!!toIns} accessibilityRole={toIns ? undefined : 'button'} onPress={() => go({ tab: 'ins', scr: 'shelf' })}
-          accessibilityLabel={toIns ? `До инсайта ${toIns} ${plural(toIns, 'карта', 'карты', 'карт')}` : 'Инсайт готов — выбрать героя'}
-          style={{ alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: toIns ? 'rgba(10,8,6,0.45)' : 'rgba(243,207,138,0.16)', borderWidth: 1, borderColor: toIns ? 'rgba(243,207,138,0.3)' : '#f3cf8a', boxShadow: toIns ? 'none' : '0px 0px 16px rgba(232,168,74,0.45)' }}>
-          <Txt style={{ fontFamily: F.sansBold, fontSize: 10, lineHeight: 14, letterSpacing: 1.4, color: C.text2 }}>{toIns ? 'ДО ИНСАЙТА' : 'ИНСАЙТ ГОТОВ'}</Txt>
-          <Txt style={{ fontFamily: F.sansBold, fontSize: 15, lineHeight: 20, color: '#f3cf8a' }}>{toIns ? `${toIns} ${plural(toIns, 'карта', 'карты', 'карт')}` : 'выбрать героя →'}</Txt>
-        </Pressable>
-      )} />
+      <Head kick={kick} title="Оракул" right={s.g.done && toIns ? null : toIns ? (
+        <View accessibilityLabel={`До инсайта ${toIns} ${plural(toIns, 'карта', 'карты', 'карт')}`}
+          style={{ alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: 'rgba(10,8,6,0.45)', borderWidth: 1, borderColor: 'rgba(243,207,138,0.3)' }}>
+          <Txt style={{ fontFamily: F.sansBold, fontSize: 10, lineHeight: 14, letterSpacing: 1.4, color: C.text2 }}>ДО ИНСАЙТА</Txt>
+          <Txt style={{ fontFamily: F.sansBold, fontSize: 15, lineHeight: 20, color: '#f3cf8a' }}>{`${toIns} ${plural(toIns, 'карта', 'карты', 'карт')}`}</Txt>
+        </View>
+      ) : <InsightReady />} />
       <Stage h={oh}>
         <Pressable accessibilityRole="button" accessibilityLabel={wait ? `Новые карты через ${left}` : 'Вытянуть карту'} onPress={press}><Oracle h={oh} taken={taken} flying={fly} /></Pressable>
         {tw ? (

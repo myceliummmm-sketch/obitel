@@ -16,7 +16,7 @@ import { COMPLEX, type Complex } from '../content/emoDeck';
 import { emoSet, finishEmo, get, go, useStore } from '../state/store';
 import { track } from '../state/track';
 import { tx } from '../content/text';
-import { Button, Button2, Kicker, g, Meta, Rich, Spacer, TextBtn, Txt, toast } from '../ui/kit';
+import { Button, Button2, Kicker, g, Meta as KMeta, Rich, Spacer, TextBtn, Txt, toast } from '../ui/kit';
 import { Share as ShareIcon, Key as KeyIcon } from '../ui/icons';
 import { Floaty } from '../ui/hero';
 import { roomArt } from '../objects/room';
@@ -135,20 +135,61 @@ function Cover({ next, leave }: Nav) {
   const { height } = useWindowDimensions();
   const sz = Math.min(300, height * (TINY ? 0.3 : 0.36));
   return (
-    <Shell leave={leave} kick="акт I · эпизод 2" bg="emo-1-01" foot={<Button title="Открыть" onPress={next} />}>
+    <Shell leave={leave} kick="акт I · эпизод 2" bg="emo-1-01" foot={<Pulse><Button title="Открыть" onPress={next} /></Pulse>}>
       <Floaty delay={150}>
         <Txt style={{ fontFamily: F.serif, fontSize: TINY ? 44 : COMPACT ? 50 : 56, lineHeight: TINY ? 48 : COMPACT ? 54 : 60, color: '#efe0ff', textAlign: 'center', textShadowColor: 'rgba(190,150,255,0.6)', textShadowRadius: 22 }}>Духи чувств</Txt>
       </Floaty>
       <Spacer />
       {roomArt('emo-1-01') ? null : <View style={{ alignItems: 'center' }}><Flacon size={sz} /></View>}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
-        {EMO.map((e, k) => <Floaty key={e.id} delay={500 + k * 120}><Drop size={18} color={e.color} /></Floaty>)}
-      </View>
+      {roomArt('emo-1-01') ? null : <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+        {EMO.map((e, k) => <Floaty key={e.id} delay={500 + k * 120}><Drop size={34} color={e.color} /></Floaty>)}
+      </View>}
       <Spacer />
       <Soft delay={1300}>
-        <Txt style={[T.body, { color: C.cream, textAlign: 'center', fontSize: 18, lineHeight: 25 }]}>Чувства — это дверь к людям.{'\n'}Кто различает свои, понимает и других.</Txt>
+        <Txt style={[T.body, { color: C.cream, textAlign: 'center', fontSize: TINY ? 22 : 25, lineHeight: TINY ? 30 : 34 }]}>Чувства — это дверь к людям.{'\n'}Кто различает свои, понимает и других.</Txt>
       </Soft>
     </Shell>
+  );
+}
+
+/** подписи в эпизоде крупнее, чем в колоде */
+const Meta = ({ children, style }: { children: React.ReactNode; style?: object }) => <KMeta style={[{ fontSize: 17, lineHeight: 23 }, style]}>{children}</KMeta>;
+/** кнопка слегка пульсирует: светящийся ореол за ней (сама кнопка и текст без трансформаций — так Safari не рисует рамки) */
+function Pulse({ children }: { children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const l = Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: nat }),
+      Animated.timing(v, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: nat }),
+    ]));
+    l.start(); return () => l.stop();
+  }, []);
+  return (
+    <View>
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -6, right: -6, top: -6, bottom: -6, borderRadius: 40, backgroundColor: C.peach,
+        opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.45] }), transform: [{ scaleX: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.03] }) }, { scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.15] }) }] }} />
+      {children}
+    </View>
+  );
+}
+
+/** подсветка места выбора: пульсирующая рамка вокруг вариантов, пока игрок ещё не выбрал */
+function PickGlow({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!on) { v.setValue(0); return; }
+    const l = Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+      Animated.timing(v, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+    ]));
+    l.start(); return () => l.stop();
+  }, [on]);
+  return (
+    <View style={{ padding: 6 }}>
+      {on ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -4, right: -4, top: 0, bottom: 0, borderRadius: 26, borderWidth: 2, borderColor: C.peach,
+        backgroundColor: 'rgba(240,160,110,0.08)', opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }), boxShadow: '0px 0px 22px rgba(240,160,110,0.45)' }} /> : null}
+      {children}
+    </View>
   );
 }
 
@@ -160,15 +201,15 @@ function Promise({ f, next, leave }: { f: Extract<EmoFrame, { t: 'promise' }> } 
   const hs = Math.min(400, height * 0.44);
   const last = f.n === 3;
   return (
-    <Shell leave={leave} kick={f.kick} bg={`emo-1-0${f.n + 1}`} foot={<Button title={last ? 'Войти' : 'Дальше →'} icon={last ? <KeyIcon size={18} color={C.night} /> : undefined} onPress={next} />}>
+    <Shell leave={leave} kick={f.kick} bg={`emo-1-0${f.n + 1}`} foot={<Pulse><Button title={last ? 'Войти' : 'Дальше →'} icon={last ? <KeyIcon size={18} color={C.night} /> : undefined} onPress={next} /></Pulse>}>
       <Spacer />
       {/* 1/3 и 3/3: предмет уже на арте (круг чувств, колба) — рисуем только ступени 2/3; текст внизу */}
       {f.n !== 2 ? null : <View style={{ height: f.n === 2 ? hs : h, alignItems: 'center', justifyContent: 'center' }}>
-        {f.n === 2 ? <Steps3 color="#e2523f" words={['раздражение', 'гнев', 'ярость']} lit h={hs} /> : <Flask a="#f2c94c" b="#5b84dc" size={h * 0.85} mix />}
+        {f.n === 2 ? <Steps3 color="#e2523f" words={['раздражение', 'гнев', 'ярость']} lit h={hs} fill /> : <Flask a="#f2c94c" b="#5b84dc" size={h * 0.85} mix />}
       </View>}
       <Floaty delay={250} style={{ gap: 8 }}>
-        <Rich s={f.title} style={T.display} accent={{ fontSize: T.display.fontSize, color: '#c8a2ff' }} />
-        <Txt style={[T.body, { color: C.text2, fontSize: 17, lineHeight: 24 }]}>{f.text}</Txt>
+        <Rich s={f.title} style={[T.display, { fontSize: TINY ? 40 : 48, lineHeight: TINY ? 44 : 54 }]} accent={{ fontSize: TINY ? 40 : 48, color: '#c8a2ff' }} />
+        <Txt style={[T.body, { color: C.cream, fontSize: TINY ? 22 : 25, lineHeight: TINY ? 30 : 34 }]}>{f.text}</Txt>
       </Floaty>
     </Shell>
   );
@@ -202,7 +243,7 @@ function Beat({ f, next, leave }: { f: Extract<EmoFrame, { t: 'beat' }> } & Nav)
 const INK = 'rgba(214,180,112,0.5)';
 const Q = ({ t }: { t: string }) => <Txt style={[T.question, { textAlign: 'center' }]}>{t}</Txt>;
 const Hint = ({ t, ok }: { t: string; ok?: boolean }) => (
-  <Soft key={t}><Txt style={[T.body, { textAlign: 'center', color: ok ? '#9fd8b0' : C.peach }]}>{t}</Txt></Soft>
+  <Soft key={t}><Txt style={[T.body, { fontSize: 19, lineHeight: 26, textAlign: 'center', color: ok ? '#9fd8b0' : C.peach }]}>{t}</Txt></Soft>
 );
 function useShake() {
   const v = useRef(new Animated.Value(0)).current;
@@ -258,13 +299,13 @@ export function PlayCard({ w, h, color, labels, name, fog, open, flipped, front,
         <View pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, top: 8, bottom: 8, borderRadius: 16, borderWidth: 1, borderColor: lit ? color + 'aa' : 'rgba(214,180,112,0.28)' }} />
         {corner({ left: 10, top: 10 })}{corner({ right: 10, top: 10 })}{corner({ left: 10, bottom: 10 })}{corner({ right: 10, bottom: 10 })}
         <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 18, paddingBottom: trace ? 40 : 18, gap: 6 }}>
-          <Kicker color={lit ? color : C.text2} style={{ fontSize: 10, letterSpacing: 1.6, textAlign: 'center' }}>{labels[side]}</Kicker>
+          <Kicker color={lit ? color : C.text2} style={{ fontSize: 12, letterSpacing: 1.6, textAlign: 'center' }}>{labels[side]}</Kicker>
           <FogName name={name} fog={!!fog && side === 0} color={color} />
           {side ? back : front}
         </View>
         {trace ? (
           <View style={{ position: 'absolute', bottom: 14, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.72)' }}>
-            <Txt style={{ fontFamily: F.sansBold, fontSize: 12, lineHeight: 15, letterSpacing: 0.8, color: C.cream }}>{trace}</Txt>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 14, lineHeight: 18, letterSpacing: 0.8, color: C.cream }}>{trace}</Txt>
           </View>
         ) : null}
       </View>
@@ -276,7 +317,7 @@ export function SimpleFront({ e, lit, w }: { e: (typeof EMO)[number]; lit: boole
   return (
     <>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Drop size={w * 0.2} color={lit ? e.color : undefined} dim={!lit} /></View>
-      <Txt style={{ fontFamily: F.serif, fontSize: TINY ? 20 : 24, lineHeight: TINY ? 25 : 30, color: C.cream, textAlign: 'center' }}>«{e.desc}»</Txt>
+      <Txt style={{ fontFamily: F.serif, fontSize: TINY ? 23 : 28, lineHeight: TINY ? 28 : 34, color: C.cream, textAlign: 'center' }}>«{e.desc}»</Txt>
     </>
   );
 }
@@ -304,8 +345,8 @@ export function ComplexFront({ c, hideDesc }: { c: Complex; hideDesc: boolean })
   const [desc, ex] = c.face.split('\n');
   return (
     <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
-      {hideDesc ? null : <Soft><Txt style={{ fontFamily: F.sans, fontSize: TINY ? 16 : 18, lineHeight: TINY ? 21 : 24, color: C.cream, textAlign: 'center' }}>{desc}</Txt></Soft>}
-      <Txt style={{ fontFamily: F.serifItalic, fontSize: TINY ? 19 : 22, lineHeight: TINY ? 24 : 28, color: C.cream, opacity: 0.85, textAlign: 'center' }}>{ex}</Txt>
+      {hideDesc ? null : <Soft><Txt style={{ fontFamily: F.sans, fontSize: TINY ? 18 : 20, lineHeight: TINY ? 23 : 27, color: C.cream, textAlign: 'center' }}>{desc}</Txt></Soft>}
+      <Txt style={{ fontFamily: F.serifItalic, fontSize: TINY ? 21 : 25, lineHeight: TINY ? 26 : 31, color: C.cream, opacity: 0.9, textAlign: 'center' }}>{ex}</Txt>
     </View>
   );
 }
@@ -315,7 +356,7 @@ export function ComplexBack({ c }: { c: Complex }) {
   const one = (x: typeof p) => (
     <View style={{ alignItems: 'center', gap: 4, minWidth: 84 }}>
       <Drop size={34} color={x.color} />
-      <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, lineHeight: 17, color: C.cream }}>{x.name}</Txt>
+      <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, lineHeight: 19, color: C.cream }}>{x.name}</Txt>
     </View>
   );
   return (
@@ -323,7 +364,7 @@ export function ComplexBack({ c }: { c: Complex }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
         {one(p)}<Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 32, color: C.cream }}>+</Txt>{one(q)}
       </View>
-      <Txt style={{ fontFamily: F.sans, fontSize: TINY ? 15 : 17, lineHeight: TINY ? 20 : 23, color: C.cream, textAlign: 'center' }}>{c.why}</Txt>
+      <Txt style={{ fontFamily: F.sans, fontSize: TINY ? 17 : 19, lineHeight: TINY ? 22 : 25, color: C.cream, textAlign: 'center' }}>{c.why}</Txt>
     </View>
   );
 }
@@ -340,7 +381,7 @@ export function DropGrid({ W, sel, bad, good, off, onTap, flash }: { W: number; 
               borderWidth: gd || s || fl || b ? 2 : 1, borderColor: fl ? '#e2523f' : b ? 'rgba(226,82,63,0.6)' : gd ? x.color : s ? C.peach : 'rgba(214,180,112,0.32)', opacity: b ? 0.6 : 1,
               boxShadow: fl ? '0px 0px 18px rgba(226,82,63,0.7)' : undefined }}>
             <Drop size={28} color={gd ? x.color : undefined} />
-            <Txt numberOfLines={1} style={{ fontFamily: F.sansSemi, fontSize: x.name.length > 9 || TINY ? 11.5 : 13.5, lineHeight: 17, color: b ? '#ff9a8a' : C.cream, textAlign: 'center', textDecorationLine: b ? 'line-through' : 'none' }}>{x.name}</Txt>
+            <Txt numberOfLines={1} style={{ fontFamily: F.sansSemi, fontSize: x.name.length > 9 ? 11.5 : x.name.length > 7 ? 13.5 : TINY ? 14 : 15.5, lineHeight: 19, color: b ? '#ff9a8a' : C.cream, textAlign: 'center', textDecorationLine: b ? 'line-through' : 'none' }}>{x.name}</Txt>
           </Pressable>
         );
       })}
@@ -357,7 +398,7 @@ function Chips<T extends string>({ opts, value, color, onPick }: { opts: readonl
           <Pressable key={m} accessibilityRole="button" accessibilityLabel={m} accessibilityState={{ selected: on }} onPress={() => onPick(q)}
             style={{ flexGrow: 1, minWidth: 96, minHeight: 56, borderRadius: 28, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center',
               borderWidth: on ? 1.5 : 1, borderColor: on ? color : 'rgba(214,180,112,0.4)', backgroundColor: on ? color + '33' : 'rgba(18,15,12,0.82)' }}>
-            <Txt style={{ fontFamily: F.sansSemi, fontSize: 17, lineHeight: 21, color: C.cream }}>{m}</Txt>
+            <Txt style={{ fontFamily: F.sansSemi, fontSize: 19, lineHeight: 23, color: C.cream }}>{m}</Txt>
           </Pressable>
         );
       })}
@@ -375,7 +416,7 @@ function useCardSize(k = 1.05, share = 0.44) {
 /** три огонька попыток: гаснут с каждой ошибкой */
 export function Tries({ left }: { left: number }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 64 }} accessibilityLabel={`Осталось попыток: ${left} из 3`}>
+    <View style={{ alignItems: 'center', justifyContent: 'center', gap: 6 }} accessibilityLabel={`Осталось попыток: ${left} из 3`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
       <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, lineHeight: 18, letterSpacing: 2, color: C.text2 }}>ПОПЫТКИ</Txt>
       {[0, 1, 2].map((i) => <View key={i} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: i < left ? C.peach : 'rgba(120,20,14,0.25)', borderWidth: 2.5, borderColor: i < left ? '#ffd7b8' : 'rgba(226,82,63,0.8)',
@@ -385,6 +426,22 @@ export function Tries({ left }: { left: number }) {
       </View>
     </View>
   );
+}
+/** рамка карты загорается: красным при ошибке (вспышка), зелёным при верном ответе (остаётся) */
+function CardGlow({ tone, n }: { tone: 'bad' | 'ok' | null; n: number }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!tone) { a.setValue(0); return; }
+    a.setValue(0);
+    Animated.sequence([
+      Animated.timing(a, { toValue: 1, duration: 160, useNativeDriver: false }),
+      Animated.delay(tone === 'ok' ? 0 : 650),
+      Animated.timing(a, { toValue: tone === 'ok' ? 0.85 : 0, duration: tone === 'ok' ? 500 : 600, useNativeDriver: false }),
+    ]).start();
+  }, [tone, n]);
+  const c = tone === 'ok' ? '#5fd38a' : '#e2523f';
+  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -3, right: -3, top: -3, bottom: -3, borderRadius: 24, borderWidth: 3, borderColor: c,
+    backgroundColor: tone === 'ok' ? 'rgba(95,211,138,0.10)' : 'rgba(226,82,63,0.22)', boxShadow: `0px 0px 26px ${c}`, opacity: a }} />;
 }
 /** печать «Мимо»: падает на карту в момент проигрыша, красная вспышка по краю */
 export function LoseStamp() {
@@ -417,7 +474,7 @@ function Guess({ next, leave }: Nav) {
   const t0 = useRef(Date.now());
   const sh = useShake();
   const cardSh = useShake();
-  const { W, cw, ch } = useCardSize(1.05, 0.36);
+  const { W, cw, ch } = useCardSize(1.05, 0.4);
   const pick = (id: EmoId) => {
     if (res != null) return;
     if (id === right) {
@@ -445,18 +502,21 @@ function Guess({ next, leave }: Nav) {
   return (
     <Shell leave={leave} kick={`угадай чувство · ${k + 1} из ${GUESS.length}`}
       foot={open ? <Button title={k + 1 >= GUESS.length ? 'Дальше' : 'Следующая карта'} disabled={mine == null} onPress={go2} /> : undefined}>
+      {open ? null : <Tries left={left} />}
+      <Spacer />
       <Animated.View style={[{ alignSelf: 'center' }, cardSh.style]}>
         <PlayCard key={k} w={cw} h={ch} color={e.color} labels={['простое чувство', 'три силы']} name={e.name} fog={!open} open={open}
           trace={mine != null ? MINE[mine] : undefined} front={<SimpleFront e={e} lit={open && res !== 2} w={cw} />} />
+        <CardGlow tone={res === 2 ? null : res != null ? 'ok' : misses.length ? 'bad' : null} n={misses.length} />
         {res === 2 ? <LoseStamp key={'l' + k} /> : null}
       </Animated.View>
       {hint ? <Hint t={hint} ok={open && res !== 2} /> : null}
       {open ? <Meta style={{ textAlign: 'center' }}>{res === 0 ? 'С первой попытки.' : res === 1 ? (misses.length === 1 ? 'Со второй попытки.' : 'С третьей попытки.') : 'Проигрыш на этой карте.'}  Андроид: {ANDROID_SEC[k % ANDROID_SEC.length]} с.</Meta> : null}
-      {open ? <Spacer /> : <Tries left={left} />}
+      <Spacer />
       <Q t={open ? 'Как это чувство живёт в тебе?' : 'Какое это чувство?'} />
       {open
         ? <Chips opts={MINE} value={mine} color={e.color} onPick={(q) => emoSet((x) => { x.a.mine = { ...(x.a.mine || {}), [right]: q as 0 | 1 | 2 }; })} />
-        : <Animated.View style={sh.style}><DropGrid W={W} bad={misses} flash={flash} onTap={pick} /></Animated.View>}
+        : <Animated.View style={sh.style}><PickGlow on={!misses.length}><DropGrid W={W - 8} bad={misses} flash={flash} onTap={pick} /></PickGlow></Animated.View>}
     </Shell>
   );
 }
@@ -524,8 +584,18 @@ export function Wheel({ size, on, off, onPick }: { size: number; on?: EmoId; off
 }
 
 /* ---------- 2-10… испытание 2: лесенка ---------- */
-export function Steps3({ color, words, lit, h, level, onLevel }: { color: string; words: (string | null)[]; lit?: boolean; h: number; level?: number; onLevel?: (i: number) => void }) {
+export function Steps3({ color, words, lit, h, level, onLevel, fill }: { color: string; words: (string | null)[]; lit?: boolean; h: number; level?: number; onLevel?: (i: number) => void; /** ступени по очереди наливаются цветом снизу вверх, по кругу */ fill?: boolean }) {
   const bw = Math.min(118, h * 0.42);
+  const fv = useRef([0, 1, 2].map(() => new Animated.Value(fill ? 0 : 1))).current;
+  useEffect(() => {
+    if (!fill) return;
+    const up = (i: number) => Animated.timing(fv[i], { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: false });
+    const l = Animated.loop(Animated.sequence([
+      Animated.delay(350), up(0), Animated.delay(150), up(1), Animated.delay(150), up(2), Animated.delay(1800),
+      Animated.parallel(fv.map((v) => Animated.timing(v, { toValue: 0, duration: 500, easing: Easing.in(Easing.quad), useNativeDriver: false }))),
+    ]));
+    l.start(); return () => l.stop();
+  }, [fill]);
   const gid = 'st' + color.slice(1);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: h }}>
@@ -538,7 +608,8 @@ export function Steps3({ color, words, lit, h, level, onLevel }: { color: string
               boxShadow: on ? `0px 0px 22px ${color}` : full ? '0px 8px 18px rgba(0,0,0,0.45)' : undefined }}>
             {full ? (
               /* светящийся столбик: снизу темнее, сверху ярче, с бликом стекла (слой без текста) */
-              <Svg pointerEvents="none" width={bw} height={bh} style={{ position: 'absolute', left: 0, top: 0 }}>
+              <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', height: fv[i].interpolate({ inputRange: [0, 1], outputRange: [0, bh] }) }}>
+              <Svg pointerEvents="none" width={bw} height={bh} style={{ position: 'absolute', left: 0, bottom: 0 }}>
                 <Defs>
                   <LinearGradient id={gid + i} x1="0" y1="0" x2="0" y2="1">
                     <Stop offset="0" stopColor={color} stopOpacity={[0.62, 0.8, 0.98][i]} /><Stop offset="1" stopColor={color} stopOpacity={[0.16, 0.28, 0.42][i]} />
@@ -551,8 +622,10 @@ export function Steps3({ color, words, lit, h, level, onLevel }: { color: string
                 <Rect width={bw} height={bh} fill={`url(#${gid}g)`} />
                 <Rect x={6} y={5} width={bw - 12} height={2} rx={1} fill="#ffffff" opacity={0.22} />
               </Svg>
+              </Animated.View>
             ) : null}
-            <Txt style={{ fontFamily: F.serif, fontSize: (w || '').length > 10 ? (bw < 90 ? 13 : 15) : TINY ? 17 : 19, lineHeight: 22, color: '#fff6e6', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6 }} numberOfLines={1}>{w || ''}</Txt>
+            {/* слово проявляется сменой цвета, когда ступень налилась (без прозрачности слоя — для Safari) */}
+            <Animated.Text numberOfLines={1} style={{ fontFamily: F.serif, fontSize: (w || '').length > 10 ? (bw < 90 ? 13 : 15) : TINY ? 17 : 19, lineHeight: 22, textAlign: 'center', textShadowRadius: 6, color: fv[i].interpolate({ inputRange: [0, 0.75, 1], outputRange: ['rgba(255,246,230,0)', 'rgba(255,246,230,0)', 'rgba(255,246,230,1)'] }), textShadowColor: fv[i].interpolate({ inputRange: [0, 0.75, 1], outputRange: ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.6)'] }) }}>{w || ''}</Animated.Text>
             <View style={{ position: 'absolute', bottom: 8, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(10,8,6,0.5)' }}>
               <Txt style={{ fontFamily: F.sansBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1.4, color: full ? '#f3d9a4' : 'rgba(246,234,214,0.6)' }}>{LEVELS[i].toUpperCase()}</Txt>
             </View>
@@ -577,7 +650,7 @@ function Stairs({ e, words, state, onStep, W, H }: { e: (typeof EMO)[number]; wo
               borderWidth: 2, borderStyle: w || ok ? 'solid' : 'dashed', borderColor: bad ? '#e2523f' : ok ? e.color : w ? 'rgba(246,234,214,0.6)' : 'rgba(246,234,214,0.3)',
               boxShadow: ok ? `0px 0px 24px ${e.color}88` : bad ? '0px 0px 22px rgba(226,82,63,0.7)' : undefined }}>
             <Txt numberOfLines={1} style={{ fontFamily: F.serif, fontSize: (w || '').length > 10 ? 17 : (w || '').length > 8 ? 19 : 22, lineHeight: 26, color: ok && i === 2 ? '#1a120b' : '#fff6e6' }}>{w || ''}</Txt>
-            <Txt style={{ fontFamily: F.sansBold, fontSize: 11, lineHeight: 14, letterSpacing: 1.6, color: ok && i === 2 ? '#1a120b' : 'rgba(246,234,214,0.7)' }}>{LEVELS[i].toUpperCase()}</Txt>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 13, lineHeight: 16, letterSpacing: 1.6, color: ok && i === 2 ? '#1a120b' : 'rgba(246,234,214,0.7)' }}>{LEVELS[i].toUpperCase()}</Txt>
           </Pressable>
         );
       })}
@@ -909,14 +982,14 @@ function Scoreboard({ stage, you }: { stage: 'set' | 'speed' | 'percept'; you: R
       <View style={{ borderRadius: 18, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18, gap: 14, backgroundColor: '#17110c', borderWidth: 1, borderColor: '#d6b470', overflow: 'hidden' }}>
         {/* медная табличка */}
         <View style={{ alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 3, borderRadius: 6, backgroundColor: '#2a1f14', borderWidth: 1, borderColor: '#b48a4a' }}>
-          <Txt style={{ fontFamily: F.serif, fontSize: 15, lineHeight: 18, color: '#f3d9a4', letterSpacing: 1 }}>Табло</Txt>
+          <Txt style={{ fontFamily: F.serif, fontSize: 18, lineHeight: 22, color: '#f3d9a4', letterSpacing: 1 }}>Табло</Txt>
         </View>
         <View style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {[['андроид', '#d0874a'], [me, '#f3d9a4']].map(([t, c]) => (
               <View key={t} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c }} />
-                <Kicker color={c} style={{ fontSize: 10.5, letterSpacing: 1.6 }}>{t}</Kicker>
+                <Kicker color={c} style={{ fontSize: 12.5, letterSpacing: 1.6 }}>{t}</Kicker>
               </View>
             ))}
           </View>
@@ -1112,7 +1185,7 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
         {w === 'palette' ? (<>
           <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: C.cream }}>Чаще всего во мне живёт — <Txt style={{ color: often?.color }}>{often?.name.toLowerCase() || '…'}</Txt></Txt>
           <View style={{ alignItems: 'center', marginTop: 8 }}><Wheel size={250} on={a.often} /></View>
-          {a.rare ? <Txt style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 20, color: C.text2 }}>Реже всего замечаю — {EMO_BY[a.rare].name.toLowerCase()}.</Txt> : null}
+          {a.rare ? <Txt style={{ fontFamily: F.sans, fontSize: 17, lineHeight: 22, color: C.text2 }}>Реже всего замечаю — {EMO_BY[a.rare].name.toLowerCase()}.</Txt> : null}
           {hidden.length ? <Txt style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 25, color: C.cream }}>А {hidden.length > 1 ? 'эти чувства я прячу' : 'это чувство я прячу'}: <Txt style={{ color: EMO_BY[hidden[0]].color }}>{hidden.map((q) => EMO_BY[q].name.toLowerCase()).join(', ')}</Txt></Txt> : null}
         </>) : null}
         {w === 'loud' ? (<>
@@ -1141,7 +1214,7 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
           <View style={{ alignItems: 'center', gap: 20, marginTop: art ? 0 : 50 }}>
             {art ? null : <Flacon size={220} />}
             <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: C.cream, textAlign: 'center' }}>А ты различаешь свои чувства?</Txt>
-            <Txt style={[T.caption, { color: C.text2 }]}>пройди «Духи чувств» в Обители</Txt>
+            <Txt style={[T.body, { color: C.text2, fontSize: 18, lineHeight: 24 }]}>пройди «Духи чувств» в Обители</Txt>
           </View>
         ) : null}
       </View>

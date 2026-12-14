@@ -2,15 +2,16 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { C, F, S } from '../theme';
-import { EMO, EMO_BY, type EmoId } from '../content/rooms/emo';
+import { EMO, EMO_BY, MINE, type EmoId } from '../content/rooms/emo';
 import { COMPLEX, FORCES } from '../content/emoDeck';
 import { ComplexBack, ComplexFront, DropGrid, LoseStamp, PlayCard, SimpleFront, Tries } from '../screens/Emo';
 import { Button, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
-import { markDone } from './progress';
+import { doneOf, markDone } from './progress';
 
 type Item = { kind: 'simple'; id: EmoId } | { kind: 'complex'; i: number };
 const mix = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+const ITEMS_N = EMO.length + COMPLEX.length;
 const deal = (): Item[] => [...mix(EMO.map((e) => ({ kind: 'simple' as const, id: e.id }))), ...mix(COMPLEX.map((_, i) => ({ kind: 'complex' as const, i })))];
 
 function Simple({ id, W, cw, ch, done }: { id: EmoId; W: number; cw: number; ch: number; done: (r: 0 | 1 | 2) => void }) {
@@ -18,6 +19,7 @@ function Simple({ id, W, cw, ch, done }: { id: EmoId; W: number; cw: number; ch:
   const [miss, setMiss] = useState<EmoId[]>([]);
   const [res, setRes] = useState<0 | 1 | 2 | null>(null);
   const [flip, setFlip] = useState(false);
+  const [mine, setMine] = useState<number | null>(null);
   const pick = (x: EmoId) => {
     if (res != null) return;
     if (x === id) { setRes(miss.length ? 1 : 0); return; }
@@ -38,7 +40,19 @@ function Simple({ id, W, cw, ch, done }: { id: EmoId; W: number; cw: number; ch:
       <Txt style={{ fontFamily: F.sans, fontSize: 14, color: C.text2, textAlign: 'center', minHeight: 20 }}>
         {open ? (res === 2 ? `Это ${e.name.toLowerCase()}. Тапни карту — три силы.` : 'Точно! Тапни карту — три силы.') : last ? `Не «${EMO_BY[last].name}».` : 'Какое это чувство?'}
       </Txt>
-      {open ? <Button title="Следующая карта" onPress={() => done(res!)} /> : (
+      {open ? (
+        <>
+          <Txt style={{ fontFamily: F.serif, fontSize: 22, color: C.cream, textAlign: 'center' }}>Как это чувство живёт в тебе?</Txt>
+          <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
+            {MINE.map((m, j) => (
+              <Pressable key={m} onPress={() => setMine(j)} style={({ hovered }: any) => ({ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: mine === j || hovered ? e.color : 'rgba(246,234,214,0.3)', backgroundColor: mine === j ? e.color + '44' : 'transparent' })}>
+                <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, color: C.cream }}>{m}</Txt>
+              </Pressable>
+            ))}
+          </View>
+          <Button title="Готово" disabled={mine == null} onPress={() => done(res!)} />
+        </>
+      ) : (
         <><Tries left={3 - miss.length} /><DropGrid W={W} bad={miss} onTap={pick} /></>
       )}
     </>
@@ -74,30 +88,35 @@ function Complex({ i, W, cw, ch, done }: { i: number; W: number; cw: number; ch:
       <Txt style={{ fontFamily: F.sans, fontSize: 14, color: C.text2, textAlign: 'center', minHeight: 20 }}>
         {open ? (res === 2 ? 'Попытки кончились — вот рецепт.' : 'Точно, вот рецепт.') : c.conflict ? 'Это конфликт: из каких двух противоположностей?' : 'Из каких двух простых чувств? Тапни две капли.'}
       </Txt>
-      {open ? <Button title="Следующая карта" onPress={() => done(res!)} /> : (
+      {open ? <Button title="Готово" onPress={() => done(res!)} /> : (
         <><Tries left={3 - tries} /><DropGrid W={W} sel={sel} bad={bad} onTap={tap} /></>
       )}
     </>
   );
 }
 
+const keyOf = (it: Item) => (it.kind === 'simple' ? it.id : 'c' + it.i);
+/** одна карта за раз: сначала непройденные простые, потом сложные */
+const drawOne = (): Item => {
+  const done = doneOf('zen-feel');
+  const all = deal();
+  return all.find((it) => !done.includes(keyOf(it))) || all[Math.floor(Math.random() * all.length)];
+};
+
 export function FeelDeck({ title, close }: { title: string; close: () => void }) {
   const { width } = useWindowDimensions();
   const W = Math.min(width, 440) - 32;
   const cw = Math.min(W * 0.78, 300), ch = cw * 1.25;
-  const [ITEMS] = useState(deal);
-  const [k, setK] = useState(0);
-  const [score, setScore] = useState<number[]>([]);
-  const it = ITEMS[k];
-  const next = (r: 0 | 1 | 2) => { markDone('zen-feel', it.kind === 'simple' ? it.id : 'c' + it.i); const s = [...score, r]; setScore(s); if (k + 1 >= ITEMS.length) close(); else setK(k + 1); };
-  const right = score.filter((r) => r !== 2).length;
+  const [it] = useState(drawOne);
+  const n = doneOf('zen-feel').length;
+  const fin = () => { markDone('zen-feel', keyOf(it)); close(); };
   return (
     <Screen house="zen">
-      <Top back={close} kick={`${title.toUpperCase()} · ${k + 1} ИЗ ${ITEMS.length} · УГАДАНО ${right}`} />
+      <Top back={close} kick={`${title.toUpperCase()} · ${Math.min(n + 1, ITEMS_N)} ИЗ ${ITEMS_N}`} />
       <View style={{ gap: S.s3 }}>
         {it.kind === 'simple'
-          ? <Simple key={'s' + k} id={it.id} W={W} cw={cw} ch={ch} done={next} />
-          : <Complex key={'c' + k} i={it.i} W={W} cw={cw} ch={ch} done={next} />}
+          ? <Simple id={it.id} W={W} cw={cw} ch={ch} done={fin} />
+          : <Complex i={it.i} W={W} cw={cw} ch={ch} done={fin} />}
       </View>
       <View style={{ height: S.s8 }} />
     </Screen>

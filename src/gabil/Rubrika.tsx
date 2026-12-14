@@ -77,7 +77,7 @@ function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt
   const t = HOUSE_THEME[d.h];
   const [msg, setMsg] = useState('');
   return (
-    <Screen house={d.h} foot={<Button title={d.cards ? 'Играть · ' + d.cards + (d.cards === 1 ? ' карта' : d.cards < 5 ? ' карты' : ' карт') : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
+    <Screen house={d.h} foot={<Button title={d.cards ? (d.byFlow ? 'Играть' : 'Взять карту') : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
       <Top back={close} kick={'ПАСПОРТ · ' + verOf(d.id) + ' · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + (d.cards === 1 ? ' карта' : d.cards < 5 ? ' карты' : ' карт')} kickColor={t.label} />
       <View style={{ flexDirection: 'row', gap: S.s3, alignItems: 'center', marginTop: S.s2 }}>
         <Avatar h={d.h} size={40} />

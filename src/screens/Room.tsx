@@ -188,7 +188,7 @@ export function Say({ l, delay = 300, accent = ACC }: { l: Line; delay?: number;
     <Soft delay={Math.max(0, delay - 250)} style={{ alignItems: 'center', gap: 6, paddingVertical: 4, borderRadius: 28, backgroundColor: 'rgba(6,5,4,0.5)', boxShadow: '0px 0px 26px 16px rgba(6,5,4,0.5)' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', paddingHorizontal: 8 }}>
         {line}
-        <Txt style={[T.kicker, { fontSize: 11, lineHeight: 14, letterSpacing: 2.4, color, textTransform: 'uppercase' }]}>{name}</Txt>
+        <Txt style={[T.kicker, { fontSize: 13, lineHeight: 16, letterSpacing: 2.4, color, textTransform: 'uppercase' }]}>{name}</Txt>
         {line}
       </View>
       <Txt style={{ fontFamily: F.serif, fontSize: (TINY ? 20 : COMPACT ? 22 : 25) + (big ? 4 : 0), lineHeight: (TINY ? 25 : COMPACT ? 27 : 31) + (big ? 5 : 0), color: C.cream, textAlign: 'center' }}>

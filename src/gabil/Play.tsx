@@ -1,6 +1,6 @@
 /** Габил: проигрыватель карт колоды в виде псевдочата. Одна механика = один способ ответить. */
 import { FeelDeck } from './Feel';
-import { markDone } from './progress';
+import { doneOf, markDone } from './progress';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { C, F, HOUSE_THEME, R, S, T } from '../theme';
@@ -100,7 +100,16 @@ function CardChat({ d, c, seed, done }: { d: Deck; c: Card; seed: number; done: 
 }
 
 export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: Card[] }) {
-  const list = cards || deckCards(d.id);
+  /* логика Оракула: берёшь одну карту — короткий флоу — и назад. Сначала непройденные. */
+  const [list] = useState(() => {
+    const all = cards || deckCards(d.id);
+    if (cards || all.length <= 1) return all;
+    const done = doneOf(d.id);
+    const fresh = all.map((_, k) => k).filter((k) => !done.includes(String(k)));
+    const pool = fresh.length ? fresh : all.map((_, k) => k);
+    const k = pool[Math.floor(Math.random() * pool.length)];
+    return [{ ...all[k], _k: k }];
+  });
   const [i, setI] = useState(0);
   const [rates, setRates] = useState<string[]>([]);
   const c = list[i];
@@ -109,7 +118,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   return (
     <Screen house={d.h}>
       <Top back={close} kick={`${d.name.replace('­', '').toUpperCase()} ${verOf(d.id)} · ${HERO_NAME[d.h].toUpperCase()}`} kickColor={HOUSE_THEME[d.h].label} />
-      {c && c.m === 'kino' ? <KinoCard key={i} done={(v) => { setRates([...rates, v]); if (i + 1 >= list.length) close(); else setI(i + 1); }} /> : c ? <CardChat key={i} d={d} c={c} seed={i + 7} done={(v) => { markDone(d.id, i); setRates([...rates, v]); if (i + 1 >= list.length) close(); else setI(i + 1); }} /> : (
+      {c && c.m === 'kino' ? <KinoCard key={i} done={(v) => { setRates([...rates, v]); if (i + 1 >= list.length) close(); else setI(i + 1); }} /> : c ? <CardChat key={i} d={d} c={c} seed={i + 7} done={(v) => { markDone(d.id, c._k ?? i); setRates([...rates, v]); if (i + 1 >= list.length) close(); else setI(i + 1); }} /> : (
         <View style={{ marginTop: S.s8, gap: S.s4 }}>
           <Txt style={[T.title, { color: C.cream }]}>Колода пройдена</Txt>
           <Txt style={[T.body, { color: C.text2 }]}>👍 {rates.filter((r) => r === 'up').length} · 👎 {rates.filter((r) => r === 'down').length}</Txt>
