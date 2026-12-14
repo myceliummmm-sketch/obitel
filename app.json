@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Обитель",
+    "slug": "obitel",
+    "scheme": "obitel",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0d0d0d",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.obitel.game",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.obitel.game",
+      "adaptiveIcon": {
+        "backgroundColor": "#0b0b0a",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Обитель",
+      "shortName": "Обитель",
+      "themeColor": "#0d0d0d",
+      "backgroundColor": "#0d0d0d",
+      "lang": "ru"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Обитель берёт фото только для твоего аватара."
+        }
+      ],
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0b0b0a"
+        }
+      ],
+      "expo-sharing"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "obitel-app",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.17",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "expo": "~58.0.24",
+    "expo-auth-session": "~58.0.19",
+    "expo-blur": "~58.0.6",
+    "expo-crypto": "~58.0.8",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
+    "expo-sharing": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "expo-web-browser": "~58.1.0",
+    "html-to-image": "^1.11.13",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-url-polyfill": "^4.0.0",
+    "react-native-view-shot": "6.1.1",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "playwright": "^1.65.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "assets:web": "node scripts/gen-web-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "build:web": "npm run assets:web && expo export --platform web --output-dir dist",
+    "build:os": "npm run build:web && node scripts/build-os-embed.mjs",
+    "build:site": "OBITEL_ASSETS=files npm run build:web && node scripts/build-os-embed.mjs --site",
+    "snapshots": "node scripts/snapshots.mjs",
+    "cards": "node scripts/card-shots.mjs",
+    "room": "node scripts/room-shots.mjs"
+  },
+  "private": true
+}

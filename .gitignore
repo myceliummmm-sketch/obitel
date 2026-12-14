@@ -1,0 +1,19 @@
+node_modules/
+.expo/
+dist/
+dist-os/
+dist-site/
+web-build/
+snapshots/
+src/assets/index.web.ts
+ios/
+android/
+*.log
+.DS_Store
+
+# ключи входа
+.env
+.env.local
+
+# раскадровки с доски (большие картинки) — лежат локально, в репозиторий не идут
+docs/*/src/*.jpg

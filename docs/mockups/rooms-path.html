@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обитель · Комнаты — дорожка (макет)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0d0d0d; --s100:#1a1a18; --s200:#1d1d1b; --s300:#2a2824; --line:#22201d;
+    --cream:#f6ead6; --text2:#9a9488; --muted:#534d45; --peach:#f4b48a; --coral:#ea6a3c; --gold:#c9a86a; --brass:#d6b470;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050505;color:var(--cream);font-family:Manrope,system-ui,sans-serif;padding:32px 24px 60px}
+  h1{font:600 30px/1.1 "Cormorant Garamond",serif;margin-bottom:6px}
+  .lead{color:var(--text2);font-size:14px;max-width:900px;margin-bottom:28px;line-height:1.5}
+  .row{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:12px;width:390px}
+  .cap{font:800 11px/1.3 Manrope;letter-spacing:1.4px;color:var(--peach);text-transform:uppercase}
+  .note{color:var(--text2);font-size:13px;line-height:1.5}
+
+  /* телефон */
+  .phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;border:1px solid #2a2622;
+    background:radial-gradient(120% 60% at 50% 0%,#2a1d18 0%,#141110 45%,#0d0d0d 100%);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+  .status{height:44px}
+  .head{position:sticky;top:0;z-index:5;padding:8px 24px 14px;display:flex;align-items:flex-end;justify-content:space-between;
+    background:linear-gradient(#141110 70%,rgba(20,17,16,0))}
+  .kick{font:800 11px/1 Manrope;letter-spacing:2px;color:var(--text2);margin-bottom:6px}
+  .title{font:600 38px/1 "Cormorant Garamond",serif}
+  .wallet{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(246,234,214,.18);background:rgba(255,255,255,.05);font:800 14px Manrope}
+  .wallet .c{color:#b9a0f0}.wallet .k{color:var(--peach)}
+  .wallet i{width:1px;height:16px;background:rgba(246,234,214,.2)}
+
+  /* дорожка */
+  .path{position:relative;height:calc(7 * 196px + 120px)}
+  .path svg.trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .stop{position:absolute;width:150px;margin-left:-75px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .door{width:84px;height:104px;border-radius:42px 42px 8px 8px;position:relative;border:2px solid var(--brass);
+    background:linear-gradient(90deg,#3a2414 0 50%,#2e1c10 50% 100%);box-shadow:0 0 0 6px rgba(13,13,13,.9)}
+  .door::after{content:"";position:absolute;left:50%;top:8px;bottom:0;width:1px;background:rgba(0,0,0,.45)}
+  .lock{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:22px;height:20px;border-radius:4px;background:var(--brass)}
+  .lock::before{content:"";position:absolute;left:4px;right:4px;top:-11px;height:14px;border:3px solid var(--brass);border-bottom:none;border-radius:9px 9px 0 0}
+  .lock::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:#2e1c10}
+  .num{font:800 11px/1 Manrope;letter-spacing:1.6px;color:var(--text2);margin-top:12px}
+  .num,.name,.sub{text-shadow:0 0 12px #0d0d0d,0 0 4px #0d0d0d}
+  .name{font:600 22px/1.1 "Cormorant Garamond",serif;margin-top:4px}
+  .sub{font:700 12px/1.3 Manrope;color:var(--text2);margin-top:4px}
+  .sub.key{color:var(--peach)}
+
+  /* открытая/текущая */
+  .stop.now .door{background:linear-gradient(90deg,#3a2414 0 46%,transparent 46%),radial-gradient(60% 70% at 70% 55%,#ffe3a8 0%,#d39a4e 45%,#5a3419 100%);
+    box-shadow:0 0 0 6px rgba(13,13,13,.9),0 0 50px 10px rgba(244,180,138,.35)}
+  .stop.now .num{color:var(--peach)}
+  .ring{position:absolute;inset:-14px;border-radius:50% 50% 18px 18px / 46% 46% 18px 18px}
+  .bubble{position:absolute;top:-58px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--coral);color:#0d0d0d;
+    font:800 14px/1 Manrope;padding:11px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(234,106,60,.35);animation:bob 2.4s ease-in-out infinite}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--coral);border-bottom:0}
+  .bubble.side{top:34px;left:calc(100% + 14px);transform:none;animation:bobs 2.4s ease-in-out infinite}
+  .bubble.side::after{left:-7px;top:50%;bottom:auto;margin:-7px 0 0;border:7px solid transparent;border-right-color:var(--coral);border-left:0}
+  @keyframes bobs{50%{transform:translateX(4px)}}
+  @keyframes bob{50%{transform:translate(-50%,-5px)}}
+  .prog{width:120px;height:5px;border-radius:3px;background:rgba(246,234,214,.12);margin-top:8px;overflow:hidden}
+  .prog b{display:block;height:100%;background:var(--peach);border-radius:3px}
+
+  /* пройдена */
+  .stop.done .door{background:linear-gradient(90deg,#3a2414 0 46%,transparent 46%),radial-gradient(60% 70% at 70% 55%,#f3dfb0 0%,#9c7a45 60%,#3a2414 100%);opacity:.95}
+  .check{position:absolute;right:-12px;top:-6px;width:30px;height:30px;border-radius:50%;background:var(--leaf,#3fa04e);border:3px solid #0d0d0d;
+    display:flex;align-items:center;justify-content:center;font:800 15px Manrope;color:#0d0d0d}
+  .stop.done .sub{color:#7cc78a}
+
+  /* закрытая — силуэт чуть ярче, если ключ есть */
+  .stop.locked .door{filter:saturate(.85)}
+  .stop.locked.can .door{box-shadow:0 0 0 6px rgba(13,13,13,.9),0 0 30px 4px rgba(214,180,112,.25)}
+  .stop.far .door{opacity:.55}.stop.far .name,.stop.far .num{opacity:.6}
+
+  /* огонёк фракции у двери */
+  .spark{position:absolute;bottom:-4px;left:50%;width:120px;height:40px;margin-left:-60px;border-radius:50%;filter:blur(14px);opacity:.55;z-index:-1}
+
+  .tabs{position:absolute;left:12px;right:12px;bottom:14px;height:66px;border-radius:33px;background:rgba(26,26,24,.92);border:1px solid rgba(246,234,214,.1);
+    display:flex;align-items:center;justify-content:space-around;z-index:6;backdrop-filter:blur(10px)}
+  .tab{font:800 11px Manrope;color:var(--text2);display:flex;flex-direction:column;align-items:center;gap:6px}
+  .tab i{width:22px;height:22px;border-radius:7px;border:2px solid currentColor;opacity:.8}
+  .tab.on{color:var(--cream);background:rgba(246,234,214,.08);padding:8px 16px;border-radius:24px}
+  .fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(13,13,13,0),#0d0d0d 70%);z-index:4;pointer-events:none}
+  .footnote{text-align:center;color:var(--muted);font-size:12px;padding:0 40px 140px}
+</style>
+</head>
+<body>
+  <h1>Комнаты — дорожка вниз</h1>
+  <p class="lead">Семь комнат стоят на одной тропинке, которая петляет сверху вниз. На экран влезают три комнаты, остальные открываются прокруткой. Текущая комната подсвечена и подписана «Продолжить». Пройденная получает зелёную галочку. Закрытые двери стоят с замком и ценой «1 ключ»; комнаты дальше по тропинке тусклее. Огонёк под каждой дверью окрашен в цвет одной из семи фракций. Все три макета прокручиваются.</p>
+
+  <div class="row">
+    <div class="col"><div class="cap">1 · Сейчас: комната I начата</div><div class="phone" data-state="now" data-scroll="0"></div>
+      <div class="note">Тропинка светится до текущей двери, дальше пунктир. Над текущей дверью покачивается подсказка «Продолжить».</div></div>
+    <div class="col"><div class="cap">2 · Прокрутка вниз: IV–VII</div><div class="phone" data-state="now" data-scroll="620"></div>
+      <div class="note">Заголовок закреплён сверху. Двери дальше по тропинке тусклее. В самом низу подпись о том, когда откроются новые комнаты.</div></div>
+    <div class="col"><div class="cap">3 · Позже: I пройдена, II ждёт ключ</div><div class="phone" data-state="next" data-scroll="0"></div>
+      <div class="note">У первой двери зелёная галочка и имя игрока из итогов. Следующая дверь подсвечена латунью: ключ уже есть, подсказка «Открыть · 1 ключ».</div></div>
+  </div>
+
+<script>
+const ROMAN=['I','II','III','IV','V','VI','VII'];
+const GLOW=['#eeb0bc','#3fa04e','#9cc4f0','#a9b4c2','#8a6ad8','#d8402e','#1f9a9a'];
+const STEP=196, TOP=74, W=390;
+const X=[195,118,272,195,118,272,195].map((x,i)=>i===0?195:x);   // петля: центр → лево → право → центр…
+function build(el){
+  const state=el.dataset.state;
+  const pts=X.map((x,i)=>[x,TOP+i*STEP+52]);
+  const cur= state==='now'?0:1;
+  let d=`M ${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];d+=` C ${x0} ${y0+STEP*.55}, ${x1} ${y1-STEP*.55}, ${x1} ${y1}`;}
+  // светящаяся часть — до текущей двери
+  let lit=`M ${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<=cur;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];lit+=` C ${x0} ${y0+STEP*.55}, ${x1} ${y1-STEP*.55}, ${x1} ${y1}`;}
+  const stops=ROMAN.map((r,i)=>{
+    const [x,y]=pts[i]; let cls='stop', inner='', sub='';
+    if(state==='now'){
+      if(i===0){cls+=' now';inner='<div class="bubble">Продолжить</div>';sub='<div class="sub">кадр 34 из 72</div><div class="prog"><b style="width:47%"></b></div>';}
+      else {cls+=' locked'+(i===1?' can':'')+(i>2?' far':'');inner='<div class="lock"></div>';sub='<div class="sub key">⊶ 1 ключ</div>';}
+    } else {
+      if(i===0){cls+=' done';inner='<div class="check">✓</div>';sub='<div class="sub">Зодчий Горизонта</div>';}
+      else if(i===1){cls+=' locked can';inner='<div class="lock"></div><div class="bubble side">Открыть<br><small>1 ключ</small></div>';sub='<div class="sub key">⊶ ключ есть</div>';}
+      else {cls+=' locked'+(i>2?' far':'');inner='<div class="lock"></div>';sub='<div class="sub key">⊶ 1 ключ</div>';}
+    }
+    const name = i===0 ? 'Кто я?' : 'Скоро';
+    return `<div class="${cls}" style="left:${x}px;top:${y-52}px">
+      <div class="door">${inner}<div class="spark" style="background:${GLOW[i]}"></div></div>
+      <div class="num">КОМНАТА ${r}</div><div class="name">${name}</div>${sub}</div>`;
+  }).join('');
+  el.innerHTML=`<div class="scroll">
+    <div class="status"></div>
+    <div class="head"><div><div class="kick">ИСТОРИЯ</div><div class="title">Комнаты</div></div>
+      <div class="wallet"><span class="c">◇ 3</span><i></i><span class="k">⊶ 1</span></div></div>
+    <div class="path">
+      <svg class="trail" viewBox="0 0 ${W} ${7*STEP+120}" preserveAspectRatio="none">
+        <defs><filter id="g${state}${el.dataset.scroll}"><feGaussianBlur stdDeviation="4"/></filter></defs>
+        <path d="${d}" fill="none" stroke="rgba(246,234,214,.16)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>
+        ${cur>0?`<path d="${lit}" fill="none" stroke="#f4b48a" stroke-width="8" opacity=".35" filter="url(#g${state}${el.dataset.scroll})"/><path d="${lit}" fill="none" stroke="#f4b48a" stroke-width="5" stroke-linecap="round"/>`:''}
+      </svg>
+      ${stops}
+    </div>
+    <div class="footnote">Новые комнаты открываются по одной. Ключи — в кошельке и в подарках от друзей.</div>
+  </div>
+  <div class="fade"></div>
+  <div class="tabs"><div class="tab"><i></i>Я</div><div class="tab on"><i></i>История</div><div class="tab"><i></i>Инсайт</div><div class="tab"><i></i>Профиль</div></div>`;
+  el.querySelector('.scroll').scrollTop=+el.dataset.scroll;
+}
+document.querySelectorAll('.phone').forEach(build);
+</script>
+</body>
+</html>
