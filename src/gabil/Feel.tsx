@@ -7,6 +7,7 @@ import { COMPLEX, FORCES } from '../content/emoDeck';
 import { ComplexBack, ComplexFront, DropGrid, LoseStamp, PlayCard, SimpleFront, Tries } from '../screens/Emo';
 import { Button, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
+import { markDone } from './progress';
 
 type Item = { kind: 'simple'; id: EmoId } | { kind: 'complex'; i: number };
 const mix = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
@@ -88,7 +89,7 @@ export function FeelDeck({ title, close }: { title: string; close: () => void })
   const [k, setK] = useState(0);
   const [score, setScore] = useState<number[]>([]);
   const it = ITEMS[k];
-  const next = (r: 0 | 1 | 2) => { const s = [...score, r]; setScore(s); if (k + 1 >= ITEMS.length) close(); else setK(k + 1); };
+  const next = (r: 0 | 1 | 2) => { markDone('zen-feel', it.kind === 'simple' ? it.id : 'c' + it.i); const s = [...score, r]; setScore(s); if (k + 1 >= ITEMS.length) close(); else setK(k + 1); };
   const right = score.filter((r) => r !== 2).length;
   return (
     <Screen house="zen">

@@ -28,7 +28,7 @@ export type Deck = { flow?: Step[]; id: string; h: HouseId; name: string; ask?: 
 export const DECKS: Deck[] = [
   { id: 'zen-practice', h: 'zen', name: 'Духовные практики', promise: 'Одна практика прямо сейчас — и чувствуешь разницу', m: ['ritual', 'myth', 'chat'], st: 'тест', cards: 2 },
   { id: 'zen-rel', h: 'zen', name: 'Взаимо\u00ADотношения', promise: 'Живой ответ близкого рядом с твоим', m: ['bridge'], st: 'идея', cards: 6 },
-  { id: 'zen-feel', h: 'zen', name: 'Чувства', promise: 'Угадай чувство: 8 простых и 28 сложных', m: ['guess'], st: 'тест', cards: 36, paid: true },
+  { id: 'zen-feel', h: 'zen', name: 'Духи чувств', promise: 'Угадай чувство: 8 простых и 28 сложных', m: ['guess'], st: 'тест', cards: 36, paid: true },
   { id: 'zen-burn', h: 'zen', name: 'Не выгори', promise: 'Проверить себя и взять один приём отдыха', m: ['sign', 'ritual'], st: 'идея', cards: 0 },
   { id: 'zen-eyes', h: 'zen', name: 'Другие глаза', promise: 'Как мир видят нейроотличные — изнутри', m: ['myth'], st: 'идея', cards: 0 },
   { id: 'zen-detox', h: 'zen', name: 'Digital Detox', promise: 'Вернуть часы, которые съедает экран', m: ['ritual', 'exp'], st: 'идея', cards: 2 },
@@ -125,4 +125,4 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string }[
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '14.12 · 19:55 · аппка Паши 18:18';
+export const BUILD = '14.12 · 20:05 · аппка Паши 18:18';

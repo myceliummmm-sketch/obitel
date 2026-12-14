@@ -12,6 +12,7 @@ import { MechList, MechPage } from './Mechs';
 import { KinoBack } from './Kino';
 import { Base42 } from './Base42';
 import { ART } from '../assets';
+import { useProgress } from './progress';
 import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
@@ -21,12 +22,12 @@ const STS = Object.keys(ST_COL) as Status[];
 function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
   if (d.id === 'virg-kino') return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 132, height: 184, alignItems: 'center', justifyContent: 'center' }}><KinoBack w={112} /><Txt style={{ fontFamily: F.sans, fontSize: 10, color: C.text2, marginTop: 2 }}>флоу</Txt></Pressable>;
   const t = HOUSE_THEME[d.h];
-  const cnt = d.byFlow ? 'флоу' : d.cards ? d.cards + ' ' + (d.cards % 10 === 1 && d.cards !== 11 ? 'карта' : [2, 3, 4].includes(d.cards % 10) && ![12, 13, 14].includes(d.cards) ? 'карты' : 'карт') : '';
+  const done = (useProgress()[d.id] || []).length;
+  const cnt = d.byFlow ? 'флоу' : d.cards && done ? `${Math.min(done, d.cards)} из ${d.cards}` : d.cards ? d.cards + ' ' + (d.cards % 10 === 1 && d.cards !== 11 ? 'карта' : [2, 3, 4].includes(d.cards % 10) && ![12, 13, 14].includes(d.cards) ? 'карты' : 'карт') : '';
   if (d.id === 'zen-feel') return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name}
       style={({ pressed }) => [{ width: 132, height: 184, borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: '#d6b470aa', transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
       <Image source={(ART as any).room?.['emo-1-01']} style={{ position: 'absolute', width: 132, height: 236, top: -20 }} resizeMode="cover" />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, backgroundColor: 'rgba(10,8,14,0.72)' }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: 8 }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ST_COL[d.st] }} />
         <View style={{ flex: 1 }} />
@@ -34,9 +35,9 @@ function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
       </View>
       <View style={{ flex: 1 }} />
       <View style={{ alignItems: 'center', paddingBottom: 10, gap: 2 }}>
-        <Txt style={{ fontFamily: F.serif, fontSize: 22, lineHeight: 24, color: '#fff6e6' }}>{d.name}</Txt>
-        <Txt style={{ fontFamily: F.sansBold, fontSize: 10, letterSpacing: 1.2, color: '#d6b470', textTransform: 'uppercase' }}>{MECH[d.m[0]].name}</Txt>
-        <Txt style={{ fontFamily: F.sans, fontSize: 10, color: C.text2 }}>{cnt}</Txt>
+        <Txt style={{ alignSelf: 'stretch', paddingHorizontal: 6, fontFamily: F.serif, fontSize: 21, lineHeight: 23, color: '#fff6e6', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } }}>{d.name}</Txt>
+        <Txt style={{ fontFamily: F.sansBold, fontSize: 10, letterSpacing: 1.2, color: '#e8c987', textTransform: 'uppercase', textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } }}>{MECH[d.m[0]].name}</Txt>
+        <Txt style={{ fontFamily: F.sansSemi, fontSize: 10, color: C.cream, textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } }}>{cnt}</Txt>
       </View>
     </Pressable>
   );

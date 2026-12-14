@@ -6,6 +6,7 @@ import { CARDS } from '../content/cards';
 import { go, set, skipOnboarding } from '../state/store';
 import { Avatar, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
+import { markDone, useProgress } from './progress';
 
 export const BASE_NAME = 'Путь к себе';
 type St = 'черновик' | 'исправить' | 'уточнить';
@@ -48,6 +49,7 @@ export const okCount = () => IDS.filter((id) => stOf(id) === 'черновик')
 
 /** открыть карту Паши; кнопка «← Колоды» вернёт сюда */
 function play(id: string) {
+  markDone('base-42', id);
   (globalThis as Record<string, unknown>).__fromGabil = true;
   skipOnboarding();
   set((x) => { x.g.cur = { id, i: 0, a: { _r: 4242 } } as never; x.v = { tab: 'ya', scr: 'draw' } as never; });
@@ -64,6 +66,7 @@ export function BaseBanner({ open }: { open: () => void }) {
 }
 
 export function Base42({ close }: { close: () => void }) {
+  const prog = useProgress()['base-42'] || [];
   const groups: St[] = ['черновик', 'уточнить', 'исправить'];
   return (
     <Screen>
@@ -88,7 +91,7 @@ export function Base42({ close }: { close: () => void }) {
                     <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, color: C.cream }}>{c.title}</Txt>
                     {FIX[id] ? <Txt style={[T.caption, { color: C.text2 }]} numberOfLines={2}>{FIX[id][1]}</Txt> : null}
                   </View>
-                  <Txt style={{ fontSize: 16, color: C.cream }}>▶</Txt>
+                  <Txt style={{ fontSize: 16, color: prog.includes(id) ? '#3DD68C' : C.cream }}>{prog.includes(id) ? '✓' : '▶'}</Txt>
                 </Pressable>
               );
             })}
