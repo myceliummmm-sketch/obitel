@@ -209,8 +209,8 @@ export function Rubrika() {
         </View>
       ) : null}
       {mode === 'h'
-        ? <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 } : undefined}>{HERO_ORDER.map((h) => (
-          by(h).length ? <View key={h} style={wide ? { width: '48%', overflow: 'hidden' } : undefined}><Shelf wrap={wide} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /></View> : null
+        ? <View>{HERO_ORDER.map((h) => (
+          by(h).length ? <View key={h}><Shelf wrap={wide} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /></View> : null
         ))}</View>
         : <MechList onOpen={setMech} flt={mflt} star={mstar} />}
       {mode === 'h' && (!flt.length || flt.includes(baseD.st)) ? <Shelf title="Сборная" sub="42 карты · пока не разобраны по колодам" list={[baseD]} open={() => setBase(true)} /> : null}
