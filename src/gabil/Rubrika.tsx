@@ -1,5 +1,5 @@
 /** Габил: рубрикатор колод. Герои ↔ механики, паспорт колоды. Только в ветке gabil. */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
 import { C, F, HOUSE_THEME, R, S, T, type HouseId } from '../theme';
 import { HERO } from '../assets';
@@ -14,6 +14,7 @@ import { Base42 } from './Base42';
 import { ART } from '../assets';
 import { useProgress } from './progress';
 import { BACKS, coverOf } from './Covers';
+import { setInner, setView, useView } from './view';
 import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
@@ -141,6 +142,8 @@ export function Rubrika() {
   const [mech, setMech] = useState<Mech | null>(null);
   const [base, setBase] = useState(() => (globalThis as Record<string, unknown>).__fromGabil === 'base');
   const open = all.find((d) => d.id === openId);
+  const { wide, v: view } = useView();
+  useEffect(() => { setInner(!!(base || mech || open)); return () => setInner(false); }, [base, mech, open]);
   if (base) return <Base42 close={() => { (globalThis as Record<string, unknown>).__fromGabil = false; setBase(false); }} />;
   if (mech) return <MechPage m={mech} close={() => setMech(null)} />;
   if (open && playing) return <Play d={open} close={() => { setPlaying(false); setOpen(null); }} />;
@@ -153,12 +156,20 @@ export function Rubrika() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
         <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
         <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 3 }}>
-          {([['h', 'Герои'], ['m', 'Механики']] as const).map(([k, l]) => (
+          {([['h', 'Колоды'], ['m', 'Механики']] as const).map(([k, l]) => (
             <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
               <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: mode === k ? C.night : C.cream }}>{l}</Txt>
             </Pressable>
           ))}
         </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 6, marginTop: S.s2, alignItems: 'center' }}>
+        <Txt style={{ fontFamily: F.sans, fontSize: 12, color: C.text2 }}>вид:</Txt>
+        {([['auto', 'авто'], ['phone', 'телефон'], ['desk', 'компьютер']] as const).map(([k, l]) => (
+          <Pressable key={k} onPress={() => setView(k)} style={({ hovered }: any) => ({ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: view === k ? C.peach : hovered ? 'rgba(246,234,214,0.4)' : 'rgba(246,234,214,0.15)' })}>
+            <Txt style={{ fontFamily: F.sansSemi, fontSize: 11, color: view === k ? C.peach : C.text2 }}>{l}</Txt>
+          </Pressable>
+        ))}
       </View>
       {mode === 'h' ? (
       <View style={{ flexDirection: 'row', gap: 6, marginTop: S.s2 }}>
@@ -174,12 +185,12 @@ export function Rubrika() {
         })}
       </View>
       ) : null}
-      {mode === 'h' && (!flt.length || flt.includes(baseD.st)) ? <Shelf title="Сборная" sub="42 карты · пока не разобраны по колодам" list={[baseD]} open={() => setBase(true)} /> : null}
       {mode === 'h'
-        ? HERO_ORDER.map((h) => (
-          by(h).length ? <Shelf key={h} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /> : null
-        ))
+        ? <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 } : undefined}>{HERO_ORDER.map((h) => (
+          by(h).length ? <View key={h} style={wide ? { width: '48%' } : undefined}><Shelf title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /></View> : null
+        ))}</View>
         : <MechList onOpen={setMech} />}
+      {mode === 'h' && (!flt.length || flt.includes(baseD.st)) ? <Shelf title="Сборная" sub="42 карты · пока не разобраны по колодам" list={[baseD]} open={() => setBase(true)} /> : null}
       <Txt style={[T.caption, { color: C.text2, textAlign: 'center', marginTop: S.s8 }]}>сборка {BUILD}</Txt>
       <View style={{ height: S.s12 }} />
     </Screen>
