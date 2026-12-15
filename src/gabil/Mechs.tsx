@@ -38,7 +38,7 @@ const sampleDeck = (m: Mech): Deck | null => {
 export const MST = ['идея', 'черновик', 'тест', 'используем'] as const;
 export type MSt = (typeof MST)[number];
 export const MST_COL: Record<MSt, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', используем: '#3DD68C' };
-const GCOL: Record<string, [string, string]> = { выбирает: ['#2b2340', '#8f6fd1'], угадывает: ['#3a2230', '#d4537e'], собирает: ['#1e2b30', '#4fb3c9'], чат: ['#2a2318', '#e0703f'], действует: ['#1f2a1d', '#7fb069'], награды: ['#2e2617', '#d6b470'], формат: ['#22222b', '#9aa0b4'] };
+export const GCOL: Record<string, [string, string]> = { выбирает: ['#2b2340', '#8f6fd1'], угадывает: ['#3a2230', '#d4537e'], собирает: ['#1e2b30', '#4fb3c9'], чат: ['#2a2318', '#e0703f'], действует: ['#1f2a1d', '#7fb069'], награды: ['#2e2617', '#d6b470'], формат: ['#22222b', '#9aa0b4'] };
 
 const usedIn = (m: Mech) => DECKS.filter((d) => d.m.includes(m.id));
 /** статус по умолчанию: в тест-колоде или комнате — используем; в черновике — черновик; иначе идея */

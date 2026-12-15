@@ -8,7 +8,8 @@ import { Txt } from '../ui/text';
 import { BUILD, VERSIONS, verOf, DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
 import { useStatus } from './cloud';
 import { Play, deckCards } from './Play';
-import { MechFilters, MechList, MechPage, type MSt } from './Mechs';
+import { GCOL, MechFilters, MechList, MechPage, type MSt } from './Mechs';
+import { MIcon } from './MechIcons';
 import { KinoBack } from './Kino';
 import { Base42 } from './Base42';
 import { ART } from '../assets';
@@ -74,7 +75,7 @@ function Shelf({ title, lead, sub, list, open, wrap }: { title: string; lead?: R
   );
 }
 
-function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt: (s: Status) => void; play: () => void }) {
+function Passport({ d, close, setSt, play, openMech }: { d: Deck; close: () => void; setSt: (s: Status) => void; play: () => void; openMech?: (m: Mech) => void }) {
   const t = HOUSE_THEME[d.h];
   const [msg, setMsg] = useState('');
   return (
@@ -95,18 +96,25 @@ function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt
       </View>
       {FLOW[d.id] ? (
         <>
-          <Kicker color={t.label} style={{ marginTop: S.s6 }}>КАК УСТРОЕНА КАРТА</Kicker>
-          {FLOW[d.id].map(([mid, what], i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: S.s3, marginTop: S.s2, alignItems: 'flex-start' }}>
-              <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-                <Txt style={{ fontFamily: F.sansBold, fontSize: 12, color: t.onAccent }}>{i + 1}</Txt>
-              </View>
-              <View style={{ flex: 1, paddingBottom: S.s2, borderBottomWidth: 1, borderBottomColor: 'rgba(246,234,214,0.08)' }}>
-                <Txt style={[T.body, { color: C.cream }]}>{what}</Txt>
-                <Txt style={{ fontFamily: F.sansBold, fontSize: 10, letterSpacing: 1, color: t.label, marginTop: 2 }}>{MECH[mid].name.toUpperCase()}</Txt>
-              </View>
-            </View>
-          ))}
+          <Kicker color={t.label} style={{ marginTop: S.s6 }}>КАК УСТРОЕНА КАРТА · {FLOW[d.id].length} {FLOW[d.id].length < 5 ? 'ШАГА' : 'ШАГОВ'}</Kicker>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', rowGap: 10, marginTop: S.s3 }}>
+            {FLOW[d.id].map(([mid, what], i) => {
+              const m = MECH[mid]; const [bg, edge] = GCOL[m?.grp || 'формат'];
+              return (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+                  <Pressable onPress={() => openMech && m && openMech(m)} style={({ hovered }: any) => ({ width: 70, alignItems: 'center', transform: [{ translateY: hovered ? -2 : 0 }] })}>
+                    <View style={{ width: 66, height: 72, borderRadius: 13, backgroundColor: bg, borderWidth: 1, borderColor: edge, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+                      <MIcon k={mid} size={24} color={edge} />
+                      <Txt numberOfLines={2} style={{ fontFamily: F.sansSemi, fontSize: 9.5, lineHeight: 11, color: C.cream, paddingHorizontal: 3, textAlign: 'center' }}>{m?.name}</Txt>
+                    </View>
+                    <Txt numberOfLines={3} style={{ fontFamily: F.sans, fontSize: 10.5, lineHeight: 13, color: C.text2, textAlign: 'center', marginTop: 4 }}>{what}</Txt>
+                  </Pressable>
+                  {i < FLOW[d.id].length - 1 ? <Txt style={{ fontSize: 18, color: t.label, marginTop: 20, marginHorizontal: 1 }}>›</Txt> : null}
+                </View>
+              );
+            })}
+          </View>
+          <Txt style={[T.caption, { color: C.text2, marginTop: S.s2 }]}>тап по плитке — механика с демо</Txt>
         </>
       ) : (
         <>
@@ -151,7 +159,7 @@ export function Rubrika() {
   if (base) return <Base42 close={() => { (globalThis as Record<string, unknown>).__fromGabil = false; setBase(false); }} />;
   if (mech) return <MechPage m={mech} close={() => setMech(null)} />;
   if (open && playing) return <Play d={open} close={() => { setPlaying(false); setOpen(null); }} />;
-  if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} play={() => setPlaying(true)} />;
+  if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} play={() => setPlaying(true)} openMech={setMech} />;
   const vis = flt.length ? all.filter((d) => flt.includes(d.st)) : all;
   const by = (h: HouseId) => vis.filter((d) => d.h === h);
   const go = (d: Deck) => setOpen(d.id);
