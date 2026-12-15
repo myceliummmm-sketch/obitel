@@ -24,6 +24,7 @@ export function MIcon({ k, size = 30, color = '#f6ead6' }: { k: string; size?: n
     exp: <G {...p}><Circle cx={11} cy={11} r={4} /><Circle cx={22} cy={12} r={3} /><Path d="M4 26 a7 7 0 0 1 14 0" /><Path d="M18 25 a5 5 0 0 1 9 -1" /></G>,
     ritual: <G {...p}><Circle cx={16} cy={16} r={11} strokeDasharray="50 20" /><Line x1={16} y1={21} x2={16} y2={12} /><Path d="M16 11 c-2 -2 2 -4 0 -6" /></G>,
     bridge: <G {...p}><Path d="M4 22 C10 12 22 12 28 22" /><Line x1={4} y1={22} x2={28} y2={22} /><Line x1={10} y1={17} x2={10} y2={22} /><Line x1={16} y1={15} x2={16} y2={22} /><Line x1={22} y1={17} x2={22} y2={22} /></G>,
+    shape: <G {...p}><Rect x={6} y={6} width={20} height={20} rx={5} /><Circle cx={6} cy={16} r={2.5} fill={color} /></G>,
     story: <G {...p}><Rect x={9} y={4} width={14} height={24} rx={3} /><Line x1={12} y1={8} x2={20} y2={8} /><Path d="M14 14 l5 3 l-5 3 Z" /></G>,
     skill: <G {...p}><Path d="M5 24 l7 -7 l5 5 l10 -11" /><Path d="M21 11 h6 v6" /></G>,
     ticket: <G {...p}><Path d="M5 10 h22 v4 a2 2 0 0 0 0 4 v4 H5 v-4 a2 2 0 0 0 0 -4 Z" /><Line x1={13} y1={11} x2={13} y2={21} strokeDasharray="2 2" /></G>,

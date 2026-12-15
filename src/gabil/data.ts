@@ -5,6 +5,7 @@ export type MGroup = 'выбирает' | 'угадывает' | 'собирае
 export type Mech = { id: string; name: string; does: string; sec: string; where: 'колода' | 'комната' | 'обе'; io?: [string, string, string]; grp?: MGroup; rooms?: string[] };
 export const MGROUPS: [MGroup, string][] = [['выбирает', 'ВЫБИРАЕТ'], ['угадывает', 'УГАДЫВАЕТ'], ['собирает', 'ПИШЕТ И СОБИРАЕТ'], ['чат', 'ЧАТ-ПРИЁМЫ'], ['действует', 'ДЕЛАЕТ РУКАМИ'], ['награды', 'НАГРАДЫ'], ['формат', 'ФОРМАТЫ КАРТ']];
 export const MECHS: Mech[] = [
+  { id: 'shape', grp: 'действует', name: 'Повторяй за фигурой', does: 'Огонёк идёт по квадрату — дышишь в его ритме', sec: '1 мин', where: 'колода', io: ['Квадрат и огонёк', 'Дышит в ритме огонька', 'Спокойнее — и навык «Тишь» +1'] },
   { id: 'draw', grp: 'формат', rooms: ['Путь к себе · 42 карты'], name: 'Оракул тянет карту', does: 'Оракул протягивает карту, рубашка переворачивается — играть или пропустить', sec: '3 с', where: 'колода', io: ['Рубашка колоды у Оракула', 'Тап «Взять карту»', 'Лицо карты: «Играть» или «пропустить»'] },
   { id: 'wheel', grp: 'выбирает', rooms: ['Духи чувств'], name: 'Колесо чувств', does: '8 чувств кругом — тапни своё, сектор выдвигается', sec: '5 с', where: 'обе', io: ['Колесо из 8 чувств', 'Тап по сектору', 'Твоё чувство и его цвет'] },
   { id: 'steps', grp: 'выбирает', rooms: ['Духи чувств'], name: 'Лесенка силы', does: 'Три ступени: тихо · обычно · громко', sec: '3 с', where: 'обе', io: ['Три слова одного чувства', 'Тап по ступени', 'Сила чувства'] },
@@ -36,7 +37,7 @@ export type Step = [string, string]; // [механика, что происхо
 export type Deck = { flow?: Step[]; id: string; h: HouseId; name: string; ask?: boolean; promise: string; m: string[]; st: Status; cards: number; paid?: boolean; byFlow?: boolean };
 
 export const DECKS: Deck[] = [
-  { id: 'zen-practice', h: 'zen', name: 'Духовные практики', promise: 'Одна практика прямо сейчас — и чувствуешь разницу', m: ['ritual', 'myth', 'chat'], st: 'тест', cards: 2 },
+  { id: 'zen-practice', h: 'zen', name: 'Духовные практики', promise: 'Одна практика прямо сейчас — и чувствуешь разницу', m: ['shape', 'draw', 'cards', 'skill'], st: 'тест', cards: 1 },
   { id: 'zen-rel', h: 'zen', name: 'Взаимо\u00ADотношения', promise: 'Живой ответ близкого рядом с твоим', m: ['bridge'], st: 'идея', cards: 6 },
   { id: 'zen-feel', h: 'zen', name: 'Духи чувств', promise: 'Угадай чувство: 8 простых и 28 сложных', m: ['guess'], st: 'тест', cards: 36, paid: true },
   { id: 'zen-burn', h: 'zen', name: 'Не выгори', promise: 'Проверить себя и взять один приём отдыха', m: ['sign', 'ritual'], st: 'идея', cards: 0 },
@@ -89,12 +90,7 @@ export const FLOW: Record<string, Step[]> = {
     ['bubble', '«Смотрю!»'],
     ['chat', 'сцена и 2–3 факта'],
   ],
-  'zen-practice': [
-    ['myth', 'Правда или миф про приём (дыхание, тело, сон)'],
-    ['ritual', 'Проверим на тебе: держишь круг 30 секунд'],
-    ['mirror', '«Стало тише?» — да / так же / не знаю'],
-    ['ritual', 'Если да — «беру на сегодня»'],
-  ],
+  'zen-practice': [['draw', 'Оракул тянет карту'], ['shape', '4 круга за огоньком'], ['cards', 'как ты сейчас'], ['skill', 'Тишь +1']],
   'virg-wise': [
     ['who', 'Цитата + 3 подписанные роли: кто сказал?'],
     ['who', 'Ответ + история человека одной фразой'],
@@ -131,17 +127,18 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string; l
     { v: 'v1', date: '14.12 14:50', link: [['флоу v1 в Claude Design', 'https://claude.ai/artifact/XEcBu2sAvm7pCogeL42uBE']], what: 'Колесо и лесенка Паши → побыть/выйти → фильм (9 фильмов) → сцена' },
     { v: 'v0', date: '11.12', what: 'Пятничные карты: 6 разных механик' },
   ],
-  'zen-practice': [{ v: 'v0', date: '11.12', what: 'Пятничные 2 карты, открываются тапом' }],
+  'zen-practice': [{ v: 'v1', date: '15.12 15:50', what: 'Карта «Квадратное дыхание»: огонёк по квадрату 4×4 с, 4 круга, «как ты сейчас», навык «Тишь» +1', link: [['код карты', 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/Breath.tsx']] }, { v: 'v0', date: '11.12', what: 'Пятничные 2 карты, открываются тапом' }],
   'virg-wise': [{ v: 'v0', date: '11.12', what: 'Пятничные 2 карты, открываются тапом' }],
   'tox-traps': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '15.12 · 15:20 · аппка Паши 15.12';
+export const BUILD = '15.12 · 15:50 · Квадратное дыхание · аппка Паши 15.12';
 
 /** версии механик: что · когда · ссылка */
 const GH = 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/';
 export const MVER: Record<string, { v: string; date: string; what: string; link?: [string, string][] }[]> = {
+  shape: [{ v: 'v1', date: '15.12 15:50', what: 'Квадратное дыхание: огонёк, след, дышащий круг, вибрация на смене фазы', link: [['код', GH + 'Breath.tsx']] }],
   wheel: [{ v: 'v2', date: '14.12 18:10', what: 'Сектор выдвигается при наведении, остальные гаснут', link: [['код', GH + 'WheelH.tsx']] }, { v: 'v1', date: '14.12', what: 'Колесо Паши из «Духов чувств»' }],
   steps: [{ v: 'v2', date: '14.12 18:25', what: 'Шире ступени — длинные слова влезают', link: [['код', GH + 'Steps3H.tsx']] }, { v: 'v1', date: '14.12', what: 'Лесенка Паши из «Духов чувств»' }],
   guess: [{ v: 'v1.1', date: '14.12 20:20', what: 'Экран Паши один в один, одна карта за раз', link: [['код', GH + 'Feel.tsx']] }, { v: 'v1', date: '14.12', what: 'Угадайка из комнаты «Духи чувств»' }],

@@ -7,10 +7,11 @@ import { Txt } from '../ui/text';
 import { WheelH } from './WheelH';
 import { Steps3H } from './Steps3H';
 import { Simple } from './Feel';
+import { BreathDemo } from './Breath';
 import { FILMS } from './Kino';
 import { MeMsg, NeedCards, Pick, Ticket, VMsg } from './KinoChat';
 
-export const HAS_DEMO = ['wheel', 'steps', 'cards', 'bubble', 'exp', 'pieces', 'skill', 'ticket', 'guess'];
+export const HAS_DEMO = ['shape', 'wheel', 'steps', 'cards', 'bubble', 'exp', 'pieces', 'skill', 'ticket', 'guess'];
 
 const Done = ({ t }: { t: string }) => <Txt style={{ fontFamily: F.sansSemi, fontSize: 14, color: '#3DD68C', textAlign: 'center', marginTop: 10 }}>{t}</Txt>;
 const Box = ({ children }: { children: React.ReactNode }) => (
@@ -113,7 +114,7 @@ function Guess() {
 }
 
 export function MechDemo({ id }: { id: string }) {
-  const M: Record<string, () => React.ReactElement> = { wheel: Wheel, steps: Steps, cards: Cards, bubble: Bubble, exp: Exp, pieces: Pieces, skill: Skill, ticket: TicketD, guess: Guess };
+  const M: Record<string, () => React.ReactElement> = { shape: BreathDemo, wheel: Wheel, steps: Steps, cards: Cards, bubble: Bubble, exp: Exp, pieces: Pieces, skill: Skill, ticket: TicketD, guess: Guess };
   const X = M[id];
   return X ? <X /> : null;
 }
