@@ -143,26 +143,31 @@ export function MechPage({ m, close }: { m: Mech; close: () => void }) {
   );
 }
 
-export function MechList({ onOpen }: { onOpen: (m: Mech) => void }) {
+export function MechFilters({ flt, setFlt, star, setStar }: { flt: MSt[]; setFlt: (f: MSt[]) => void; star: boolean; setStar: (b: boolean) => void }) {
   const [notes] = useMechNotes();
-  const [flt, setFlt] = useState<MSt[]>([]);
-  const [star, setStar] = useState(false);
+  const stOf = (m: Mech) => (notes[m.id]?.st as MSt) || autoSt(m);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {MST.map((k) => {
+        const on = flt.includes(k);
+        return (
+          <Pressable key={k} onPress={() => setFlt(on ? flt.filter((x) => x !== k) : [...flt, k])} style={({ hovered }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1.5, borderColor: on ? MST_COL[k] : hovered ? MST_COL[k] + '88' : 'rgba(246,234,214,0.15)', backgroundColor: on ? MST_COL[k] + '26' : 'transparent' })}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: MST_COL[k] }} />
+            <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: on ? C.cream : C.text2 }}>{k} {MECHS.filter((m) => stOf(m) === k).length}</Txt>
+          </Pressable>
+        );
+      })}
+      <Pressable onPress={() => setStar(!star)} style={{ paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1.5, borderColor: star ? C.gold : 'rgba(246,234,214,0.15)' }}><Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: star ? C.gold : C.text2 }}>★ {MECHS.filter((m) => notes[m.id]?.star).length}</Txt></Pressable>
+    </View>
+  );
+}
+
+export function MechList({ onOpen, flt, star }: { onOpen: (m: Mech) => void; flt: MSt[]; star: boolean }) {
+  const [notes] = useMechNotes();
   const stOf = (m: Mech) => (notes[m.id]?.st as MSt) || autoSt(m);
   const vis = MECHS.filter((m) => (!flt.length || flt.includes(stOf(m))) && (!star || notes[m.id]?.star));
   return (
     <View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: S.s3 }}>
-        {MST.map((k) => {
-          const on = flt.includes(k);
-          return (
-            <Pressable key={k} onPress={() => setFlt(on ? flt.filter((x) => x !== k) : [...flt, k])} style={({ hovered }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1.5, borderColor: on ? MST_COL[k] : hovered ? MST_COL[k] + '88' : 'rgba(246,234,214,0.15)', backgroundColor: on ? MST_COL[k] + '26' : 'transparent' })}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: MST_COL[k] }} />
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: on ? C.cream : C.text2 }}>{k} {MECHS.filter((m) => stOf(m) === k).length}</Txt>
-            </Pressable>
-          );
-        })}
-        <Pressable onPress={() => setStar(!star)} style={{ paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1.5, borderColor: star ? C.gold : 'rgba(246,234,214,0.15)' }}><Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: star ? C.gold : C.text2 }}>★ {MECHS.filter((m) => notes[m.id]?.star).length}</Txt></Pressable>
-      </View>
       {MGROUPS.map(([g, label]) => {
         const list = vis.filter((m) => m.grp === g);
         if (!list.length) return null;

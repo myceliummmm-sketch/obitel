@@ -8,7 +8,7 @@ import { Txt } from '../ui/text';
 import { BUILD, VERSIONS, verOf, DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
 import { useStatus } from './cloud';
 import { Play, deckCards } from './Play';
-import { MechList, MechPage } from './Mechs';
+import { MechFilters, MechList, MechPage, type MSt } from './Mechs';
 import { KinoBack } from './Kino';
 import { Base42 } from './Base42';
 import { ART } from '../assets';
@@ -141,6 +141,9 @@ export function Rubrika() {
   const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st, cards: deckCards(d.id).length }));
   const [playing, setPlaying] = useState(false);
   const [mech, setMech] = useState<Mech | null>(null);
+  const [panel, setPanel] = useState(false);
+  const [mflt, setMflt] = useState<MSt[]>([]);
+  const [mstar, setMstar] = useState(false);
   const [base, setBase] = useState(() => (globalThis as Record<string, unknown>).__fromGabil === 'base');
   const open = all.find((d) => d.id === openId);
   const { wide, v: view } = useView();
@@ -164,7 +167,15 @@ export function Rubrika() {
           ))}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: S.s2, alignItems: 'center' }}>
+      <Pressable onPress={() => setPanel(!panel)} style={({ hovered }: any) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: S.s2, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: panel || hovered ? C.peach : 'rgba(246,234,214,0.18)', backgroundColor: panel ? 'rgba(224,112,63,0.14)' : 'transparent' })}>
+        <Txt style={{ fontSize: 13, color: C.cream }}>☰</Txt>
+        <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>Фильтры и вид</Txt>
+        {(mode === 'h' ? flt.length : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0) ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt style={{ fontFamily: F.sansBold, fontSize: 11, color: C.night }}>{(mode === 'h' ? flt.length : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0)}</Txt></View> : null}
+        <Txt style={{ fontSize: 11, color: C.text2 }}>{panel ? '▲' : '▼'}</Txt>
+      </Pressable>
+      {panel ? (
+        <View style={{ marginTop: S.s2, padding: S.s3, borderRadius: R.md, backgroundColor: 'rgba(10,8,16,0.6)', borderWidth: 1, borderColor: 'rgba(246,234,214,0.12)', gap: S.s2 }}>
+      <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
         <Txt style={{ fontFamily: F.sans, fontSize: 12, color: C.text2 }}>вид:</Txt>
         {([['auto', 'авто'], ['phone', 'телефон'], ['desk', 'компьютер']] as const).map(([k, l]) => (
           <Pressable key={k} onPress={() => setView(k)} style={({ hovered }: any) => ({ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: view === k ? C.peach : hovered ? 'rgba(246,234,214,0.4)' : 'rgba(246,234,214,0.15)' })}>
@@ -173,7 +184,7 @@ export function Rubrika() {
         ))}
       </View>
       {mode === 'h' ? (
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: S.s2 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {STS.map((k) => {
           const on = flt.includes(k);
           return (
@@ -186,11 +197,14 @@ export function Rubrika() {
         })}
       </View>
       ) : null}
+          {mode === 'm' ? <MechFilters flt={mflt} setFlt={setMflt} star={mstar} setStar={setMstar} /> : null}
+        </View>
+      ) : null}
       {mode === 'h'
         ? <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 } : undefined}>{HERO_ORDER.map((h) => (
           by(h).length ? <View key={h} style={wide ? { width: '48%', overflow: 'hidden' } : undefined}><Shelf wrap={wide} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /></View> : null
         ))}</View>
-        : <MechList onOpen={setMech} />}
+        : <MechList onOpen={setMech} flt={mflt} star={mstar} />}
       {mode === 'h' && (!flt.length || flt.includes(baseD.st)) ? <Shelf title="Сборная" sub="42 карты · пока не разобраны по колодам" list={[baseD]} open={() => setBase(true)} /> : null}
       <Txt style={[T.caption, { color: C.text2, textAlign: 'center', marginTop: S.s8 }]}>сборка {BUILD}</Txt>
       <View style={{ height: S.s12 }} />
