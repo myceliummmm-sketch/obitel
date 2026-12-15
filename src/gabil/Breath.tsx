@@ -1,7 +1,7 @@
 /** Габил: «Духовные практики» · карта «Квадратное дыхание» v1 — повторяй за квадратом 4 круга, потом «как ты сейчас», навык «Тишь». */
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, View, useWindowDimensions } from 'react-native';
-import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { C, F, HOUSE_THEME, S } from '../theme';
 import { Avatar, Button, Screen, TextBtn, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
@@ -105,6 +105,57 @@ function BoxBreath({ rounds = ROUNDS, onDone, onStop, auto }: { rounds?: number;
   );
 }
 
+/** знакомство: квадрат с подписями сторон */
+function MiniSquare() {
+  const W = 190, p = 34, s2 = W - p * 2;
+  const L = { fontFamily: F.sansSemi, fontSize: 12, color: SAND } as const;
+  return (
+    <View style={{ width: W, height: W, marginTop: S.s3 }}>
+      <Svg width={W} height={W}>
+        <Defs><RadialGradient id="ms" cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor={GLOW} stopOpacity={0.45} /><Stop offset="1" stopColor={Z.accent} stopOpacity={0} /></RadialGradient></Defs>
+        <Circle cx={W / 2} cy={W / 2} r={s2 / 2.2} fill="url(#ms)" />
+        <Rect x={p} y={p} width={s2} height={s2} rx={4} fill="none" stroke={SAND} strokeWidth={2.5} />
+        <Path d={`M ${p} ${p + s2 * 0.62} l -6 8 M ${p} ${p + s2 * 0.62} l 6 8`} stroke={SAND} strokeWidth={2} />
+        <Circle cx={p} cy={p + s2} r={6} fill="#fff" />
+      </Svg>
+      <Txt style={[L, { position: 'absolute', left: -6, top: W / 2 - 8, transform: [{ rotate: '-90deg' }] }]}>вдох</Txt>
+      <Txt style={[L, { position: 'absolute', top: 10, left: 0, right: 0, textAlign: 'center' }]}>задержка</Txt>
+      <Txt style={[L, { position: 'absolute', right: -6, top: W / 2 - 8, transform: [{ rotate: '90deg' }] }]}>выдох</Txt>
+      <Txt style={[L, { position: 'absolute', bottom: 10, left: 0, right: 0, textAlign: 'center' }]}>задержка</Txt>
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontFamily: F.serif, fontSize: 30, color: C.cream }}>4 с</Txt></View>
+    </View>
+  );
+}
+
+const PICT: Record<string, [string, React.ReactNode]> = {
+  pulse: ['пульс\nмедленнее', <><Path d="M16 27 C 6 20 3 14 3 10 a6 6 0 0 1 13 -2 a6 6 0 0 1 13 2 c0 4 -3 10 -13 17 Z" /><Path d="M7 15 h5 l2 -4 l3 8 l2 -4 h6" /></>],
+  calm: ['мысли\nтише', <><Path d="M3 10 l3 -4 l3 6 l3 -6 l3 6" /><Path d="M17 10 c3 -2 5 2 8 0 c2 -1 3 -1 4 0" /><Path d="M3 22 c5 -2 8 2 13 0 c5 -2 8 2 13 0" /></>],
+  min: ['за 1\nминуту', <><Circle cx={16} cy={17} r={11} /><Path d="M16 10 v7 l5 3" /><Path d="M13 3 h6" /></>],
+  talk: ['разговор', <><Path d="M4 7 h14 v9 h-8 l-4 4 v-4 h-2 Z" /><Path d="M14 19 h8 l4 4 v-12 h-4" /></>],
+  sleep: ['не уснуть', <><Path d="M22 6 a11 11 0 1 0 6 15 a9 9 0 0 1 -6 -15 Z" /><Path d="M9 7 h4 l-4 4 h4" /></>],
+  storm: ['накрыло', <><Path d="M8 18 a6 6 0 0 1 1 -12 a8 8 0 0 1 15 3 a5 5 0 0 1 0 9 Z" /><Path d="M15 20 l-3 5 h5 l-3 5" /></>],
+};
+function Pict({ k }: { k: string }) {
+  const [label, icon] = PICT[k];
+  return (
+    <View style={{ flex: 1, alignItems: 'center', paddingVertical: 14, borderRadius: 18, backgroundColor: 'rgba(232,207,166,0.08)', borderWidth: 1, borderColor: 'rgba(232,207,166,0.25)' }}>
+      <Svg width={40} height={40} viewBox="0 0 32 32"><G stroke={SAND} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">{icon}</G></Svg>
+      <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, lineHeight: 16, color: C.cream, textAlign: 'center', marginTop: 6 }}>{label}</Txt>
+    </View>
+  );
+}
+function When({ k }: { k: string }) {
+  const [label, icon] = PICT[k];
+  return (
+    <View style={{ alignItems: 'center', width: 76 }}>
+      <View style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(246,234,214,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={28} height={28} viewBox="0 0 32 32"><G stroke={C.cream} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">{icon}</G></Svg>
+      </View>
+      <Txt style={{ fontFamily: F.sans, fontSize: 12, color: C.text2, marginTop: 4, textAlign: 'center' }}>{label}</Txt>
+    </View>
+  );
+}
+
 /** награда: навык «Тишь» +1 */
 function SkillUp() {
   const a = useRef(new Animated.Value(0)).current;
@@ -131,23 +182,16 @@ export function BreathCard({ title, close }: { title: string; close: () => void 
     <Screen house="zen" foot={stage === 'intro' ? <Button title="Начать · 1 минута" onPress={() => setStage('breath')} /> : stage === 'end' ? <Button title="Готово" onPress={finish} /> : stage === 'after' ? <Button title="Дальше" disabled={pick == null} onPress={() => setStage('end')} /> : undefined}>
       <Top back={close} kick={`${title.toUpperCase()} · КВАДРАТНОЕ ДЫХАНИЕ`} kickColor={Z.label} />
       {stage === 'intro' ? (
-        <View style={{ marginTop: S.s3 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Avatar h="zen" size={40} />
-            <Txt style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 21, color: C.cream, flex: 1 }}>Это квадратное дыхание. Им пользуются военные пилоты и спасатели, когда нужно быстро собраться.</Txt>
+        <View style={{ marginTop: S.s2, alignItems: 'center' }}>
+          <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: C.cream, textAlign: 'center' }}>Квадратное дыхание</Txt>
+          <MiniSquare />
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: S.s4, alignSelf: 'stretch' }}>
+            {(['pulse', 'calm', 'min'] as const).map((k) => <Pict key={k} k={k} />)}
           </View>
-          <Txt style={{ fontFamily: F.serif, fontSize: 34, lineHeight: 38, color: C.cream, marginTop: S.s6 }}>Квадратное дыхание</Txt>
-          <Txt style={{ fontFamily: F.sans, fontSize: 15, color: C.text2, marginTop: 4 }}>вдох · задержка · выдох · задержка — по 4 секунды</Txt>
-          {[
-            ['ЧТО ДАЁТ', 'Через минуту спокойнее: замедляется пульс, мысли перестают скакать.'],
-            ['ПОЧЕМУ РАБОТАЕТ', 'Медленный ровный ритм с паузами включает «режим отдыха» нервной системы. Исследования медленного дыхания показывают, что оно снижает тревогу.'],
-            ['КОГДА ПОЛЕЗНО', 'Перед важным разговором, когда не уснуть, когда накрыло.'],
-          ].map(([k, v]) => (
-            <View key={k} style={{ marginTop: S.s4, padding: 14, borderRadius: 16, backgroundColor: 'rgba(246,234,214,0.05)', borderWidth: 1, borderColor: 'rgba(232,207,166,0.2)' }}>
-              <Txt style={{ fontFamily: F.sansBold, fontSize: 11, letterSpacing: 1.3, color: SAND }}>{k}</Txt>
-              <Txt style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 21, color: C.cream, marginTop: 4 }}>{v}</Txt>
-            </View>
-          ))}
+          <Txt style={{ fontFamily: F.sansBold, fontSize: 11, letterSpacing: 1.3, color: C.text2, marginTop: S.s4 }}>КОГДА</Txt>
+          <View style={{ flexDirection: 'row', gap: 18, marginTop: 8 }}>
+            {(['talk', 'sleep', 'storm'] as const).map((k) => <When key={k} k={k} />)}
+          </View>
         </View>
       ) : stage === 'breath' ? <>
         <BoxBreath auto onDone={() => setStage('after')} onStop={() => setStage('after')} />
