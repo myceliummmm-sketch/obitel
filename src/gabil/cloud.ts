@@ -42,7 +42,7 @@ export function useStatus(): [Record<string, Status>, (id: string, st: Status) =
 }
 
 /** Механики: звезда «в работе» и заметка-правка. Общая база, коллекция mechs. */
-export type MechNote = { star?: boolean; note?: string };
+export type MechNote = { star?: boolean; note?: string; st?: string };
 let mcache: Record<string, MechNote> = (() => { try { return JSON.parse(localStorage.getItem('gabil-mechs') || '{}'); } catch { return {}; } })();
 const msubs = new Set<(m: Record<string, MechNote>) => void>();
 let mstarted = false;

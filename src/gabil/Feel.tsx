@@ -14,7 +14,7 @@ const mix = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q
 const ITEMS_N = EMO.length + COMPLEX.length;
 const deal = (): Item[] => [...mix(EMO.map((e) => ({ kind: 'simple' as const, id: e.id }))), ...mix(COMPLEX.map((_, i) => ({ kind: 'complex' as const, i })))];
 
-function Simple({ id, done }: { id: EmoId; done: () => void }) {
+export function Simple({ id, done }: { id: EmoId; done: () => void }) {
   const e = EMO_BY[id];
   const { W, cw, ch } = useCardSize(1.05, 0.36);
   const [miss, setMiss] = useState<EmoId[]>([]);
