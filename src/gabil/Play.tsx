@@ -2,6 +2,7 @@
 import { FeelDeck, drawOne, feelSub, feelTitle } from './Feel';
 import { DrawGate } from './Draw';
 import { BreathCard } from './Breath';
+import { SurvivorCard } from './Trap';
 import { doneOf, markDone } from './progress';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -14,7 +15,7 @@ import { KinoCard } from './Kino';
 import { KinoChat } from './KinoChat';
 
 type Card = Record<string, any>;
-export const deckCards = (id: string): Card[] => id === 'zen-practice' ? [{ m: 'breath', t: 'Квадратное дыхание' }] : id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
+export const deckCards = (id: string): Card[] => id === 'zen-practice' ? [{ m: 'breath', t: 'Квадратное дыхание' }] : id === 'tox-traps' ? [{ m: 'trap', t: 'Ошибка выжившего' }] : id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
 const MID: Record<string, string> = { mirror: 'mirror', who: 'who', myth: 'myth', puzzle: 'puzzle', exp: 'exp', ritual: 'ritual', post: 'post', co: 'co', bridge: 'bridge', flip: 'myth' };
 const shuffle = <X,>(a: X[], seed: number) => a.map((x, i) => [x, ((i + 1) * 9301 + seed * 49297) % 233280] as const).sort((p, q) => p[1] - q[1]).map((p) => p[0]);
 
@@ -118,6 +119,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   const [fi] = useState(drawOne);
   if (c && c.m === 'feel') return <DrawGate d={d} title={feelTitle(fi)} sub={feelSub(fi)} close={close}><FeelDeck title={`${d.name} ${verOf(d.id)}`} close={close} item={fi} /></DrawGate>;
   if (c && c.m === 'breath') return <DrawGate d={d} title="Квадратное дыхание" sub="Минута — повторяй за огоньком" close={close}><BreathCard title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
+  if (c && c.m === 'trap') return <DrawGate d={d} title="Ловушка мозга" sub="??? · попробуй не попасться" close={close}><SurvivorCard title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
   if (c && c.m === 'kino') return <KinoChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
   return (
     <DrawGate d={d} title={c?.t && c.t !== 'Мини-игра' ? c.t : (MECH[c?.m]?.name || d.name)} close={close}>

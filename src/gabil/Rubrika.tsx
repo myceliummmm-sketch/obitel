@@ -165,17 +165,7 @@ export function Rubrika() {
   const go = (d: Deck) => setOpen(d.id);
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
-        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
-        <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 3 }}>
-          {([['h', 'Колоды'], ['m', 'Механики']] as const).map(([k, l]) => (
-            <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: mode === k ? C.night : C.cream }}>{l}</Txt>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-      <Pressable onPress={() => setPanel(!panel)} style={({ hovered }: any) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: S.s2, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: panel || hovered ? C.peach : 'rgba(246,234,214,0.18)', backgroundColor: panel ? 'rgba(224,112,63,0.14)' : 'transparent' })}>
+      <Pressable onPress={() => setPanel(!panel)} style={({ hovered }: any) => ({ alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: S.s2, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: panel || hovered ? C.peach : 'rgba(246,234,214,0.18)', backgroundColor: panel ? 'rgba(224,112,63,0.14)' : 'transparent' })}>
         <Txt style={{ fontSize: 13, color: C.cream }}>☰</Txt>
         <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>Фильтры и вид</Txt>
         {(mode === 'h' ? flt.length : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0) ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt style={{ fontFamily: F.sansBold, fontSize: 11, color: C.night }}>{(mode === 'h' ? flt.length : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0)}</Txt></View> : null}
@@ -208,6 +198,16 @@ export function Rubrika() {
           {mode === 'm' ? <MechFilters flt={mflt} setFlt={setMflt} star={mstar} setStar={setMstar} /> : null}
         </View>
       ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2, marginTop: S.s2 }}>
+        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
+        <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 3 }}>
+          {([['h', 'Колоды'], ['m', 'Механики']] as const).map(([k, l]) => (
+            <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: mode === k ? C.night : C.cream }}>{l}</Txt>
+            </Pressable>
+          ))}
+        </View>
+      </View>
       {mode === 'h'
         ? <View>{HERO_ORDER.map((h) => (
           by(h).length ? <View key={h}><Shelf wrap={wide} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /></View> : null
