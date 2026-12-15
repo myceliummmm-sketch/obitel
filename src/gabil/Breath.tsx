@@ -1,6 +1,6 @@
 /** Габил: «Духовные практики» · карта «Квадратное дыхание» v1 — повторяй за квадратом 4 круга, потом «как ты сейчас», навык «Тишь». */
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { C, F, HOUSE_THEME, S } from '../theme';
 import { Avatar, Button, Screen, TextBtn, Top } from '../ui/kit';
@@ -24,9 +24,10 @@ function pointAt(p: number, x0: number, y0: number, s: number) {
   return [x0 + s - f * s, y0 + s];
 }
 
-function BoxBreath({ rounds = ROUNDS, onDone, onStop }: { rounds?: number; onDone: () => void; onStop?: () => void }) {
+function BoxBreath({ rounds = ROUNDS, onDone, onStop, auto }: { rounds?: number; onDone: () => void; onStop?: () => void; auto?: boolean }) {
   const [t, setT] = useState(0); // секунды с начала
-  const [go, setGo] = useState(false);
+  const [go, setGo] = useState(!!auto);
+  const { width: sw, height: sh } = useWindowDimensions();
   const t0 = useRef(0);
   const last = useRef(-1);
   const total = rounds * SIDE * 4;
@@ -46,7 +47,7 @@ function BoxBreath({ rounds = ROUNDS, onDone, onStop }: { rounds?: number; onDon
     return () => cancelAnimationFrame(raf);
   }, [go]);
 
-  const W = 320, pad = 24, s = W - pad * 2;
+  const W = Math.max(200, Math.min(320, Math.min(sw, 440) - 48, sh - 330)), pad = 22, s = W - pad * 2;
   const lap = (t / (SIDE * 4)) % 1;
   const phase = Math.floor(t / SIDE) % 4;
   const inSide = (t % SIDE) / SIDE;
@@ -123,18 +124,33 @@ function SkillUp() {
 }
 
 export function BreathCard({ title, close }: { title: string; close: () => void }) {
-  const [stage, setStage] = useState<'breath' | 'after' | 'end'>('breath');
+  const [stage, setStage] = useState<'intro' | 'breath' | 'after' | 'end'>('intro');
   const [pick, setPick] = useState<number | null>(null);
   const finish = () => { markDone('zen-practice', 'box'); close(); };
   return (
-    <Screen house="zen" foot={stage === 'end' ? <Button title="Готово" onPress={finish} /> : stage === 'after' ? <Button title="Дальше" disabled={pick == null} onPress={() => setStage('end')} /> : undefined}>
+    <Screen house="zen" foot={stage === 'intro' ? <Button title="Начать · 1 минута" onPress={() => setStage('breath')} /> : stage === 'end' ? <Button title="Готово" onPress={finish} /> : stage === 'after' ? <Button title="Дальше" disabled={pick == null} onPress={() => setStage('end')} /> : undefined}>
       <Top back={close} kick={`${title.toUpperCase()} · КВАДРАТНОЕ ДЫХАНИЕ`} kickColor={Z.label} />
-      {stage === 'breath' ? <>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: S.s2, marginBottom: S.s4 }}>
-          <Avatar h="zen" size={36} />
-          <Txt style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 21, color: C.cream, flex: 1 }}>Давай подышим вместе. Повторяй за огоньком — минута, и станет тише.</Txt>
+      {stage === 'intro' ? (
+        <View style={{ marginTop: S.s3 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Avatar h="zen" size={40} />
+            <Txt style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 21, color: C.cream, flex: 1 }}>Это квадратное дыхание. Им пользуются военные пилоты и спасатели, когда нужно быстро собраться.</Txt>
+          </View>
+          <Txt style={{ fontFamily: F.serif, fontSize: 34, lineHeight: 38, color: C.cream, marginTop: S.s6 }}>Квадратное дыхание</Txt>
+          <Txt style={{ fontFamily: F.sans, fontSize: 15, color: C.text2, marginTop: 4 }}>вдох · задержка · выдох · задержка — по 4 секунды</Txt>
+          {[
+            ['ЧТО ДАЁТ', 'Через минуту спокойнее: замедляется пульс, мысли перестают скакать.'],
+            ['ПОЧЕМУ РАБОТАЕТ', 'Медленный ровный ритм с паузами включает «режим отдыха» нервной системы. Исследования медленного дыхания показывают, что оно снижает тревогу.'],
+            ['КОГДА ПОЛЕЗНО', 'Перед важным разговором, когда не уснуть, когда накрыло.'],
+          ].map(([k, v]) => (
+            <View key={k} style={{ marginTop: S.s4, padding: 14, borderRadius: 16, backgroundColor: 'rgba(246,234,214,0.05)', borderWidth: 1, borderColor: 'rgba(232,207,166,0.2)' }}>
+              <Txt style={{ fontFamily: F.sansBold, fontSize: 11, letterSpacing: 1.3, color: SAND }}>{k}</Txt>
+              <Txt style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 21, color: C.cream, marginTop: 4 }}>{v}</Txt>
+            </View>
+          ))}
         </View>
-        <BoxBreath onDone={() => setStage('after')} onStop={() => setStage('after')} />
+      ) : stage === 'breath' ? <>
+        <BoxBreath auto onDone={() => setStage('after')} onStop={() => setStage('after')} />
         <Txt style={{ fontFamily: F.sans, fontSize: 12, color: C.text2, textAlign: 'center', marginTop: S.s3 }}>Если кружится голова — дыши как удобно.</Txt>
       </> : (
         <View style={{ marginTop: S.s4 }}>

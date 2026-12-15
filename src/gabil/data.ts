@@ -127,7 +127,7 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string; l
     { v: 'v1', date: '14.12 14:50', link: [['флоу v1 в Claude Design', 'https://claude.ai/artifact/XEcBu2sAvm7pCogeL42uBE']], what: 'Колесо и лесенка Паши → побыть/выйти → фильм (9 фильмов) → сцена' },
     { v: 'v0', date: '11.12', what: 'Пятничные карты: 6 разных механик' },
   ],
-  'zen-practice': [{ v: 'v1', date: '15.12 15:50', what: 'Карта «Квадратное дыхание»: огонёк по квадрату 4×4 с, 4 круга, «как ты сейчас», навык «Тишь» +1', link: [['код карты', 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/Breath.tsx']] }, { v: 'v0', date: '11.12', what: 'Пятничные 2 карты, открываются тапом' }],
+  'zen-practice': [{ v: 'v1.1', date: '15.12 15:55', what: 'Экран-знакомство: что даёт, почему работает, когда полезно; кнопка «Начать» внизу всегда видна, квадрат подстраивается под экран' }, { v: 'v1', date: '15.12 15:50', what: 'Карта «Квадратное дыхание»: огонёк по квадрату 4×4 с, 4 круга, «как ты сейчас», навык «Тишь» +1', link: [['код карты', 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/Breath.tsx']] }, { v: 'v0', date: '11.12', what: 'Пятничные 2 карты, открываются тапом' }],
   'virg-wise': [{ v: 'v0', date: '11.12', what: 'Пятничные 2 карты, открываются тапом' }],
   'tox-traps': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
