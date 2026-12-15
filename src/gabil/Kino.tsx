@@ -8,9 +8,9 @@ import { Txt } from '../ui/text';
 import { Steps3, Wheel } from '../screens/Emo';
 import { EMO_BY, type EmoId } from '../content/rooms/emo';
 
-export type Film = { rare?: boolean; d: string; t: string; y: number; c: string; min: number; e: EmoId[]; need: 'stay' | 'out'; why: string; scene: string; facts: string[] };
+export type Film = { rare?: boolean; d: string; t: string; y: number; c: string; min: number; e: EmoId[]; need: 'stay' | 'out'; why: string; scene: string; facts: string[]; lv?: number };
 /** Временные фильмы до ночного ресерча (факты сверены вручную) */
-export const FILMS: Film[] = [
+const FILMS0: Film[] = [
   { rare: true, d: 'Водитель автобуса в маленьком городе каждый день пишет стихи в блокнот.', t: 'Патерсон', y: 2016, c: 'США', min: 118, e: ['trust', 'sad', 'anticip'], need: 'stay', why: 'обычный день оказывается поэзией', scene: 'Патерсон читает стихи девочке, которую встретил у прачечной.', facts: ['Большую часть стихов героя написал настоящий поэт Рон Паджетт.', 'Режиссёр Джим Джармуш назвал героя и город одинаково: Патерсон живёт в Патерсоне.'] },
   { rare: true, d: 'Старик едет через два штата на садовой газонокосилке, чтобы помириться с братом.', t: 'Простая история', y: 1999, c: 'США', min: 112, e: ['trust', 'sad', 'anger'], need: 'out', why: 'чтобы помириться, иногда нужна очень медленная дорога', scene: 'Элвин ночует в поле и рассказывает о брате случайной попутчице.', facts: ['Это реальная история Элвина Стрейта, который в 1994 году проехал так около 390 километров.', 'Это единственный фильм Дэвида Линча, который выпустила студия Disney.'] },
   { rare: true, d: 'Офицер Штази тайно слушает квартиру драматурга — и начинает меняться сам.', t: 'Жизнь других', y: 2006, c: 'Германия', min: 137, e: ['fear', 'sad', 'disgust'], need: 'stay', why: 'даже в страхе человек может выбрать человеческое', scene: 'Он слушает в наушниках, как драматург играет «Сонату для хорошего человека».', facts: ['Это первый полнометражный фильм режиссёра Флориана Хенкеля фон Доннерсмарка.', 'Исполнитель главной роли Ульрих Мюэ в ГДР сам был под наблюдением Штази.'] },
@@ -203,3 +203,11 @@ export function KinoCard({ done }: { done: (v: 'up' | 'down') => void }) {
   );
   return <Txt style={[T.body, { color: C.text2 }]}>Фильмы под это чувство закончились — ночной ресерч добавит ещё.</Txt>;
 }
+
+/** ночной ресерч 15.12: 182 фильма, у каждого 2–3 проверенных факта (src/gabil/films-report.md) */
+import DB from './films.json';
+type Raw = { title: string; year: number; country: string; minutes: number; emotion: EmoId; intensity: number; need: 'stay' | 'out'; desc: string; why: string; scene: string; facts: { text: string }[] };
+const own = new Set(FILMS0.map((f) => f.t));
+export const FILMS: Film[] = [...FILMS0, ...(DB as Raw[]).filter((r) => !own.has(r.title) && r.facts?.length >= 2).map((r) => ({
+  t: r.title, d: r.desc, y: r.year, c: r.country, min: r.minutes, e: [r.emotion], need: r.need, why: r.why, scene: r.scene, facts: r.facts.map((x) => x.text), lv: r.intensity,
+}))];

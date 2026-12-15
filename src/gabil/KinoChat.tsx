@@ -142,15 +142,19 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
   })(); }, []);
 
   const nextFilm = (e: EmoId, n: 'stay' | 'out') => {
-    const base = FILMS.filter((f) => !f.rare);
-    const pool = [...base.filter((f) => f.e.includes(e) && f.need === n), ...base.filter((f) => f.e.includes(e) && f.need !== n), ...base];
-    return pool.find((f) => !seen.current.includes(f.t)) || null;
+    const fresh = FILMS.filter((f) => !f.rare && !seen.current.includes(f.t));
+    const any = (xs: Film[]) => (xs.length ? xs[Math.floor(Math.random() * xs.length)] : null);
+    const L = (lvl ?? 1) + 1;
+    return any(fresh.filter((f) => f.e.includes(e) && f.need === n && (f.lv ?? L) === L))
+      || any(fresh.filter((f) => f.e.includes(e) && f.need === n))
+      || any(fresh.filter((f) => f.e.includes(e)))
+      || any(fresh);
   };
   const showFilm = async (e: EmoId, n: 'stay' | 'out', again?: boolean) => {
     const f = nextFilm(e, n);
     if (!f) { await say('Фильмы под это чувство у меня пока закончились. Ночью я найду ещё.'); widget('end'); return; }
     seen.current.push(f.t); setFilm(f);
-    await say(again ? 'Тогда другой.' : f.e.includes(e) ? `Есть фильм ровно про это — где ${f.why}.` : 'Под это чувство фильмы закончились — вот близкий по настроению.');
+    await say(again ? (f.lv ? `Тогда другой. ${f.why}` : 'Тогда другой.') : f.lv && f.e.includes(e) ? f.why : f.e.includes(e) ? `Есть фильм ровно про это — где ${f.why}.` : 'Под это чувство фильмы закончились — вот близкий по настроению.');
     push({ k: 'w', id: 'ticket:' + f.t }); await wait(500);
     widget('seen');
   };

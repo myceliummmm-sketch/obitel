@@ -116,7 +116,12 @@ function Passport({ d, close, setSt, play }: { d: Deck; close: () => void; setSt
       {(VERSIONS[d.id] || [{ v: 'v0', date: '—', what: 'черновик идеи' }]).map((x, i) => (
         <View key={x.v} style={{ flexDirection: 'row', gap: S.s3, marginTop: S.s2, opacity: i ? 0.55 : 1 }}>
           <Txt style={{ fontFamily: F.sansBold, fontSize: 13, color: i ? C.text2 : C.peach, width: 38 }}>{x.v}</Txt>
-          <Txt style={[T.caption, { color: C.cream, flex: 1 }]}>{x.date} · {x.what}{i ? ' · устарело' : ''}</Txt>
+          <View style={{ flex: 1 }}>
+            <Txt style={[T.caption, { color: C.cream }]}>{x.date} · {x.what}{i ? ' · устарело' : ''}</Txt>
+            {x.link ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>{x.link.map(([t2, u]) => (
+              <Txt key={u + t2} {...({ href: u, hrefAttrs: { target: '_blank', rel: 'noopener' } } as any)} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: C.peach, fontFamily: F.sansSemi, fontSize: 11, color: C.peach, textDecorationLine: 'none' }}>↗ {t2}</Txt>
+            ))}</View> : null}
+          </View>
         </View>
       ))}
       {msg ? <Txt style={[T.caption, { color: C.peach, marginTop: S.s4, textAlign: 'center' }]}>{msg}</Txt> : null}
