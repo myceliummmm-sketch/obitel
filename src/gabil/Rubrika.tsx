@@ -56,7 +56,7 @@ function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
   );
 }
 
-function Shelf({ title, lead, sub, list, open }: { title: string; lead?: React.ReactNode; sub: string; list: Deck[]; open: (d: Deck) => void }) {
+function Shelf({ title, lead, sub, list, open, wrap }: { title: string; lead?: React.ReactNode; sub: string; list: Deck[]; open: (d: Deck) => void; wrap?: boolean }) {
   return (
     <View style={{ gap: S.s2, marginTop: S.s4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s3 }}>
@@ -66,9 +66,10 @@ function Shelf({ title, lead, sub, list, open }: { title: string; lead?: React.R
           <Txt style={[T.caption, { color: C.text2 }]}>{sub}</Txt>
         </View>
       </View>
+      {wrap ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.s3 }}>{list.map((d) => <Back key={d.id} d={d} onPress={() => open(d)} />)}</View> : (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.s3, paddingRight: S.s4 }} style={{ marginRight: -S.s4 }}>
         {list.map((d) => <Back key={d.id} d={d} onPress={() => open(d)} />)}
-      </ScrollView>
+      </ScrollView>)}
     </View>
   );
 }
@@ -187,7 +188,7 @@ export function Rubrika() {
       ) : null}
       {mode === 'h'
         ? <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 } : undefined}>{HERO_ORDER.map((h) => (
-          by(h).length ? <View key={h} style={wide ? { width: '48%', overflow: 'hidden' } : undefined}><Shelf title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /></View> : null
+          by(h).length ? <View key={h} style={wide ? { width: '48%', overflow: 'hidden' } : undefined}><Shelf wrap={wide} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /></View> : null
         ))}</View>
         : <MechList onOpen={setMech} />}
       {mode === 'h' && (!flt.length || flt.includes(baseD.st)) ? <Shelf title="Сборная" sub="42 карты · пока не разобраны по колодам" list={[baseD]} open={() => setBase(true)} /> : null}
