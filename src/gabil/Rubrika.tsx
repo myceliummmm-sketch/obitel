@@ -13,7 +13,7 @@ import { KinoBack } from './Kino';
 import { Base42 } from './Base42';
 import { ART } from '../assets';
 import { useProgress } from './progress';
-import { coverOf } from './Covers';
+import { BACKS, coverOf } from './Covers';
 import type { Mech } from './data';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
@@ -28,7 +28,10 @@ function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
   const cover = coverOf({ id: d.id, ...cv });
   if (cover) return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name}
-      style={({ pressed, hovered }: any) => [{ borderRadius: 14, transform: [{ scale: pressed ? 0.97 : 1 }, { translateY: hovered ? -3 : 0 }] }]}>{cover}</Pressable>
+      style={({ pressed, hovered }: any) => [{ borderRadius: 14, alignItems: 'center', transform: [{ scale: pressed ? 0.97 : 1 }, { translateY: hovered ? -3 : 0 }] }]}>
+      {cover}
+      {BACKS[d.id] && cnt ? <Txt style={{ fontFamily: F.sansSemi, fontSize: 11, color: done ? C.peach : C.text2, marginTop: 4 }}>{cnt}</Txt> : null}
+    </Pressable>
   );
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={d.name}

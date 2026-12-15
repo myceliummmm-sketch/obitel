@@ -1,6 +1,7 @@
 /** Вкладка ИНСАЙТ (итерация 6 · A3·2): полка 7 книг-героев и список готовых, полный инсайт, книга героя */
-import React, { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Image, Platform, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient as SvgLinear, Path, Rect, Stop } from 'react-native-svg';
 import { C, F, HOUSE_THEME, R, S, T, type HouseId } from '../theme';
 import { ART, HERO } from '../assets';
@@ -8,8 +9,11 @@ import { CARDS, ROUND_SIZE } from '../content/cards';
 import { HOUSES, ORDER } from '../content/houses';
 import { insightText } from '../content/insights';
 import { plural } from '../content/text';
-import { avail, get, go, houseCards, need, openInsight, openable, set, useStore, type Insight } from '../state/store';
-import { Ans, Avatar, Button, Price, Chip, Chips, Go, Head, Keys, Kicker, Meta, Option, Rich, Row, Rule, Screen, Top, Txt, g, toast } from '../ui/kit';
+import { avail, get, go, houseCards, need, openInsight, openable, RARITY, rollRarity, set, useStore, type Insight } from '../state/store';
+import { Ans, Avatar, Button, Price, Chip, Chips, Go, Head, Keys, Kicker, Meta, Option, Rich, Row, Rule, Screen, TextBtn, Top, Txt, g, toast } from '../ui/kit';
+
+/** режим разработчика (?dev) */
+const devOn = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem('obitel:dev') === '1'; } catch { return false; } };
 import { Spark } from '../ui/icons';
 import { P, Tape, shadow } from '../objects/parts';
 import { ObitelMark } from '../objects/svg';
@@ -22,24 +26,107 @@ const answersWord = (n: number) => `${n} ${plural(n, 'ответа', 'ответ
 function Insert({ h, I, w = 236, tilt = -2, onPress }: { h: HouseId; I: Insight; w?: number; tilt?: number; onPress?: () => void }) {
   const H = HOUSES[h], t = HOUSE_THEME[h];
   const k = w / 236;
+  const rar = RARITY[I.rar || 0];
   /* фото на полароиде — рисованная сцена карты, из ответа на которую собран инсайт (герой дома в кадре) */
   const S = get();
   const fromId = I.from.map((i) => S.plays[i]?.id).find((id) => id && ART.cards[id]) || houseCards(h).find((id) => ART.cards[id]);
   const photo = fromId ? ART.cards[fromId] : undefined;
   const fw = w - 20 * k;
   const body = (
-    <View style={{ width: w, backgroundColor: P.paperLit, padding: 10 * k, paddingBottom: 12 * k, borderRadius: 3, boxShadow: shadow(12, 26, 0.45), transform: [{ rotate: tilt + 'deg' }] }}>
+    <View style={{ width: w, backgroundColor: P.paperLit, padding: 10 * k, paddingBottom: 12 * k, borderRadius: 3, borderBottomWidth: 5 * k, borderBottomColor: rar.c, boxShadow: `0px 0px ${Math.round(22 * k)}px ${rar.c}${I.rar ? '99' : '00'}, ${shadow(12, 26, 0.45)}`, transform: [{ rotate: tilt + 'deg' }] }}>
       <View style={{ height: 132 * k, backgroundColor: t.s3, overflow: 'hidden', borderRadius: 2 }}>
         {photo
           ? <Image source={photo} resizeMode="cover" style={{ position: 'absolute', left: 0, top: -fw * 0.07, width: fw, height: fw * 1.5 }} />
           : <Image source={HERO[h].po} style={{ position: 'absolute', left: (w - 20 * k - 300 * k) / 2, top: -14 * k, width: 300 * k, height: 584 * k }} resizeMode="contain" />}
       </View>
       <Rich s={insightText(h, I.n).head} style={{ fontFamily: F.serifItalic, fontSize: 19 * k, lineHeight: 23 * k, color: '#2c241b', textAlign: 'center', marginTop: 10 * k }} accent={{ color: '#a04a26' }} />
-      <Txt style={{ fontFamily: F.sansBold, fontSize: 9 * k, lineHeight: 13 * k, letterSpacing: 1.6 * k, color: P.brown, textAlign: 'center', textTransform: 'uppercase', marginTop: 8 * k }}>{H.name} · {H.word} · инсайт {I.n}</Txt>
+      <Txt style={{ fontFamily: F.sansBold, fontSize: 9 * k, lineHeight: 13 * k, letterSpacing: 1.6 * k, color: P.brown, textAlign: 'center', textTransform: 'uppercase', marginTop: 8 * k }}>{rar.name} · {H.name} · инсайт {I.n}</Txt>
       <Tape w={64 * k} tilt={-5} style={{ top: -8 * k, left: (w - 64 * k) / 2 }} />
     </View>
   );
   return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={`Инсайт ${I.n}`} onPress={onPress}>{body}</Pressable> : body;
+}
+
+/* ---------- рулетка редкости ---------- */
+const TILE = 150, TILE_H = 204, GAP = 10, STEP = TILE + GAP, TILES = 46, WIN = 40, SPIN_MS = 5800;
+/** Во весь экран: лента страниц-инсайтов пяти редкостей едет под стрелкой и замедляется; страница под стрелкой — редкость инсайта */
+function Roulette({ h, n, rar }: { h: HouseId; n: number; rar: number }) {
+  const ins = useSafeAreaInsets();
+  const tiles = useMemo(() => Array.from({ length: TILES }, (_, i) => (i === WIN ? rar : rollRarity())), [rar]);
+  const jit = useMemo(() => (Math.random() - 0.5) * (TILE - 30), []);
+  const x = useRef(new Animated.Value(0)).current, pop = useRef(new Animated.Value(0)).current;
+  const [w, setW] = useState(0);
+  const [done, setDone] = useState(false);
+  const R0 = RARITY[rar], H = HOUSES[h];
+  useEffect(() => {
+    if (!w) return;
+    const nat = Platform.OS !== 'web';
+    const a = Animated.timing(x, { toValue: 1, duration: SPIN_MS, easing: Easing.bezier(0.08, 0.72, 0.12, 1), useNativeDriver: nat });
+    a.start(({ finished }) => {
+      if (!finished) return;
+      setDone(true);
+      Animated.spring(pop, { toValue: 1, friction: 6, tension: 70, useNativeDriver: nat }).start();
+    });
+    return () => a.stop();
+  }, [w, x, pop]);
+  const end = -(WIN * STEP + TILE / 2 - w / 2) + jit;
+  return (
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flex: 1, backgroundColor: '#0a0807', paddingTop: Math.max(ins.top, 12) + 12, paddingBottom: Math.max(ins.bottom, 12) + 12 }}>
+      {/* Оракул в глубине и свечение цвета выпавшей редкости */}
+      <Image source={ART.room['oracle-art']} resizeMode="contain" style={{ position: 'absolute', left: 0, right: 0, top: 0, width: '100%', height: '62%', opacity: 0.16 }} />
+      {done ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '42%', width: 2, height: 2, borderRadius: 1, boxShadow: `0px 0px 170px 150px ${R0.c}`, opacity: pop.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] }) }} /> : null}
+      <View style={{ paddingHorizontal: S.s6, gap: 4, alignItems: 'center' }}>
+        <Kicker color={C.text2} style={{ letterSpacing: 2 }}>книга инсайтов</Kicker>
+        <Txt style={{ fontFamily: F.serif, fontSize: 34, lineHeight: 40, color: done ? R0.c : C.cream, textAlign: 'center' }}>{done ? `${R0.name} инсайт` : 'Какой выпадет?'}</Txt>
+      </View>
+      <View style={{ flex: 1, justifyContent: 'center' }}>
+        <View style={{ height: TILE_H + 36, justifyContent: 'center', overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.45)', borderTopWidth: 1, borderBottomWidth: 1, borderColor: done ? R0.c : 'rgba(243,207,138,0.35)' }}>
+          {w ? (
+            <Animated.View style={{ flexDirection: 'row', gap: GAP, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [w * 0.5, end] }) }] }}>
+              {tiles.map((r, i) => {
+                const q = RARITY[r], win = done && i === WIN;
+                return (
+                  <View key={i} style={{ width: TILE, height: TILE_H, borderRadius: 12, overflow: 'hidden', backgroundColor: '#15120f', borderBottomWidth: 6, borderBottomColor: q.c, alignItems: 'center', opacity: done && !win ? 0.3 : 1, boxShadow: win ? `0px 0px 26px ${q.c}` : 'none' }}>
+                    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TILE_H * 0.6, backgroundColor: q.c, opacity: 0.14 }} />
+                    <Image source={ART.room['insight-r' + r]} resizeMode="contain" style={{ width: TILE - 6, height: TILE_H - 44, marginTop: 4 }} />
+                    <Txt style={{ fontFamily: F.sansBold, fontSize: 12, lineHeight: 16, letterSpacing: 1, color: q.c, textTransform: 'uppercase', textAlign: 'center' }}>{q.name}</Txt>
+                  </View>
+                );
+              })}
+            </Animated.View>
+          ) : null}
+          {/* указатель по центру */}
+          <View pointerEvents="none" style={{ position: 'absolute', left: w / 2 - 1.5, top: 0, bottom: 0, width: 3, backgroundColor: '#f3cf8a', boxShadow: '0px 0px 12px rgba(243,207,138,0.95)' }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: w / 2 - 10, top: -10, width: 20, height: 20, backgroundColor: '#f3cf8a', transform: [{ rotate: '45deg' }] }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: w / 2 - 10, bottom: -10, width: 20, height: 20, backgroundColor: '#f3cf8a', transform: [{ rotate: '45deg' }] }} />
+        </View>
+        <View style={{ paddingHorizontal: S.s6, paddingTop: S.s6, minHeight: 150 }}>
+          {done ? (
+            <Animated.View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
+              <Avatar h={h} size={52} />
+              <View style={{ flexShrink: 1 }}>
+                <Txt style={{ fontFamily: F.sansBold, fontSize: 18, lineHeight: 22, color: C.cream }}>пишет {H.name}</Txt>
+                <Txt style={{ fontFamily: F.sans, fontSize: 14, lineHeight: 18, color: C.text2 }}>твои три карты ближе всего к теме «{H.word}»</Txt>
+              </View>
+            </Animated.View>
+          ) : (
+            <View style={{ gap: 7 }}>
+              {RARITY.map((q) => (
+                <View key={q.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: q.c }} />
+                  <Txt style={{ flex: 1, fontFamily: F.sans, fontSize: 15, lineHeight: 19, color: C.cream }}>{q.name}</Txt>
+                  <Txt style={{ fontFamily: F.sansBold, fontSize: 15, lineHeight: 19, color: C.text2 }}>{q.p}%</Txt>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      </View>
+      <View style={{ paddingHorizontal: S.s6 }}>
+        <Button title={done ? 'Открыть инсайт' : 'Рулетка крутится…'} disabled={!done} icon={done ? <Spark color={C.night} /> : undefined} onPress={() => go({ tab: 'ins', scr: 'insight', h, n })} />
+      </View>
+    </View>
+  );
 }
 
 /* ---------- полка ---------- */
@@ -47,34 +134,21 @@ function Insert({ h, I, w = 236, tilt = -2, onPress }: { h: HouseId; I: Insight;
 export function Shelf() {
   const s = useStore();
   const pool = avail(), ready = pool.length >= 3, left = 3 - pool.length;
-  const [picking, setPicking] = useState(false);
-  const [sel, setSel] = useState<HouseId | null>(null);
+  const [roll, setRoll] = useState<{ h: HouseId; n: number; rar: number } | null>(null);
   /* все инсайты всех героев по порядку получения */
   const all = ORDER.flatMap((h) => (s.books[h] || []).map((I, n) => ({ h, n, I }))).sort((x, y) => Math.min(...x.I.from) - Math.min(...y.I.from));
-  const open = () => {
-    if (!sel) return;
-    const r = openInsight(sel);
+  if (roll) return <Roulette {...roll} />;
+  const tap = () => {
+    if (!ready) { toast(`До инсайта ${left} ${plural(left, 'карта', 'карты', 'карт')}`); return; }
+    const r = openInsight();
     if (r === 'nocrystals') toast('Кристаллы закончились — больше будет в подписке, скоро');
+    else if (r !== 'early') setRoll(r);
   };
-  if (picking && ready) {
-    const three = pool.slice(0, 3).map((i) => CARDS[s.plays[i].id]).filter(Boolean);
-    return (
-      <Screen tabs="ins" foot={<Button title={sel ? `Получить инсайт от ${HOUSES[sel].name}` : 'Выбери героя'} disabled={!sel} icon={sel ? <Spark color={C.night} /> : undefined} trail={sel ? <Price n={1} kind="crystal" /> : undefined} onPress={open} />}>
-        <Top back={() => setPicking(false)} kick="книга инсайтов" />
-        <Head kick="по твоим трём картам" title="Кто даст инсайт?" right={<Keys />} />
-        <Meta>{three.map((c) => `${c.id} · ${c.title}`).join('   ')}</Meta>
-        <View style={{ gap: S.s2 }}>
-          {ORDER.map((h) => <Option key={h} lead={<Avatar h={h} size={38} />} title={`${HOUSES[h].name} · ${HOUSES[h].word}`} sub={HOUSES[h].q} on={sel === h} onPress={() => setSel(h)} />)}
-        </View>
-      </Screen>
-    );
-  }
-  const tap = () => { if (ready) setPicking(true); else toast(`До инсайта ${left} ${plural(left, 'карта', 'карты', 'карт')}`); };
   return (
-    <Screen tabs="ins" foot={ready ? <Button title="Получить инсайт" icon={<Spark color={C.night} />} onPress={tap} /> : undefined}>
+    <Screen tabs="ins" foot={ready ? <Button title="Получить инсайт" icon={<Spark color={C.night} />} trail={<Price n={1} kind="crystal" />} onPress={tap} /> : undefined}>
       <Head kick="моя книга" title="Инсайт" right={<Keys />} />
       <View style={{ alignItems: 'center', paddingVertical: S.s3 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={ready ? 'Книга инсайтов: инсайт готов, выбрать героя' : `Книга инсайтов: до инсайта ${left}`} onPress={tap}
+        <Pressable accessibilityRole="button" accessibilityLabel={ready ? 'Книга инсайтов: инсайт готов, открыть' : `Книга инсайтов: до инсайта ${left}`} onPress={tap}
           style={({ pressed }) => ({ width: 216, height: 288, borderRadius: 10, borderTopLeftRadius: 4, borderBottomLeftRadius: 4, backgroundColor: '#4a2a18', alignItems: 'center', justifyContent: 'center', gap: 10, transform: [{ rotate: '-2deg' }, { scale: pressed ? 0.98 : 1 }],
             boxShadow: ready ? '0px 0px 34px rgba(232,168,74,0.55), 0px 14px 30px rgba(0,0,0,0.55)' : '0px 14px 30px rgba(0,0,0,0.55), inset 0px 0px 0px 1px rgba(0,0,0,0.3)' })}>
           {/* корешок и страницы */}
@@ -96,8 +170,9 @@ export function Shelf() {
         </Pressable>
       </View>
       <Meta style={{ fontSize: 15, textAlign: 'center' }}>
-        {ready ? 'Три карты сыграны. Нажми на книгу и выбери, кто из семи героев даст тебе инсайт.' : `Инсайт проявляется каждые три сыгранные карты. Осталось: ${left} ${plural(left, 'карта', 'карты', 'карт')}.`}
+        {ready ? 'Три карты сыграны. Нажми на книгу: выпадет инсайт случайной редкости от героя, которому ближе всего твои карты.' : `Инсайт проявляется каждые три сыгранные карты. Осталось: ${left} ${plural(left, 'карта', 'карты', 'карт')}.`}
       </Meta>
+      {devOn() ? <TextBtn title="dev: +5 кристаллов" onPress={() => { set((x) => { x.p.crystals += 5; }); toast('dev: +5 кристаллов'); }} /> : null}
       {all.length ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s3 }}><Rule style={{ flex: 1 }} /><Kicker color={C.text2} style={{ fontSize: 10, letterSpacing: 1.6 }}>страницы книги</Kicker><Rule style={{ flex: 1 }} /></View>
@@ -175,7 +250,7 @@ export function InsightScreen() {
     <Screen house={h} tabs="ins" foot={I.pasted
       ? <Button title="К книге инсайтов" onPress={() => go({ tab: 'ins', scr: 'shelf' })} />
       : <Button title="Вклеить в книгу инсайтов" onPress={() => { upd((x) => { x.pasted = true; }); toast('Вклеено в книгу инсайтов'); go({ tab: 'ins', scr: 'shelf' }); }} />}>
-      <Top back={() => go({ tab: 'ins', scr: 'shelf' })} kick={`инсайт · ${H.name} · № ${I.n}`} kickColor={t.label} />
+      <Top back={() => go({ tab: 'ins', scr: 'shelf' })} kick={`${RARITY[I.rar || 0].name} инсайт · ${H.name}`} kickColor={t.label} />
       <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 6 }}><Insert h={h} I={I} /></View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s3 }}>
         <Rule style={{ flex: 1 }} /><Kicker color={C.text2} style={{ fontSize: 10, letterSpacing: 1.6 }}>разбор {H.name} · по каждому из {answersWord(I.from.length)}</Kicker><Rule style={{ flex: 1 }} />

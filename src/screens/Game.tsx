@@ -583,7 +583,7 @@ export function Trace() {
           {ready ? <Twinkle><Spark /></Twinkle> : null}
           <View style={{ flex: 1, gap: 2 }}>
             <Txt style={T.chip}>{ready ? 'Проявился инсайт' : `До инсайта: ${nd - av} ${plural(nd - av, 'карта', 'карты', 'карт')}`}</Txt>
-            <Meta>{ready ? 'выбери героя во вкладке «Инсайт»' : `собрано ${av} из ${nd}`}</Meta>
+            <Meta>{ready ? 'открой книгу во вкладке «Инсайт»' : `собрано ${av} из ${nd}`}</Meta>
           </View>
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {Array.from({ length: nd }, (_, i) => <Dot key={i} on={i < av} color={HOUSE_THEME[p.h].label} delay={1100 + i * 160} />)}

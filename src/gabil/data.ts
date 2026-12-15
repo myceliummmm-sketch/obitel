@@ -125,4 +125,4 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string }[
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '14.12 · 20:35 · аппка Паши 20:00';
+export const BUILD = '15.12 · 13:40 · рубашки v1 · аппка Паши 20:00';

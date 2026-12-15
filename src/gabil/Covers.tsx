@@ -154,10 +154,56 @@ export function TrapsBack({ w = 132, ...p }: P) {
   );
 }
 
+/** рубашки колод v1 (ночь 15.12, холст «Обитель · рубашки колод») — 400×560 */
+export const BACKS: Record<string, ImageSourcePropType> = {
+  'ever-2036': require('../../assets/gabil/backs/ever-2036.webp'),
+  'ever-disc': require('../../assets/gabil/backs/ever-disc.webp'),
+  'ever-ideas': require('../../assets/gabil/backs/ever-ideas.webp'),
+  'ever-light': require('../../assets/gabil/backs/ever-light.webp'),
+  'ever-nature': require('../../assets/gabil/backs/ever-nature.webp'),
+  'ever-soul': require('../../assets/gabil/backs/ever-soul.webp'),
+  'fen-ash': require('../../assets/gabil/backs/fen-ash.webp'),
+  'fen-film': require('../../assets/gabil/backs/fen-film.webp'),
+  'fen-magnet': require('../../assets/gabil/backs/fen-magnet.webp'),
+  'fen-tests': require('../../assets/gabil/backs/fen-tests.webp'),
+  'pri-dec': require('../../assets/gabil/backs/pri-dec.webp'),
+  'pri-habit': require('../../assets/gabil/backs/pri-habit.webp'),
+  'pri-prod': require('../../assets/gabil/backs/pri-prod.webp'),
+  'tech-ai': require('../../assets/gabil/backs/tech-ai.webp'),
+  'tox-dil': require('../../assets/gabil/backs/tox-dil.webp'),
+  'tox-traps': require('../../assets/gabil/backs/tox-traps.webp'),
+  'tox-truth': require('../../assets/gabil/backs/tox-truth.webp'),
+  'tox-who': require('../../assets/gabil/backs/tox-who.webp'),
+  'virg-art': require('../../assets/gabil/backs/virg-art.webp'),
+  'virg-comedy': require('../../assets/gabil/backs/virg-comedy.webp'),
+  'virg-kino': require('../../assets/gabil/backs/virg-kino.webp'),
+  'virg-num': require('../../assets/gabil/backs/virg-num.webp'),
+  'virg-story': require('../../assets/gabil/backs/virg-story.webp'),
+  'virg-wise': require('../../assets/gabil/backs/virg-wise.webp'),
+  'zen-burn': require('../../assets/gabil/backs/zen-burn.webp'),
+  'zen-detox': require('../../assets/gabil/backs/zen-detox.webp'),
+  'zen-eyes': require('../../assets/gabil/backs/zen-eyes.webp'),
+  'zen-feel': require('../../assets/gabil/backs/zen-feel.webp'),
+  'zen-practice': require('../../assets/gabil/backs/zen-practice.webp'),
+  'zen-rel': require('../../assets/gabil/backs/zen-rel.webp'),
+};
+
+/** рубашка-картинка: точка статуса и версия поверх, ничего не перекрывает */
+export function ImgBack({ w = 132, img, ver, dot }: { w?: number; img: ImageSourcePropType; ver?: string; dot: string }) {
+  return (
+    <View style={{ width: w, height: w * 1.4, borderRadius: 12, overflow: 'hidden' }}>
+      <Image source={img} style={{ width: w, height: w * 1.4 }} resizeMode="cover" />
+      <View style={{ position: 'absolute', top: 8, left: 9, width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} />
+      {ver ? <Txt style={{ position: 'absolute', top: 5, right: 9, fontFamily: F.sansBold, fontSize: 10, color: C.peach, ...SH }}>{ver}</Txt> : null}
+    </View>
+  );
+}
+
 type CoverD = { id: string; name: string; mech: string; cnt?: string; ver?: string; dot: string };
 /** своя обложка колоды или null — тогда рубашка дома */
 export function coverOf(d: CoverD, w = 132): React.ReactNode {
   const p = { w, name: d.name, mech: d.mech, cnt: d.cnt, ver: d.ver, dot: d.dot };
+  if (BACKS[d.id]) return <ImgBack w={w} img={BACKS[d.id]} ver={d.ver} dot={d.dot} />;
   if (d.id === 'zen-feel') return <ArtBack {...p} img={(ART as any).room?.['emo-1-01']} top={-20 * w / 132} />;
   if (d.id === 'base-42') return <ArtBack {...p} img={ART.cover!} top={-4} />;
   if (d.id === 'zen-practice') return <PracticeBack {...p} />;

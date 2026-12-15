@@ -20,7 +20,21 @@ export type View = {
   h?: HouseId; n?: number; rs?: boolean;
 };
 export type Play = { id: string; h: HouseId; a: Answers; sc: number; r: number; at: string; skip?: boolean };
-export type Insight = { n: number; at: string; from: number[]; pasted: boolean; raz: boolean; fb: number | null };
+export type Insight = { n: number; at: string; from: number[]; pasted: boolean; raz: boolean; fb: number | null; /** редкость 0…4, выпадает в рулетке; у старых инсайтов нет — считаем обычным */ rar?: number };
+/** Редкости инсайта: шанс в процентах, цвет. Порядок — от обычного к легендарному. */
+export const RARITY = [
+  { name: 'Обычный', p: 40, c: '#e9e6df' },
+  { name: 'Необычный', p: 30, c: '#4fd07d' },
+  { name: 'Редкий', p: 20, c: '#4f8dff' },
+  { name: 'Мифический', p: 7, c: '#ef4a4f' },
+  { name: 'Легендарный', p: 3, c: '#f6c844' },
+] as const;
+/** Случайная редкость по шансам RARITY */
+export function rollRarity(): number {
+  let x = Math.random() * 100;
+  for (let i = 0; i < RARITY.length; i++) { x -= RARITY[i].p; if (x < 0) return i; }
+  return 0;
+}
 export type Round = { n: number; at: string; pis: number[]; avg: string; top: number | string; best: number | null; houses: number; ready: HouseId[] };
 export type CardRun = { id: string; i: number; a: Answers; own?: boolean; edit?: boolean };
 
@@ -232,18 +246,30 @@ export function skipCard(): 'table' {
 /** История открывается после первой пройденной карты (раньше — после первого раунда) */
 export const historyOpen = () => S.plays.length > 0 || S.rounds.length > 0;
 
-/** Открыть инсайт дома: вклейка и разбор сразу, цена — один кристалл. Ключи — для комнат. */
-export function openInsight(h: HouseId): 'ok' | 'early' | 'nocrystals' {
-  const av = avail(h), nd = need(h);
-  if (av.length < nd) return 'early';
+/** Герой инсайта: тот, чьих карт больше среди трёх, из которых собирается инсайт; при равенстве — герой первой карты */
+export function insightHero(): HouseId | null {
+  const three = avail().slice(0, INSIGHT_FIRST).map((i) => S.plays[i].h);
+  if (three.length < INSIGHT_FIRST) return null;
+  let best = three[0], bn = 0;
+  three.forEach((h) => { const n = three.filter((x) => x === h).length; if (n > bn) { best = h; bn = n; } });
+  return best;
+}
+
+/** Открыть инсайт: героя определяют три карты, редкость выпадает случайно. Цена — один кристалл.
+    Инсайт сразу ложится в книгу; экран не меняется — его переключает рулетка, когда докрутится. */
+export function openInsight(): 'early' | 'nocrystals' | { h: HouseId; n: number; rar: number } {
+  const av = avail(), h = insightHero();
+  if (!h) return 'early';
   if (S.p.crystals < 1) return 'nocrystals';
+  const rar = rollRarity();
+  let n = 0;
   set((s) => {
     const b = (s.books[h] = s.books[h] || []);
-    b.push({ n: b.length + 1, at: today(), from: av.slice(0, nd), pasted: false, raz: true, fb: null });
+    b.push({ n: b.length + 1, at: today(), from: av.slice(0, INSIGHT_FIRST), pasted: false, raz: true, fb: null, rar });
     s.p.crystals--;
-    s.v = { tab: 'ins', scr: 'insight', h, n: b.length - 1 };
+    n = b.length - 1;
   });
-  return 'ok';
+  return { h, n, rar };
 }
 
 export function replayDeck() {

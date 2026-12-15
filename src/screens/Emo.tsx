@@ -20,6 +20,7 @@ import { Button, Button2, Kicker, g, Meta as KMeta, Rich, Spacer, TextBtn, Txt, 
 import { Share as ShareIcon, Key as KeyIcon } from '../ui/icons';
 import { Floaty } from '../ui/hero';
 import { roomArt } from '../objects/room';
+import { ObitelMark } from '../objects/svg';
 import { BackCtx, Big, FrameCtx, Glow2, Plate, Say, Shell, Soft, StoryBar, TapNext, plateEnd, sayDur, useReveal } from './Room';
 import { GIFT_URL, canShareFiles, captureFrameWeb, downloadWeb, shareAny, shareFilesWeb } from '../state/share';
 
@@ -1155,14 +1156,13 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
   const s = get();
   const a = s.rooms.emo!.a;
   const res = emoResult(a);
-  const head = (t: string) => (
-    <View style={{ position: 'absolute', left: 24, right: 24, top: 26, flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Kicker color={C.cream} style={{ fontSize: 10, letterSpacing: 1.8 }}>обитель · духи чувств</Kicker>
-      <Kicker color="#c8a2ff" style={{ fontSize: 10, letterSpacing: 1.6 }}>{t}</Kicker>
+  const head = (_t: string) => (
+    <View style={{ position: 'absolute', left: 24, right: 24, top: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* знак Обители, как на врапах «Кто я?» */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Svg width={20} height={20}><ObitelMark cx={10} cy={10} size={20} /></Svg><Kicker color={C.cream} style={{ fontSize: 11, letterSpacing: 1.8 }}>обитель · духи чувств</Kicker></View>
     </View>
   );
   const often = a.often ? EMO_BY[a.often] : null;
-  const hidden = EMO.filter((x) => a.mine?.[x.id] === 2).map((x) => x.id);
   /* «Мой рецепт»: первая отмеченная «это про меня» история, иначе светлая грусть */
   const mineSt = STORIES.find((x) => (a.aboutMe || []).includes(x.id)) || STORIES[STORIES.length - 1];
   const ang = a.ladder.anger, joy = a.ladder.joy;
@@ -1185,8 +1185,7 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
         {w === 'palette' ? (<>
           <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: C.cream }}>Чаще всего во мне живёт — <Txt style={{ color: often?.color }}>{often?.name.toLowerCase() || '…'}</Txt></Txt>
           <View style={{ alignItems: 'center', marginTop: 8 }}><Wheel size={250} on={a.often} /></View>
-          {a.rare ? <Txt style={{ fontFamily: F.sans, fontSize: 17, lineHeight: 22, color: C.text2 }}>Реже всего замечаю — {EMO_BY[a.rare].name.toLowerCase()}.</Txt> : null}
-          {hidden.length ? <Txt style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 25, color: C.cream }}>А {hidden.length > 1 ? 'эти чувства я прячу' : 'это чувство я прячу'}: <Txt style={{ color: EMO_BY[hidden[0]].color }}>{hidden.map((q) => EMO_BY[q].name.toLowerCase()).join(', ')}</Txt></Txt> : null}
+          {/* строки «реже всего» и «прячу» убраны — на арте они ложатся на краски */}
         </>) : null}
         {w === 'loud' ? (<>
           <Txt style={{ fontFamily: F.serif, fontSize: 30, lineHeight: 34, color: C.cream }}>{motto || 'Мой радар чувств'}</Txt>
@@ -1204,17 +1203,31 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
           </View>
         </>) : null}
         {w === 'people' ? (<>
-          <Txt style={{ fontFamily: F.serif, fontSize: 64, lineHeight: 66, color: '#d9bdff', textShadowColor: 'rgba(170,120,255,0.75)', textShadowRadius: 18 }}>{res.people} из 5</Txt>
-          <Txt style={{ fontFamily: F.serif, fontSize: 26, lineHeight: 31, color: C.cream }}>чужих чувств я понял{s.p.g === 'f' ? 'а' : s.p.g === 'n' ? '(а)' : ''} с первого раза</Txt>
+          <Txt style={{ fontFamily: F.serif, fontSize: 76, lineHeight: 80, color: '#d9bdff', textShadowColor: 'rgba(170,120,255,0.75)', textShadowRadius: 18 }}>{res.people} из 5</Txt>
+          <Txt style={{ fontFamily: F.serif, fontSize: 30, lineHeight: 35, color: C.cream }}>чужих чувств я угадал{s.p.g === 'f' ? 'а' : s.p.g === 'n' ? '(а)' : ''} с первого раза</Txt>
           {art ? null : <View style={{ alignItems: 'center', marginTop: 6 }}><Flask a={EMO_BY[mineSt.mix[0]].color} b={EMO_BY[mineSt.mix[1]].color} size={150} /></View>}
-          <Txt style={{ fontFamily: F.serif, fontSize: 22, lineHeight: 27, color: C.cream, textAlign: 'center' }}>Мой рецепт: {mineSt.opts[mineSt.right]} = {EMO_BY[mineSt.mix[0]].name.toLowerCase()} + {EMO_BY[mineSt.mix[1]].name.toLowerCase()}.{'\n'}<Txt style={{ color: C.peach }}>А ты знал?</Txt></Txt>
+          <View style={{ marginTop: 18, gap: 6, padding: 16, borderRadius: 16, backgroundColor: 'rgba(12,9,16,0.6)', borderWidth: 1, borderColor: 'rgba(201,168,106,0.45)' }}>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 13, lineHeight: 17, letterSpacing: 1.6, color: '#c8a2ff' }}>МОЙ РЕЦЕПТ ЧУВСТВА</Txt>
+            {/* формула читается слева направо: чувство + чувство = смесь; знаки отдельным шрифтом и цветом */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10 }}>
+              <Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 34, color: EMO_BY[mineSt.mix[0]].color }}>{EMO_BY[mineSt.mix[0]].name.toLowerCase()}</Txt>
+              <Txt style={{ fontFamily: F.sansBold, fontSize: 30, lineHeight: 34, color: C.peach }}>+</Txt>
+              <Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 34, color: EMO_BY[mineSt.mix[1]].color }}>{EMO_BY[mineSt.mix[1]].name.toLowerCase()}</Txt>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Txt style={{ fontFamily: F.sansBold, fontSize: 30, lineHeight: 34, color: C.peach }}>=</Txt>
+              <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 38, color: C.cream }}>{mineSt.opts[mineSt.right]}</Txt>
+            </View>
+          </View>
         </>) : null}
         {w === 'diploma' ? <View style={{ alignItems: 'center', marginTop: 20 }}><Diploma w={290} /></View> : null}
         {w === 'invite' ? (
           <View style={{ alignItems: 'center', gap: 20, marginTop: art ? 0 : 50 }}>
             {art ? null : <Flacon size={220} />}
-            <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: C.cream, textAlign: 'center' }}>А ты различаешь свои чувства?</Txt>
-            <Txt style={[T.body, { color: C.text2, fontSize: 18, lineHeight: 24 }]}>пройди «Духи чувств» в Обители</Txt>
+            <Txt style={{ fontFamily: F.serif, fontSize: 40, lineHeight: 44, color: C.cream, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 10 }}>А ты различаешь{'\n'}<Txt style={{ fontFamily: F.serifItalic, color: '#d9bdff', textShadowColor: 'rgba(170,120,255,0.9)', textShadowRadius: 18 }}>свои чувства?</Txt></Txt>
+            <View style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, backgroundColor: 'rgba(240,150,110,0.16)', borderWidth: 1.5, borderColor: C.peach, boxShadow: '0px 0px 18px rgba(240,150,110,0.45)' }}>
+              <Txt style={{ fontFamily: F.sansBold, fontSize: 16, lineHeight: 21, color: C.peach, textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit>пройди «Духи чувств» в Обители</Txt>
+            </View>
           </View>
         ) : null}
       </View>
