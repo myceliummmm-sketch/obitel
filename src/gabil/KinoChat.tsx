@@ -23,15 +23,15 @@ type Msg =
   | { k: 'w'; id: string };
 
 /** Появление сообщения: мягко снизу */
-function Rise({ children }: { children: React.ReactNode }) {
+export function Rise({ children }: { children: React.ReactNode }) {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(a, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [a]);
   return <Animated.View style={{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>{children}</Animated.View>;
 }
-function Ava() {
+export function Ava() {
   return <Image source={HERO.virgilia.av} style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: V.accent }} />;
 }
-function VMsg({ text, big }: { text: string; big?: boolean }) {
+export function VMsg({ text, big }: { text: string; big?: boolean }) {
   return (
     <Rise>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', paddingRight: 36 }}>
@@ -43,7 +43,7 @@ function VMsg({ text, big }: { text: string; big?: boolean }) {
     </Rise>
   );
 }
-function MeMsg({ text }: { text: string }) {
+export function MeMsg({ text }: { text: string }) {
   return (
     <Rise>
       <View style={{ alignSelf: 'flex-end', marginLeft: 60, backgroundColor: C.peach, borderRadius: 20, borderBottomRightRadius: 6, paddingHorizontal: 14, paddingVertical: 8 }}>
@@ -67,7 +67,7 @@ function Typing() {
   );
 }
 /** Кнопка-выбор в чате: при наведении/касании явно поднимается и светится */
-function Pick({ title, onPress, wide, tone = 'dark' }: { title: string; onPress: () => void; wide?: boolean; tone?: 'dark' | 'peach' }) {
+export function Pick({ title, onPress, wide, tone = 'dark' }: { title: string; onPress: () => void; wide?: boolean; tone?: 'dark' | 'peach' }) {
   const [h, setH] = useState(false);
   const peach = tone === 'peach';
   return (
@@ -80,7 +80,7 @@ function Pick({ title, onPress, wide, tone = 'dark' }: { title: string; onPress:
   );
 }
 
-function Ticket({ film, e }: { film: Film; e: (typeof EMO_BY)[EmoId] }) {
+export function Ticket({ film, e }: { film: Film; e: (typeof EMO_BY)[EmoId] }) {
   const holes = (k: string) => <View style={{ flexDirection: 'row', gap: 9, paddingHorizontal: 10 }}>{Array.from({ length: 11 }, (_, i) => <View key={k + i} style={{ width: 13, height: 8, borderRadius: 2, backgroundColor: '#2e2743' }} />)}</View>;
   return (
     <Rise>
@@ -101,7 +101,7 @@ function Ticket({ film, e }: { film: Film; e: (typeof EMO_BY)[EmoId] }) {
     </Rise>
   );
 }
-function Fact({ text }: { text: string }) {
+export function Fact({ text }: { text: string }) {
   return (
     <Rise>
       <View style={{ marginLeft: 38, borderRadius: 18, backgroundColor: '#f6d36b', padding: 14, gap: 4 }}>
@@ -242,7 +242,7 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
   );
 }
 
-function NeedCards({ e, live, chosen, onPick }: { e: (typeof EMO_BY)[EmoId]; live: boolean; chosen: 'stay' | 'out' | null; onPick: (n: 'stay' | 'out') => void }) {
+export function NeedCards({ e, live, chosen, onPick }: { e: (typeof EMO_BY)[EmoId]; live: boolean; chosen: 'stay' | 'out' | null; onPick: (n: 'stay' | 'out') => void }) {
   const [h, setH] = useState<string | null>(null);
   return (
     <Rise>

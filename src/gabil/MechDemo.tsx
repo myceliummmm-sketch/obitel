@@ -7,6 +7,8 @@ import { Txt } from '../ui/text';
 import { WheelH } from './WheelH';
 import { Steps3H } from './Steps3H';
 import { Simple } from './Feel';
+import { FILMS } from './Kino';
+import { MeMsg, NeedCards, Pick, Ticket, VMsg } from './KinoChat';
 
 export const HAS_DEMO = ['wheel', 'steps', 'cards', 'bubble', 'exp', 'pieces', 'skill', 'ticket', 'guess'];
 
@@ -30,19 +32,21 @@ function Steps() {
   return <Box><Steps3H color={e.color} words={e.steps as any} h={150} level={l} onLevel={setL} lit />{l != null ? <Done t={`Сила: ${['тихо', 'обычно', 'громко'][l]}`} /> : <Txt style={{ color: C.text2, textAlign: 'center', marginTop: 8 }}>Тапни ступень</Txt>}</Box>;
 }
 function Cards() {
-  const [k, setK] = useState<number | null>(null);
-  return <Box><View style={{ flexDirection: 'row', gap: 10 }}>{['Прожить это чувство', 'Переключиться на другое'].map((t, i) => <Btn key={t} t={t} on={k === i} dim={k != null && k !== i} onPress={() => setK(i)} />)}</View>{k != null ? <Done t="Выбор ушёл дальше по флоу" /> : null}</Box>;
+  const [k, setK] = useState<'stay' | 'out' | null>(null);
+  return <View><NeedCards e={EMO_BY.sad} live={k == null} chosen={k} onPick={setK} />{k ? <Done t="Выбор ушёл дальше по флоу" /> : null}</View>;
 }
 function Bubble() {
-  const [k, setK] = useState<number | null>(null);
-  const a = useRef(new Animated.Value(0)).current;
-  const opts = ['Уже знаю этот', 'Смотрю!'];
-  useEffect(() => { if (k != null) Animated.timing(a, { toValue: 1, duration: 450, useNativeDriver: false }).start(); }, [k]);
+  const [k, setK] = useState<string | null>(null);
   return (
     <Box>
-      <View style={{ alignSelf: 'flex-start', maxWidth: '80%', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: 16, padding: 10 }}><Txt style={{ color: C.cream }}>Вот фильм под твоё настроение.</Txt></View>
-      {k != null ? <Animated.View style={{ alignSelf: 'flex-end', marginTop: 10, backgroundColor: C.peach, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8, opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }}><Txt style={{ color: '#1b1210', fontFamily: F.sansSemi }}>{opts[k]}</Txt></Animated.View> : null}
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 14, opacity: k != null ? 0.2 : 1 }}>{opts.map((t, i) => <Btn key={t} t={t} onPress={k == null ? () => setK(i) : undefined} />)}</View>
+      <VMsg text="Вот фильм под твоё настроение. Знаешь его?" />
+      {k ? <MeMsg text={k} /> : (
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+          <Pick title="Уже знаю этот" onPress={() => setK('Уже знаю этот')} />
+          <Pick title="Смотрю!" onPress={() => setK('Смотрю!')} />
+        </View>
+      )}
+      {k ? <Done t="Кнопки исчезли — ответ ушёл в ленту" /> : null}
     </Box>
   );
 }
@@ -93,15 +97,13 @@ function Skill() {
     </Box>
   );
 }
-function Ticket() {
+function TicketD() {
   const [k, setK] = useState(false);
+  const f = FILMS.find((x) => x.t.startsWith('Любовное настроение')) || FILMS[0];
   return (
     <Box>
-      <View style={{ borderRadius: 14, backgroundColor: '#f7eed9', padding: 14, transform: [{ rotate: k ? '-4deg' : '0deg' }, { scale: k ? 0.8 : 1 }] }}>
-        <Txt style={{ fontFamily: F.sansBold, fontSize: 10, letterSpacing: 1.2, color: '#8a5a2b' }}>БИЛЕТ ОТ ВЕРГИЛИИ</Txt>
-        <Txt style={{ fontFamily: F.serif, fontSize: 24, color: '#1b1210' }}>Любовное настроение</Txt>
-      </View>
-      {k ? <Done t="Билет в коллекции · 4 билета" /> : <View style={{ marginTop: 12 }}><Btn t="Забрать билет" onPress={() => setK(true)} /></View>}
+      <View style={{ transform: [{ scale: k ? 0.86 : 1 }, { rotate: k ? '-3deg' : '0deg' }] }}><Ticket film={f} e={EMO_BY.sad} /></View>
+      {k ? <Done t="Билет в коллекции" /> : <View style={{ marginTop: 12 }}><Pick title="Забрать билет" tone="peach" wide onPress={() => setK(true)} /></View>}
     </Box>
   );
 }
@@ -111,7 +113,7 @@ function Guess() {
 }
 
 export function MechDemo({ id }: { id: string }) {
-  const M: Record<string, () => React.ReactElement> = { wheel: Wheel, steps: Steps, cards: Cards, bubble: Bubble, exp: Exp, pieces: Pieces, skill: Skill, ticket: Ticket, guess: Guess };
+  const M: Record<string, () => React.ReactElement> = { wheel: Wheel, steps: Steps, cards: Cards, bubble: Bubble, exp: Exp, pieces: Pieces, skill: Skill, ticket: TicketD, guess: Guess };
   const X = M[id];
   return X ? <X /> : null;
 }
