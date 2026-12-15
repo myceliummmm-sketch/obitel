@@ -77,6 +77,7 @@ if (Platform.OS === 'web') {
 export default function App() {
   const [fontsReady] = useFonts(FONTS);
   const s = useStore();
+  const gv = useView(); const ginner = useInner();
   /* сначала прогресс с устройства, потом вход Google (в вебе сессия приходит после возврата со страницы Google) */
   useEffect(() => { let off = () => {}; load().then(() => { if (Platform.OS === 'web' && !/#app/.test(String(globalThis.location?.hash))) go({ scr: 'gabil' }); off = onAccount(setAccount); openGift(); hideSplash(); }); return () => off(); }, []);
   useEffect(() => {
@@ -86,7 +87,6 @@ export default function App() {
   }, []);
   if (!fontsReady || !isLoaded()) return <View style={{ flex: 1, backgroundColor: C.night }} />;
   const Scr = SCREENS[s.v.scr] || Table;
-  const gv = useView(); const ginner = useInner();
   const gw = Platform.OS === 'web' && s.v.scr === 'gabil' && gv.wide && !ginner ? 1240 : 440;
   const key = s.v.scr + (s.v.scr === 'card' ? '' : JSON.stringify([s.v.pi, s.v.h, s.v.n, s.v.ri, s.v.tab]));
   return (
