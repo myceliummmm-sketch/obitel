@@ -17,9 +17,10 @@ import { FeelChat } from './FeelChat';
 import { PracticeChat } from './PracticeChat';
 import { TrapChat } from './TrapChat';
 import { DiscCard } from './Disc';
+import { Big5Card } from './Big5';
 
 type Card = Record<string, any>;
-export const deckCards = (id: string): Card[] => id === 'fen-tests' ? [{ m: 'disc', t: 'DISC' }] : id === 'zen-practice' ? [{ m: 'breath', t: 'Квадратное дыхание' }] : id === 'tox-traps' ? [{ m: 'trap', t: 'Ошибка выжившего' }] : id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
+export const deckCards = (id: string): Card[] => id === 'fen-tests' ? [{ m: 'big5', t: 'Big Five' }, { m: 'disc', t: 'DISC' }] : id === 'zen-practice' ? [{ m: 'breath', t: 'Квадратное дыхание' }] : id === 'tox-traps' ? [{ m: 'trap', t: 'Ошибка выжившего' }] : id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
 const MID: Record<string, string> = { mirror: 'mirror', who: 'who', myth: 'myth', puzzle: 'puzzle', exp: 'exp', ritual: 'ritual', post: 'post', co: 'co', bridge: 'bridge', flip: 'myth' };
 const shuffle = <X,>(a: X[], seed: number) => a.map((x, i) => [x, ((i + 1) * 9301 + seed * 49297) % 233280] as const).sort((p, q) => p[1] - q[1]).map((p) => p[0]);
 
@@ -112,6 +113,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
     const all = cards || deckCards(d.id);
     if (cards || all.length <= 1) return all;
     const done = doneOf(d.id);
+    if (d.id === 'fen-tests') { const f = all.find((x) => !done.includes(x.m)); return [f || all[Math.floor(Math.random() * all.length)]]; }
     const fresh = all.map((_, k) => k).filter((k) => !done.includes(String(k)));
     const pool = fresh.length ? fresh : all.map((_, k) => k);
     const k = pool[Math.floor(Math.random() * pool.length)];
@@ -123,6 +125,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   const [fi] = useState(drawOne);
   if (c && c.m === 'feel') return <DrawGate d={d} title={feelTitle(fi)} sub={feelSub(fi)} close={close}><FeelChat title={`${d.name} ${verOf(d.id)}`} close={close} item={fi} /></DrawGate>;
   if (c && c.m === 'breath') return <DrawGate d={d} title="Квадратное дыхание" sub="Минута — повторяй за огоньком" close={close}><PracticeChat title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
+  if (c && c.m === 'big5') return <DrawGate d={d} title="Тест Big Five" sub="Пять черт личности · 20 фраз" close={close}><Big5Card title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
   if (c && c.m === 'disc') return <DrawGate d={d} title="Тест DISC" sub="Какая ты буква: D, I, S или C?" close={close}><DiscCard title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
   if (c && c.m === 'trap') return <DrawGate d={d} title="Ловушка мозга" sub="??? · попробуй не попасться" close={close}><TrapChat title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
   if (c && c.m === 'feel-old') return <DrawGate d={d} title={feelTitle(fi)} sub={feelSub(fi)} close={close}><FeelDeck title={`${d.name} ${verOf(d.id)}`} close={close} item={fi} /></DrawGate>;

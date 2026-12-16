@@ -61,7 +61,7 @@ export const DECKS: Deck[] = [
   { id: 'fen-magnet', h: 'fenix', name: 'Магнит', ask: true, promise: 'Чем ты притягиваешь людей — без манипуляций', m: ['sign', 'ritual'], st: 'идея', cards: 2 },
   { id: 'fen-ash', h: 'fenix', name: 'Из пепла', promise: 'История провала и камбэка', m: ['who'], st: 'идея', cards: 0 },
   { id: 'fen-film', h: 'fenix', name: 'Фильм про себя', promise: 'Твой путь героя кадр за кадром', m: ['post'], st: 'идея', cards: 0 },
-  { id: 'fen-tests', h: 'fenix', name: 'Тесты', promise: 'Короткие тесты по известным моделям — узнай свой тип за 2 минуты', m: ['draw', 'chat', 'swipe', 'skill'], st: 'тест', cards: 1 },
+  { id: 'fen-tests', h: 'fenix', name: 'Тесты', promise: 'Короткие тесты по известным моделям — узнай свой тип за 2–3 минуты', m: ['draw', 'chat', 'swipe', 'skill'], st: 'тест', cards: 2 },
 
   { id: 'tox-traps', h: 'toxic', name: 'Ловушки мозга', promise: 'Знать свою ловушку и ловить её на лету', m: ['draw', 'story', 'guess', 'skill'], st: 'тест', cards: 1 },
   { id: 'tox-truth', h: 'toxic', name: 'Отличи правду', ask: true, promise: 'Критическое мышление: что проверишь первым', m: ['myth'], st: 'идея', cards: 2 },
@@ -118,7 +118,7 @@ export const FLOW: Record<string, Step[]> = {
 /** Версии колод: что поменялось. Новая версия — сверху. Старые не удаляем. */
 /** история версий: что сделано · когда · ссылка (преемственность) */
 export const VERSIONS: Record<string, { v: string; date: string; what: string; link?: [string, string][] }[]> = {
-  'fen-tests': [{ v: 'v1', date: '16.12 17:00', what: 'Тест DISC на механике свайпов из игры Паши «30 дней до релиза», без проигрыша: 12 ситуаций от героев, 4 шкалы D·I·S·C сверху копят выбор; результат — твоя буква (или пара), суперсила, тень, герой-двойник; сторис; Харизма +1 и 3 навыка в тумане', link: [['код карты', 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/Disc.tsx']] }],
+  'fen-tests': [{ v: 'v2', date: '16.12 18:00', what: 'Вторая карта — Big Five: 20 фраз Mini-IPIP, каждую задаёт герой; шкала из 5 кругов внутри карты (карта и выбор — одно целое), герой крупно; итог как в оригинале: 5 черт с уровнем и фразой, код SLOAN, ближайший герой. Колода выдаёт сначала непройденный тест', link: [['код карты', 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/Big5.tsx']] }, { v: 'v1', date: '16.12 17:00', what: 'Тест DISC на механике свайпов из игры Паши «30 дней до релиза», без проигрыша: 12 ситуаций от героев, 4 шкалы D·I·S·C сверху копят выбор; результат — твоя буква (или пара), суперсила, тень, герой-двойник; сторис; Харизма +1 и 3 навыка в тумане', link: [['код карты', 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/Disc.tsx']] }],
   'zen-feel': [{ v: 'v3', date: '16.12 16:30', what: 'По тесту: снова «взять карту»; темп — тапом «Дальше», ничего не едет само; механика Паши (капли), колесо убрано; Зен объясняет правила; награда по ТЗ: Эмоциональный интеллект +1 и 3 навыка в тумане' }, { v: 'v2', date: '16.12 15:30', what: 'Чат с Зен по образцу Кинотерапии: карта в ленте, угадываешь на колесе чувств (сложные — два чувства), «как живёт в тебе», навык Зен +1 и 3 навыка в тумане' }, { v: 'v1.1', date: '14.12 20:20', what: 'Одна карта за раз, как у Оракула; после угадайки — «как живёт в тебе». Карты из свежей аппки Паши' }, { v: 'v1', date: '14.12 19:50', what: 'Угадайка из «Духов чувств»: 8 простых + 28 сложных, 3 попытки, «МИМО»' }],
   'virg-kino': [
     { v: 'v3.3', date: '15.12 13:50', what: 'Подключены 182 фильма из ночного ресерча вместо 9: подбор по чувству, силе и «побыть / переключиться», у каждого 2–3 проверенных факта со съёмок, 60% фильмов не из США', link: [['отчёт ресерча', 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/films-report.md'], ['база фильмов', 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/films.json']] },
@@ -139,7 +139,7 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string; l
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '16.12 · 17:00 · колода «Тесты»: DISC свайпами';
+export const BUILD = '16.12 · 18:00 · «Тесты»: Big Five + DISC';
 
 /** версии механик: что · когда · ссылка */
 const GH = 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/';
