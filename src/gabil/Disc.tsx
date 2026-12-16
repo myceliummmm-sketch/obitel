@@ -10,6 +10,7 @@ import { ChatScreen, CoreReward, Inset, Picks, useChat, wait } from './Chat';
 import { Rise } from './KinoChat';
 import { HERO_NAME } from './data';
 import { markDone } from './progress';
+import { FamousBlock } from './Famous';
 
 type L = 'D' | 'I' | 'S' | 'C';
 const LET: L[] = ['D', 'I', 'S', 'C'];
@@ -177,6 +178,7 @@ function Result({ s }: { s: Record<L, number> }) {
           <Image source={HERO[i.hero].av} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: i.col }} />
           <Txt style={{ flex: 1, fontFamily: F.sans, fontSize: 14, lineHeight: 19, color: C.cream }}>Твой двойник в Обители — <Txt style={{ fontFamily: F.sansBold }}>{HERO_NAME[i.hero]}</Txt></Txt>
         </View>
+        <View style={{ alignSelf: 'stretch' }}><FamousBlock col={i.col} /></View>
       </View>
     </Rise>
   );

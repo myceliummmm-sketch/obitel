@@ -10,6 +10,7 @@ import { ChatScreen, CoreReward, Inset, Picks, useChat, wait } from './Chat';
 import { Rise } from './KinoChat';
 import { HERO_NAME } from './data';
 import { markDone } from './progress';
+import { FamousBlock } from './Famous';
 
 type T5 = 'O' | 'C' | 'E' | 'A' | 'N';
 const TR: T5[] = ['O', 'C', 'E', 'A', 'N'];
@@ -213,6 +214,7 @@ function Result({ ans }: { ans: number[] }) {
             <Txt style={{ fontFamily: F.sans, fontSize: 11, color: C.text2 }}>по характерам героев Обители</Txt>
           </View>
         </View>
+        <FamousBlock col="#b9a8ff" />
         <Txt style={{ fontFamily: F.sans, fontSize: 11, lineHeight: 15, color: C.text2, textAlign: 'center' }}>20 фраз Mini-IPIP (открытая научная база IPIP). Проценты — по сравнению с выборкой 4 020 взрослых (Sibley и др.). Высоко — примерно верхние 30%, низко — нижние 30%.</Txt>
       </View>
     </Rise>
