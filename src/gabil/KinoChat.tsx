@@ -67,9 +67,24 @@ function Typing() {
   );
 }
 /** Кнопка-выбор в чате: при наведении/касании явно поднимается и светится */
-export function Pick({ title, onPress, wide, tone = 'dark' }: { title: string; onPress: () => void; wide?: boolean; tone?: 'dark' | 'peach' }) {
+export function Pick({ title, onPress, wide, tone = 'dark' }: { title: string; onPress: () => void; wide?: boolean; tone?: 'dark' | 'peach' | 'go' | 'mute' }) {
   const [h, setH] = useState(false);
   const peach = tone === 'peach';
+  const glow = useRef(new Animated.Value(0)).current;
+  useEffect(() => { if (tone !== 'go') return; const l = Animated.loop(Animated.sequence([Animated.timing(glow, { toValue: 1, duration: 700, useNativeDriver: false }), Animated.timing(glow, { toValue: 0, duration: 700, useNativeDriver: false })])); l.start(); return () => l.stop(); }, [tone]);
+  if (tone === 'go' || tone === 'mute') {
+    const go = tone === 'go';
+    return (
+      <Pressable onPress={onPress} onHoverIn={() => setH(true)} onHoverOut={() => setH(false)} onPressIn={() => setH(true)} onPressOut={() => setH(false)} style={{ flex: wide ? 1 : undefined }}>
+        <Animated.View style={{ paddingHorizontal: 12, paddingVertical: 13, borderRadius: R.pill, alignItems: 'center', borderWidth: 1.5,
+          backgroundColor: go ? (h ? '#5fd68a' : '#3fb86a') : 'rgba(246,234,214,0.05)', borderColor: go ? '#b8f5cc' : 'rgba(246,234,214,0.14)',
+          transform: [{ translateY: h ? -3 : 0 }, { scale: go ? glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] }) : 1 }],
+          ...(go ? { shadowColor: '#3fb86a', shadowRadius: glow.interpolate({ inputRange: [0, 1], outputRange: [4, 18] }) as unknown as number, shadowOpacity: 0.8, shadowOffset: { width: 0, height: 0 } } : {}) }}>
+          <Txt numberOfLines={1} style={{ fontFamily: F.sansBold, fontSize: 14, color: go ? '#0b2a16' : 'rgba(246,234,214,0.45)' }}>{title}</Txt>
+        </Animated.View>
+      </Pressable>
+    );
+  }
   return (
     <Pressable onPress={onPress} onHoverIn={() => setH(true)} onHoverOut={() => setH(false)} onPressIn={() => setH(true)} onPressOut={() => setH(false)}
       style={{ flex: wide ? 1 : undefined, paddingHorizontal: 12, paddingVertical: 13, borderRadius: R.pill, alignItems: 'center',
@@ -167,7 +182,7 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
   const onLadder = async (i: number) => {
     const e = EMO_BY[emo!];
     setLvl(i); setAsk(null); me(`${e.steps[i]} · ${LV[i]}`);
-    await say('Понимаю. Что тебе сейчас нужнее?');
+    await say(`${e.name}. Хочешь прожить это чувство — или переключиться на другое?`);
     widget('need');
   };
   const onNeed = async (n: 'stay' | 'out') => {
@@ -185,7 +200,7 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
     widget('seen');
   };
   const onSeen = async (known: boolean) => {
-    setAsk(null); me(known ? 'Уже знаю этот' : 'Смотрю!');
+    setAsk(null); me(known ? 'Этот уже был' : 'Смотрю');
     if (known) { await showFilm(emo!, need!, true); return; }
     const f = film!;
     await say('Сцена, ради которой стоит смотреть:');
@@ -216,7 +231,7 @@ export function KinoChat({ title, close }: { title: string; close: () => void })
     if (id.startsWith('ticket:') && e) { const f = FILMS.find((x) => x.t === id.slice(7)); return f ? <Ticket film={f} e={e} /> : null; }
     if (id.startsWith('fact:') && film) return <Fact text={film.facts[+id.slice(5)]} />;
     if (!live) return null;
-    if (id === 'seen') return <Rise><View style={{ gap: 10, marginLeft: 38 }}><View style={{ flexDirection: 'row', gap: 10 }}><Pick wide title="Уже знаю этот" onPress={() => onSeen(true)} /><Pick wide title="Смотрю!" onPress={() => onSeen(false)} /></View><Pick tone="peach" title="Я киноман — удиви меня" onPress={onRare} /></View></Rise>;
+    if (id === 'seen') return <Rise><View style={{ flexDirection: 'row', gap: 10, marginLeft: 38 }}><Pick wide tone="mute" title="Этот уже был" onPress={() => onSeen(true)} /><Pick wide tone="go" title="Смотрю" onPress={() => onSeen(false)} /></View></Rise>;
     if (id === 'want') return <Rise><View style={{ flexDirection: 'row', gap: 10, marginLeft: 38 }}><Pick wide tone="peach" title="Хочу посмотреть" onPress={() => onWant(true)} /><Pick wide title="Не сейчас" onPress={() => onWant(false)} /></View></Rise>;
     if (id === 'rate') return <Rise><View style={{ flexDirection: 'row', gap: 10, marginLeft: 38 }}><Pick wide title="В точку" onPress={() => onRate(true)} /><Pick wide title="Мимо" onPress={() => onRate(false)} /></View></Rise>;
     if (id === 'end') return <Rise><View style={{ marginLeft: 38 }}><Pick tone="peach" title="К колодам" onPress={close} /></View></Rise>;

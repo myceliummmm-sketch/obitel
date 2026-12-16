@@ -1,11 +1,13 @@
 /** Габил: колода «Чувства» — угадайка из комнаты «Духи чувств» (карты и механика Паши): 8 простых + 28 сложных. */
-import React, { useState } from 'react';
-import { View } from 'react-native';
-import { C, F, S } from '../theme';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Image, Pressable, View } from 'react-native';
+import { C, F, HOUSE_THEME, S, T } from '../theme';
+import { ART } from '../assets';
 import { EMO, EMO_BY, ME, MINE, oppHint, type EmoId } from '../content/rooms/emo';
 import { COMPLEX, FORCES } from '../content/emoDeck';
 import { CardGlow, Chips, ComplexBack, ComplexFront, DropGrid, Hint, LoseStamp, PickGlow, PlayCard, Q, SimpleFront, Tries, useCardSize } from '../screens/Emo';
-import { Button, Screen, Top } from '../ui/kit';
+import { Avatar, Button, Screen, Top } from '../ui/kit';
+import { Rise } from './KinoChat';
 import { Txt } from '../ui/text';
 import { doneOf, markDone } from './progress';
 
@@ -108,17 +110,169 @@ export const drawOne = (): Item => {
 export const feelTitle = (it: Item) => (it.kind === 'simple' ? 'Простое чувство' : COMPLEX[it.i].name);
 export const feelSub = (it: Item) => (it.kind === 'simple' ? 'Угадай его по описанию' : COMPLEX[it.i].conflict ? 'Из двух противоположностей' : 'Из каких двух чувств оно?');
 
+const Z = HOUSE_THEME.zen;
+/** реплика Зен — пузырь как в чате; новая реплика всплывает */
+function ZMsg({ t }: { t: string }) {
+  return (
+    <Rise key={t}>
+      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end', paddingRight: 24 }}>
+        <Avatar h="zen" size={38} />
+        <View style={{ flexShrink: 1, backgroundColor: Z.s2, borderRadius: 20, borderBottomLeftRadius: 6, paddingHorizontal: 14, paddingVertical: 11, borderWidth: 1, borderColor: Z.s3 }}>
+          <Txt style={[T.body, { color: C.cream, lineHeight: 21 }]}>{t}</Txt>
+        </View>
+      </View>
+    </Rise>
+  );
+}
+
+/** лёгкое покачивание при ошибке */
+function Shake({ n, children }: { n: number; children: React.ReactNode }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => { if (!n) return; a.setValue(0); Animated.timing(a, { toValue: 1, duration: 420, easing: Easing.linear, useNativeDriver: false }).start(); }, [n]);
+  const x = a.interpolate({ inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1], outputRange: [0, -8, 7, -5, 3, 0] });
+  return <Animated.View style={{ transform: [{ translateX: x }] }}>{children}</Animated.View>;
+}
+
+function Step({ n, t }: { n: number; t: string }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, borderRadius: 18, backgroundColor: Z.s2, borderWidth: 1, borderColor: Z.s3 }}>
+      <Txt style={{ fontFamily: F.serif, fontSize: 34, lineHeight: 36, color: Z.accent }}>{n}</Txt>
+      <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: C.cream, textAlign: 'center' }}>{t}</Txt>
+    </View>
+  );
+}
+
+/** итог карты: главный навык героя растёт, 3 навыка в тумане */
+function Reward({ next, guessed }: { next: () => void; guessed: number }) {
+  const pts = doneOf('zen-feel').length + doneOf('zen-practice').length;
+  const lvl = Math.floor(pts / 3) + 1, inLvl = pts % 3;
+  const a = useRef(new Animated.Value(Math.max(0, inLvl - 1) / 3)).current;
+  useEffect(() => { Animated.timing(a, { toValue: (inLvl || 3) / 3, duration: 1100, delay: 350, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, []);
+  const SK = ['skill-01-l', 'skill-31-l', 'skill-23-l'] as const;
+  return (
+    <Rise>
+      <View style={{ alignItems: 'center', gap: S.s3, paddingTop: S.s4 }}>
+        <Avatar h="zen" size={84} />
+        <Txt style={{ fontFamily: F.sansBold, fontSize: 12, letterSpacing: 1.6, color: Z.label }}>ЗЕН · КАРТА ПРОЙДЕНА</Txt>
+        <Txt style={{ fontFamily: F.serif, fontSize: 30, lineHeight: 34, color: C.cream, textAlign: 'center' }}>Эмоциональный интеллект</Txt>
+        <View style={{ alignSelf: 'stretch', height: 14, borderRadius: 7, backgroundColor: Z.s2, overflow: 'hidden', borderWidth: 1, borderColor: Z.s3 }}>
+          <Animated.View style={{ height: '100%', width: a.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), backgroundColor: Z.accent, borderRadius: 7 }} />
+        </View>
+        <Txt style={{ fontFamily: F.sansSemi, fontSize: 16, color: Z.accent }}>+1 · уровень {lvl}</Txt>
+        <View style={{ alignSelf: 'stretch', marginTop: S.s3, padding: S.s4, borderRadius: 20, backgroundColor: Z.s2, borderWidth: 1, borderColor: Z.s3, alignItems: 'center', gap: S.s3 }}>
+          <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, color: C.cream }}>+3 навыка проявились в тумане</Txt>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            {SK.map((k) => (
+              <View key={k} style={{ width: 70, height: 80, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: Z.s3 }}>
+                <Image source={(ART.room as Record<string, never>)[k]} blurRadius={9} style={{ width: '100%', height: '100%', opacity: 0.55 }} />
+              </View>
+            ))}
+          </View>
+          <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2, textAlign: 'center' }}>Какие именно — откроются в подписке</Txt>
+        </View>
+        <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>Угадано {guessed} из {ITEMS_N} чувств</Txt>
+      </View>
+    </Rise>
+  );
+}
+
+type St = 'intro' | 'play' | 'reveal' | 'me' | 'reward';
+function SimpleFlow({ id, close, title, first }: { id: EmoId; close: () => void; title: string; first: boolean }) {
+  const e = EMO_BY[id];
+  const { W, cw, ch } = useCardSize(1.0, 0.36);
+  (globalThis as Record<string, unknown>).__feelId = id;
+  const [st, setSt] = useState<St>(first ? 'intro' : 'play');
+  const [miss, setMiss] = useState<EmoId[]>([]);
+  const [flash, setFlash] = useState<EmoId[]>([]);
+  const [res, setRes] = useState<0 | 1 | 2 | null>(null);
+  const [mine, setMine] = useState<number | undefined>();
+  const pick = (x: EmoId) => {
+    if (res != null) return;
+    if (x === id) { setRes(miss.length ? 1 : 0); setTimeout(() => setSt('reveal'), 700); return; }
+    setFlash([x]); setTimeout(() => setFlash([]), 650);
+    const m = [...miss, x]; setMiss(m);
+    if (m.length >= 3) { setRes(2); setTimeout(() => setSt('reveal'), 900); }
+  };
+  const last = miss[miss.length - 1];
+  const say = st === 'play'
+    ? (res != null && res !== 2 ? 'Да! Смотри, как оно раскрывается.' : last ? `Не «${EMO_BY[last].name.toLowerCase()}». ${oppHint(id)}` : first ? 'Читай описание и выбирай чувство.' : 'Какое чувство спряталось в карте? У тебя 3 попытки.')
+    : st === 'reveal' ? (res === 2 ? `Это ${e.name.toLowerCase()}. ${e.short[0].toUpperCase() + e.short.slice(1)}.` : `Точно, ${e.name.toLowerCase()}. ${e.short[0].toUpperCase() + e.short.slice(1)}.`)
+    : `А как ${e.name.toLowerCase()} живёт в тебе?`;
+  const reply = mine == null ? '' : mine === 0 ? 'Значит, ты хорошо его знаешь.' : mine === 1 ? 'Тогда его легко не заметить. Теперь ты знаешь, как оно выглядит.' : 'Это честно. Назвать — уже половина пути.';
+  const fin = () => { markDone('zen-feel', id); setSt('reward'); };
+  const foot = st === 'intro' ? <Button title="Угадать" onPress={() => setSt('play')} />
+    : st === 'reveal' ? <Button title="Дальше" onPress={() => setSt('me')} />
+    : st === 'me' ? <Button title="Дальше" disabled={mine == null} onPress={fin} />
+    : st === 'reward' ? <Button title="Следующая карта" onPress={close} /> : undefined;
+  return (
+    <Screen house="zen" foot={foot}>
+      <Top back={close} kick={title.toUpperCase()} kickColor={Z.label} />
+      <View style={{ gap: S.s4, marginTop: S.s2 }}>
+        {st === 'intro' ? (
+          <Rise>
+            <View style={{ gap: S.s6 }}>
+              <ZMsg t="Я спрятала чувство в этой карте. Угадаешь его по описанию?" />
+              <Txt style={{ fontFamily: F.serif, fontSize: 38, lineHeight: 42, color: C.cream, textAlign: 'center', marginTop: S.s4 }}>Угадай чувство{'\n'}с трёх попыток</Txt>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Step n={1} t={'прочитай\nописание'} /><Step n={2} t={'тапни\nчувство'} /><Step n={3} t={'узнай\nсебя'} />
+              </View>
+              <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2, textAlign: 'center' }}>около 30 секунд</Txt>
+              <View style={{ alignSelf: 'center', marginTop: S.s2, opacity: 0.9 }}>
+                <PlayCard w={Math.round(cw * 0.6)} h={Math.round(ch * 0.6)} color={e.color} labels={['простое чувство', 'три силы']} name={e.name} fog open={false}
+                  front={<SimpleFront e={e} lit={false} w={Math.round(cw * 0.6)} />} />
+              </View>
+            </View>
+          </Rise>
+        ) : null}
+        {st === 'play' || st === 'reveal' ? (
+          <>
+            <ZMsg t={say} />
+            <View style={{ alignSelf: 'center' }}>
+              <PlayCard w={cw} h={ch} color={e.color} labels={['простое чувство', 'три силы']} name={e.name} fog={st === 'play' && res == null} open={res != null}
+                front={<SimpleFront e={e} lit={res != null && res !== 2} w={cw} />} />
+              <CardGlow tone={res === 2 ? null : res != null ? 'ok' : miss.length ? 'bad' : null} n={miss.length} />
+              {res === 2 ? <LoseStamp /> : null}
+            </View>
+            {st === 'play' ? (
+              <>
+                <Tries left={3 - miss.length} />
+                <Shake n={miss.length}><PickGlow on={!miss.length}><DropGrid W={W - 8} bad={miss} flash={flash} onTap={pick} /></PickGlow></Shake>
+              </>
+            ) : null}
+          </>
+        ) : null}
+        {st === 'me' ? (
+          <Rise>
+            <View style={{ gap: S.s6, paddingTop: S.s4 }}>
+              <ZMsg t={say} />
+              <View style={{ gap: 10 }}>
+                {MINE.map((m, i) => (
+                  <Pressable key={m} onPress={() => setMine(i)} style={{ paddingVertical: 16, borderRadius: 18, alignItems: 'center', backgroundColor: mine === i ? e.color : Z.s2, borderWidth: 1, borderColor: mine === i ? e.color : Z.s3 }}>
+                    <Txt style={{ fontFamily: F.sansSemi, fontSize: 17, color: mine === i ? '#1b1216' : C.cream }}>{m === 'часто' ? 'Бывает часто' : m === 'редко' ? 'Бывает редко' : 'Прячу его'}</Txt>
+                  </Pressable>
+                ))}
+              </View>
+              {reply ? <ZMsg t={reply} /> : null}
+            </View>
+          </Rise>
+        ) : null}
+        {st === 'reward' ? <Reward next={close} guessed={doneOf('zen-feel').length} /> : null}
+      </View>
+      <View style={{ height: S.s8 }} />
+    </Screen>
+  );
+}
+
 export function FeelDeck({ title, close, item }: { title: string; close: () => void; item: Item }) {
   const it = item;
   const n = doneOf('zen-feel').length;
   const fin = () => { markDone('zen-feel', keyOf(it)); close(); };
+  if (it.kind === 'simple') return <SimpleFlow id={it.id} close={close} title={`${title} · ${Math.min(n + 1, ITEMS_N)} из ${ITEMS_N}`} first={n === 0 || (globalThis as Record<string, unknown>).__feelIntro === true} />;
   return (
     <Screen house="zen">
       <Top back={close} kick={`${title.toUpperCase()} · ${Math.min(n + 1, ITEMS_N)} ИЗ ${ITEMS_N}`} />
       <View style={{ gap: S.s3 }}>
-        {it.kind === 'simple'
-          ? <Simple id={it.id} done={fin} />
-          : <Complex i={it.i} done={fin} />}
+        <Complex i={it.i} done={fin} />
       </View>
       <View style={{ height: S.s8 }} />
     </Screen>

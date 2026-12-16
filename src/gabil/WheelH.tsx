@@ -35,7 +35,8 @@ function WheelSvg({ size, on, off, onPick, hov }: { size: number; on?: EmoId; of
         return (
           <G key={e.id} onPress={onPick && off !== e.id ? () => onPick(e.id) : undefined}>
             <Path d={arc(i, push)} fill={`url(#ws${e.id})`} opacity={dim ? 0.42 : act ? 1 : 0.86} stroke={act ? '#fff3d6' : '#1a120b'} strokeWidth={act ? 2.5 : 2} />
-            <SvgText x={r + Math.cos(am) * (lr + push)} y={r + Math.sin(am) * (lr + push) + 4} fontSize={size * 0.041} fontWeight="700" fill={dim ? 'rgba(246,234,214,0.62)' : '#140f0b'} textAnchor="middle">{e.name}</SvgText>
+            <SvgText x={r + Math.cos(am) * (lr + push) + 1} y={r + Math.sin(am) * (lr + push) + 5.2} fontSize={size * 0.043} fontWeight="700" fill="#140f0b" opacity={dim ? 0.6 : 0.8} textAnchor="middle">{e.name}</SvgText>
+            <SvgText x={r + Math.cos(am) * (lr + push)} y={r + Math.sin(am) * (lr + push) + 4} fontSize={size * 0.043} fontWeight="700" fill={dim ? 'rgba(255,246,230,0.85)' : '#fff6e6'} textAnchor="middle">{e.name}</SvgText>
           </G>
         );
       })}
@@ -55,18 +56,20 @@ function WheelSvg({ size, on, off, onPick, hov }: { size: number; on?: EmoId; of
 export function WheelH({ size, on, onPick }: { size: number; on?: EmoId; onPick?: (id: EmoId) => void }) {
   const [hov, setHov] = useState<EmoId | null>(null);
   const live = !!onPick && !on;
-  const track = (ev: any) => {
-    if (!live) return;
+  /** сектор по координатам: весь сектор целиком кликабелен, а не только середина */
+  const at = (ev: any): EmoId | null => {
     const t = ev.currentTarget as HTMLElement | undefined; const ne = ev.nativeEvent || ev;
-    if (!t || !t.getBoundingClientRect) return;
+    if (!t || !t.getBoundingClientRect) return null;
     const b = t.getBoundingClientRect(), x = ne.clientX - b.left - size / 2, y = ne.clientY - b.top - size / 2, d = Math.hypot(x, y);
-    if (d < size * 0.3 || d > size / 2 - 6) { setHov(null); return; }
+    if (d < size * 0.3 - 4 || d > size / 2) return null;
     let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += Math.PI * 2;
-    setHov(EMO[Math.round(a / (Math.PI / 4)) % 8].id);
+    return EMO[Math.round(a / (Math.PI / 4)) % 8].id;
   };
+  const track = (ev: any) => { if (live) setHov(at(ev)); };
+  const click = (ev: any) => { if (!live || !onPick) return; const id = at(ev); if (id) onPick(id); };
   return (
-    <View {...({ onPointerMove: track, onPointerLeave: () => setHov(null) } as object)} style={{ width: size, height: size, cursor: live ? 'pointer' : undefined } as object}>
-      <WheelSvg size={size} on={on} onPick={onPick} hov={live ? hov : null} />
+    <View {...({ onPointerMove: track, onPointerLeave: () => setHov(null), onClick: click } as object)} style={{ width: size, height: size, cursor: live ? 'pointer' : undefined } as object}>
+      <WheelSvg size={size} on={on} hov={live ? hov : null} />
     </View>
   );
 }
