@@ -1,5 +1,7 @@
 /** Габил: проигрыватель карт колоды в виде псевдочата. Одна механика = один способ ответить. */
-import { FeelDeck, drawOne, feelSub, feelTitle } from './Feel';
+import { FeelDeck, drawOne, feelSub, feelTitle, type Item } from './Feel';
+import { EMO } from '../content/rooms/emo';
+import { COMPLEX } from '../content/emoDeck';
 import { DrawGate } from './Draw';
 import { BreathCard } from './Breath';
 import { SurvivorCard } from './Trap';
@@ -21,6 +23,14 @@ import { Big5Card } from './Big5';
 
 type Card = Record<string, any>;
 export const deckCards = (id: string): Card[] => id === 'fen-tests' ? [{ m: 'big5', t: 'Big Five' }, { m: 'disc', t: 'DISC' }] : id === 'zen-practice' ? [{ m: 'breath', t: 'Квадратное дыхание' }] : id === 'tox-traps' ? [{ m: 'trap', t: 'Ошибка выжившего' }] : id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
+/** список карт колоды для выбора в паспорте: [индекс в deckCards, название, ключ пройденности]; новые — первыми */
+export function cardMenu(id: string): [number, string, string][] {
+  const all = deckCards(id);
+  if (id === 'zen-feel') return all.map((_, k) => [k, k < EMO.length ? EMO[k].name : COMPLEX[k - EMO.length].name, k < EMO.length ? EMO[k].id : 'c' + (k - EMO.length)]);
+  const m = all.map((c, k) => [k, c.t || MECH[c.m]?.name || 'Карта ' + (k + 1), c.m === 'big5' || c.m === 'disc' ? c.m : c.m === 'trap' ? 'survivor' : c.m === 'breath' ? 'box' : String(k)] as [number, string, string]);
+  return (CARDS as Record<string, Card[]>)[id] ? m.reverse() : m;
+}
+export const feelItemAt = (k: number): Item => (k < EMO.length ? { kind: 'simple', id: EMO[k].id } : { kind: 'complex', i: k - EMO.length });
 const MID: Record<string, string> = { mirror: 'mirror', who: 'who', myth: 'myth', puzzle: 'puzzle', exp: 'exp', ritual: 'ritual', post: 'post', co: 'co', bridge: 'bridge', flip: 'myth' };
 const shuffle = <X,>(a: X[], seed: number) => a.map((x, i) => [x, ((i + 1) * 9301 + seed * 49297) % 233280] as const).sort((p, q) => p[1] - q[1]).map((p) => p[0]);
 
@@ -107,10 +117,11 @@ function CardChat({ d, c, seed, done }: { d: Deck; c: Card; seed: number; done: 
   );
 }
 
-export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: Card[] }) {
+export function Play({ d, close, cards, pick }: { d: Deck; close: () => void; cards?: Card[]; pick?: number }) {
   /* логика Оракула: берёшь одну карту — короткий флоу — и назад. Сначала непройденные. */
   const [list] = useState(() => {
     const all = cards || deckCards(d.id);
+    if (pick != null && all[pick]) return [{ ...all[pick], _k: pick }];
     if (cards || all.length <= 1) return all;
     const done = doneOf(d.id);
     if (d.id === 'fen-tests') { const f = all.find((x) => !done.includes(x.m)); return [f || all[Math.floor(Math.random() * all.length)]]; }
@@ -122,7 +133,7 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   const [i, setI] = useState(0);
   const [rates, setRates] = useState<string[]>([]);
   const c = list[i];
-  const [fi] = useState(drawOne);
+  const [fi] = useState<Item>(() => (pick != null && d.id === 'zen-feel' ? feelItemAt(pick) : drawOne()));
   if (c && c.m === 'feel') return <DrawGate d={d} title={feelTitle(fi)} sub={feelSub(fi)} close={close}><FeelChat title={`${d.name} ${verOf(d.id)}`} close={close} item={fi} /></DrawGate>;
   if (c && c.m === 'breath') return <DrawGate d={d} title="Квадратное дыхание" sub="Минута — повторяй за огоньком" close={close}><PracticeChat title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
   if (c && c.m === 'big5') return <DrawGate d={d} title="Тест Big Five" sub="Пять черт личности · 20 фраз" close={close}><Big5Card title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;

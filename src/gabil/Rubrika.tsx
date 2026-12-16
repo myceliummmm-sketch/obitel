@@ -7,7 +7,8 @@ import { Avatar, Button, Chip, Head, Kicker, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
 import { BUILD, VERSIONS, verOf, DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
 import { useStatus } from './cloud';
-import { Play, deckCards } from './Play';
+import { Play, cardMenu, deckCards } from './Play';
+import { doneOf } from './progress';
 import { GCOL, MechFilters, MechList, MechPage, type MSt } from './Mechs';
 import { MIcon } from './MechIcons';
 import { KinoBack } from './Kino';
@@ -76,11 +77,13 @@ function Shelf({ title, lead, sub, list, open, wrap }: { title: string; lead?: R
   );
 }
 
-function Passport({ d, close, setSt, play, openMech }: { d: Deck; close: () => void; setSt: (s: Status) => void; play: () => void; openMech?: (m: Mech) => void }) {
+function Passport({ d, close, setSt, play, openMech }: { d: Deck; close: () => void; setSt: (s: Status) => void; play: (k?: number) => void; openMech?: (m: Mech) => void }) {
   const t = HOUSE_THEME[d.h];
+  const menu = d.cards > 1 ? cardMenu(d.id) : [];
+  const done = doneOf(d.id);
   const [msg, setMsg] = useState('');
   return (
-    <Screen house={d.h} foot={<Button title={d.cards ? (d.byFlow ? 'Играть' : 'Взять карту') : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
+    <Screen house={d.h} foot={<Button title={d.cards ? (d.byFlow ? 'Играть' : menu.length ? 'Взять случайную карту' : 'Взять карту') : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
       <Top back={close} kick={'ПАСПОРТ · ' + verOf(d.id) + ' · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + (d.cards === 1 ? ' карта' : d.cards < 5 ? ' карты' : ' карт')} kickColor={t.label} />
       <View style={{ flexDirection: 'row', gap: S.s3, alignItems: 'center', marginTop: S.s2 }}>
         <Avatar h={d.h} size={40} />
@@ -95,6 +98,24 @@ function Passport({ d, close, setSt, play, openMech }: { d: Deck; close: () => v
           </Pressable>
         ))}
       </View>
+      {menu.length ? (
+        <>
+          <Kicker color={t.label} style={{ marginTop: S.s6 }}>КАРТЫ КОЛОДЫ · ВЫБЕРИ ИЛИ ВОЗЬМИ СЛУЧАЙНУЮ</Kicker>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: S.s3 }}>
+            {menu.map(([k, name, key], i) => {
+              const ok = done.includes(key);
+              return (
+                <Pressable key={k} accessibilityLabel={'карта ' + name} onPress={() => play(k)} style={({ hovered }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14,
+                  borderWidth: 1.5, borderColor: hovered ? C.peach : i === 0 ? t.accent : 'rgba(246,234,214,0.16)', backgroundColor: hovered ? 'rgba(224,112,63,0.14)' : i === 0 ? t.s2 : 'rgba(246,234,214,0.04)', transform: [{ translateY: hovered ? -2 : 0 }] })}>
+                  {i === 0 && !d.id.startsWith('zen-feel') ? <Txt style={{ fontFamily: F.sansBold, fontSize: 10, letterSpacing: 1, color: t.label }}>НОВАЯ</Txt> : null}
+                  <Txt style={{ fontFamily: F.sansSemi, fontSize: 14, color: C.cream }}>{name}</Txt>
+                  {ok ? <Txt style={{ fontSize: 13, color: '#3DD68C' }}>✓</Txt> : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
       {FLOW[d.id] ? (
         <>
           <Kicker color={t.label} style={{ marginTop: S.s6 }}>КАК УСТРОЕНА КАРТА · {FLOW[d.id].length} {FLOW[d.id].length < 5 ? 'ШАГА' : 'ШАГОВ'}</Kicker>
@@ -150,6 +171,7 @@ export function Rubrika() {
   const baseD: Deck = { id: 'base-42', h: 'zen', name: 'Путь к себе', promise: '42 карты про всё — пока целиком на тесте', m: ['story'], st: stMap['base-42'] || 'тест', cards: 42 };
   const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st, cards: deckCards(d.id).length }));
   const [playing, setPlaying] = useState(false);
+  const [pick, setPick] = useState<number | undefined>();
   const [mech, setMech] = useState<Mech | null>(null);
   const [panel, setPanel] = useState(false);
   const [mflt, setMflt] = useState<MSt[]>([]);
@@ -160,8 +182,8 @@ export function Rubrika() {
   useEffect(() => { setInner(!!(base || mech || open)); return () => setInner(false); }, [base, mech, open]);
   if (base) return <Base42 close={() => { (globalThis as Record<string, unknown>).__fromGabil = false; setBase(false); }} />;
   if (mech) return <MechPage m={mech} close={() => setMech(null)} />;
-  if (open && playing) return <Play d={open} close={() => { setPlaying(false); setOpen(null); }} />;
-  if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} play={() => setPlaying(true)} openMech={setMech} />;
+  if (open && playing) return <Play d={open} pick={pick} close={() => { setPlaying(false); setPick(undefined); setOpen(null); }} />;
+  if (open) return <Passport d={open} close={() => setOpen(null)} setSt={(k) => setSt(open.id, k)} play={(k) => { setPick(k); setPlaying(true); }} openMech={setMech} />;
   const vis = flt.length ? all.filter((d) => flt.includes(d.st)) : all;
   const by = (h: HouseId) => vis.filter((d) => d.h === h);
   const go = (d: Deck) => setOpen(d.id);
