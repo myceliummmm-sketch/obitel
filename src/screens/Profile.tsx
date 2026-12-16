@@ -271,6 +271,14 @@ export function Profile() {
 
       <Account />
 
+      <Section title="настройки">
+        <View style={{ borderRadius: R.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)', backgroundColor: 'rgba(255,255,255,0.04)', overflow: 'hidden' }}>
+          <Opt icon="M4 10v4h3l5 4V6L7 10H4zm12-1a4 4 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11" title="Звук" note="В игре пока нет звуков. Настройка сработает, когда они появятся." on={s.p.opt?.sound !== false} onFlip={(v) => set((x) => { x.p.opt = { ...x.p.opt, sound: v }; })} />
+          <Opt icon="M9 4h6v16H9zM5 8v8M19 8v8" title="Вибрация" note={Platform.OS === 'web' ? 'Отклик на нажатия. Работает в приложении на телефоне, в браузере её нет.' : 'Лёгкий отклик на нажатия и удержание.'} on={s.p.opt?.haptics !== false} onFlip={(v) => set((x) => { x.p.opt = { ...x.p.opt, haptics: v }; })} />
+          <Opt last icon="M4 16l4-5 4 3 4-6 4 5M4 20h16" title="Живой фон" note="Медленный наезд камеры на картинках эпизодов. Выключи, если укачивает." on={s.p.opt?.motion !== false} onFlip={(v) => set((x) => { x.p.opt = { ...x.p.opt, motion: v }; })} />
+        </View>
+      </Section>
+
       <Section title="что видно в сторис">
         <Segment items={[['words', 'мои слова'], ['obj', 'только предмет']] as const} on={s.p.story} onPick={(k) => set((x) => { x.p.story = k; })} />
         <Meta>{s.p.story === 'words' ? 'В сторис попадут твои ответы на предмете.' : 'В сторис попадёт только предмет, без твоих слов.'}</Meta>
@@ -278,6 +286,27 @@ export function Profile() {
 
       <TextBtn title={s.v.rs ? 'нажми ещё раз — прогресс сотрётся' : 'начать заново'} onPress={reset} />
     </Screen>
+  );
+}
+
+/** строка настройки: иконка, название с пояснением и переключатель */
+function Opt({ icon, title, note, on, onFlip, last }: { icon: string; title: string; note: string; on: boolean; onFlip: (v: boolean) => void; last?: boolean }) {
+  const a = React.useRef(new Animated.Value(on ? 1 : 0)).current;
+  useEffect(() => { Animated.timing(a, { toValue: on ? 1 : 0, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }).start(); }, [on, a]);
+  return (
+    <Pressable accessibilityRole="switch" accessibilityLabel={title} accessibilityState={{ checked: on }} onPress={() => onFlip(!on)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: S.s4, borderBottomWidth: last ? 0 : 1, borderBottomColor: 'rgba(255,255,255,0.08)' }}>
+      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244,180,138,0.12)' }}>
+        <Svg width={22} height={22} viewBox="0 0 24 24"><Path d={icon} fill="none" stroke={on ? C.peach : C.text2} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt style={[T.chip, { fontSize: 16 }]}>{title}</Txt>
+        <Meta style={{ fontSize: 12, lineHeight: 16 }}>{note}</Meta>
+      </View>
+      <Animated.View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: a.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,255,255,0.14)', C.peach] }) }}>
+        <Animated.View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: on ? C.night : '#d8d2c8', transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }] }} />
+      </Animated.View>
+    </Pressable>
   );
 }
 

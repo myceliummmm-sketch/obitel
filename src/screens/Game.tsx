@@ -117,7 +117,6 @@ export function Table() {
         ) : null}
       </Stage>
       {/* путь раунда и карточка «ещё на острове» временно убраны: экран отдан Оракулу */}
-      {tw ? <Meta style={{ textAlign: 'center', marginTop: 4 }}>Оракул раздал три карты. Он ждёт тебя с новыми.</Meta> : null}
       {/* главная кнопка занимает всё свободное место под Оракулом */}
       <View style={{ flex: 1, minHeight: 64, paddingTop: S.s3, paddingBottom: S.s3 }}>{btn}</View>
     </Screen>

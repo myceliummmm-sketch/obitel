@@ -17,6 +17,7 @@ import { useProgress } from './progress';
 import { BACKS, coverOf } from './Covers';
 import { setInner, setView, useView } from './view';
 import type { Mech } from './data';
+import { go as storeGo } from '../state/store';
 
 const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
 const STS = Object.keys(ST_COL) as Status[];
@@ -206,6 +207,10 @@ export function Rubrika() {
               <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: mode === k ? C.night : C.cream }}>{l}</Txt>
             </Pressable>
           ))}
+          <Pressable onPress={() => { const g = globalThis as Record<string, unknown>; g.__fromGabil = 'game'; const v = g.__appV as { scr?: string } | undefined; storeGo((v && v.scr && v.scr !== 'gabil' ? v : { scr: 'o1' }) as never); }}
+            style={({ hovered }: any) => ({ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: hovered ? 'rgba(246,234,214,0.14)' : 'transparent' })}>
+            <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: C.cream }}>Игра ›</Txt>
+          </Pressable>
         </View>
       </View>
       {mode === 'h'

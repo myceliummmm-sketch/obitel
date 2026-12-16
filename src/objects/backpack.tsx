@@ -8,6 +8,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
+import { hapticsOn } from '../state/store';
 import { C } from '../theme';
 import { Txt } from '../ui/text';
 import { short } from '../content/text';
@@ -133,7 +134,7 @@ export function LiveBackpack({ item, still }: { item?: string; still?: boolean }
     had.current = has;
     Animated.spring(tag, { toValue: has ? 1 : 0, friction: 5, tension: 120, useNativeDriver: native }).start();
     if (has) {
-      if (native) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      if (native && hapticsOn()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       if (!reduce) {
         wig.setValue(0);
         Animated.sequence([

@@ -13,12 +13,12 @@ import {
   type EmoFrame, type EmoId, type Story,
 } from '../content/rooms/emo';
 import { COMPLEX, type Complex } from '../content/emoDeck';
-import { emoSet, finishEmo, get, go, useStore } from '../state/store';
+import { emoSet, finishEmo, get, go, hapticsOn, useStore } from '../state/store';
 import { track } from '../state/track';
 import { tx } from '../content/text';
 import { Button, Button2, Kicker, g, Meta as KMeta, Rich, Spacer, TextBtn, Txt, toast } from '../ui/kit';
 import { Share as ShareIcon, Key as KeyIcon } from '../ui/icons';
-import { Floaty } from '../ui/hero';
+import { Embers, Floaty } from '../ui/hero';
 import { roomArt } from '../objects/room';
 import { ObitelMark } from '../objects/svg';
 import { BackCtx, Big, FrameCtx, Glow2, Plate, Say, Shell, Soft, StoryBar, TapNext, plateEnd, sayDur, useReveal } from './Room';
@@ -27,7 +27,7 @@ import { GIFT_URL, canShareFiles, captureFrameWeb, downloadWeb, shareAny, shareF
 const nat = Platform.OS !== 'web';
 const GOLD = '#d6b470';
 const VIOLET = HOUSE_THEME.virgilia.label;
-const buzz = (ok: boolean) => { if (nat) Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {}); };
+const buzz = (ok: boolean) => { if (nat && hapticsOn()) Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {}); };
 /** перемешать слова лесенки, но не в правильном порядке */
 const shuffle3 = (a: string[], seed: number) => { const o = [[1, 2, 0], [2, 0, 1], [1, 0, 2], [0, 2, 1], [2, 1, 0]][seed % 5]; return o.map((i) => a[i]); };
 
@@ -585,7 +585,7 @@ export function Wheel({ size, on, off, onPick }: { size: number; on?: EmoId; off
 }
 
 /* ---------- 2-10… испытание 2: лесенка ---------- */
-export function Steps3({ color, words, lit, h, level, onLevel, fill }: { color: string; words: (string | null)[]; lit?: boolean; h: number; level?: number; onLevel?: (i: number) => void; /** ступени по очереди наливаются цветом снизу вверх, по кругу */ fill?: boolean }) {
+export function Steps3({ color, words, lit, h, level, onLevel, fill, grad }: { color: string; words: (string | null)[]; lit?: boolean; h: number; level?: number; onLevel?: (i: number) => void; /** сочный статичный градиент через всю лесенку (для врапа) */ grad?: boolean; /** ступени по очереди наливаются цветом снизу вверх, по кругу */ fill?: boolean }) {
   const bw = Math.min(118, h * 0.42);
   const fv = useRef([0, 1, 2].map(() => new Animated.Value(fill ? 0 : 1))).current;
   useEffect(() => {
@@ -599,14 +599,14 @@ export function Steps3({ color, words, lit, h, level, onLevel, fill }: { color: 
   }, [fill]);
   const gid = 'st' + color.slice(1);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: h }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: grad ? h + 56 : h }}>
       {words.map((w, i) => {
         const on = level === i, full = !!(w || lit), bh = h * (0.42 + i * 0.29);
-        return (
+        const col = (
           <Pressable key={i} disabled={!onLevel} onPress={() => onLevel?.(i)} accessibilityRole={onLevel ? 'button' : undefined} accessibilityLabel={onLevel ? LEVELS[i] : undefined}
             style={{ width: bw, height: bh, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-start', paddingTop: 12, paddingHorizontal: 4,
               backgroundColor: full ? '#120d0a' : 'rgba(246,234,214,0.04)', borderWidth: on ? 2.5 : 1.5, borderColor: on ? '#fff3d6' : full ? '#c9a35a' : 'rgba(246,234,214,0.22)', borderStyle: full ? 'solid' : 'dashed',
-              boxShadow: on ? `0px 0px 22px ${color}` : full ? '0px 8px 18px rgba(0,0,0,0.45)' : undefined }}>
+              boxShadow: on ? `0px 0px 22px ${color}` : grad ? `0px 0px 16px ${color}88` : full ? '0px 8px 18px rgba(0,0,0,0.45)' : undefined }}>
             {full ? (
               /* светящийся столбик: снизу темнее, сверху ярче, с бликом стекла (слой без текста) */
               <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', height: fv[i].interpolate({ inputRange: [0, 1], outputRange: [0, bh] }) }}>
@@ -615,43 +615,89 @@ export function Steps3({ color, words, lit, h, level, onLevel, fill }: { color: 
                   <LinearGradient id={gid + i} x1="0" y1="0" x2="0" y2="1">
                     <Stop offset="0" stopColor={color} stopOpacity={[0.62, 0.8, 0.98][i]} /><Stop offset="1" stopColor={color} stopOpacity={[0.16, 0.28, 0.42][i]} />
                   </LinearGradient>
+                  {/* градиент одной полосой через все три ступени: тёплый свет → цвет чувства → глубокий */}
+                  <LinearGradient id={gid + 'w' + i} gradientUnits="userSpaceOnUse" x1={-i * (bw + 10)} y1={bh} x2={3 * bw + 20 - i * (bw + 10)} y2={bh - h}>
+                    <Stop offset="0" stopColor="#ffd88a" /><Stop offset="0.5" stopColor={color} /><Stop offset="1" stopColor="#4a123a" />
+                  </LinearGradient>
+                  <LinearGradient id={gid + 'v' + i} x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0" stopColor="#ffffff" stopOpacity={0.22} /><Stop offset="0.4" stopColor="#ffffff" stopOpacity={0} /><Stop offset="1" stopColor="#000000" stopOpacity={0.3} />
+                  </LinearGradient>
                   <LinearGradient id={gid + 'g'} x1="0" y1="0" x2="1" y2="0">
                     <Stop offset="0" stopColor="#ffffff" stopOpacity={0.16} /><Stop offset="0.35" stopColor="#ffffff" stopOpacity={0} /><Stop offset="1" stopColor="#000000" stopOpacity={0.18} />
                   </LinearGradient>
                 </Defs>
-                <Rect width={bw} height={bh} fill={`url(#${gid}${i})`} />
+                {grad ? <><Rect width={bw} height={bh} y={0} fill={`url(#${gid}w${i})`} /><Rect width={bw} height={bh} fill={`url(#${gid}v${i})`} /></> : <Rect width={bw} height={bh} fill={`url(#${gid}${i})`} />}
                 <Rect width={bw} height={bh} fill={`url(#${gid}g)`} />
                 <Rect x={6} y={5} width={bw - 12} height={2} rx={1} fill="#ffffff" opacity={0.22} />
               </Svg>
               </Animated.View>
             ) : null}
             {/* слово проявляется сменой цвета, когда ступень налилась (без прозрачности слоя — для Safari) */}
-            <Animated.Text numberOfLines={1} style={{ fontFamily: F.serif, fontSize: (w || '').length > 10 ? (bw < 90 ? 13 : 15) : TINY ? 17 : 19, lineHeight: 22, textAlign: 'center', textShadowRadius: 6, color: fv[i].interpolate({ inputRange: [0, 0.75, 1], outputRange: ['rgba(255,246,230,0)', 'rgba(255,246,230,0)', 'rgba(255,246,230,1)'] }), textShadowColor: fv[i].interpolate({ inputRange: [0, 0.75, 1], outputRange: ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.6)'] }) }}>{w || ''}</Animated.Text>
-            <View style={{ position: 'absolute', bottom: 8, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(10,8,6,0.5)' }}>
+            {grad ? null : (
+              <Animated.Text numberOfLines={1} style={{ fontFamily: F.serif, fontSize: Math.max(10, Math.min(TINY ? 17 : 19, (bw - 12) / Math.max(1, (w || '').length * 0.5))), lineHeight: 22, textAlign: 'center', textShadowRadius: 6, color: fv[i].interpolate({ inputRange: [0, 0.75, 1], outputRange: ['rgba(255,246,230,0)', 'rgba(255,246,230,0)', 'rgba(255,246,230,1)'] }), textShadowColor: fv[i].interpolate({ inputRange: [0, 0.75, 1], outputRange: ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.6)'] }) }}>{w || ''}</Animated.Text>
+            )}
+{grad ? null : (
+              <View style={{ position: 'absolute', bottom: 8, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(10,8,6,0.5)' }}>
               <Txt style={{ fontFamily: F.sansBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1.4, color: full ? '#f3d9a4' : 'rgba(246,234,214,0.6)' }}>{LEVELS[i].toUpperCase()}</Txt>
             </View>
+            )}
             {on ? <View style={{ position: 'absolute', top: 6, right: 6, width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff3d6' }} /> : null}
           </Pressable>
+        );
+        if (!grad) return col;
+        /* на врапе слово стоит над ступенькой, на тёмном фоне: читается на любом цвете чувства */
+        return (
+          <View key={i} style={{ alignItems: 'center', gap: 8 }}>
+            <Txt numberOfLines={1} style={{ width: bw + 10, textAlign: 'center', fontFamily: on ? F.serifItalic : F.serif, fontSize: Math.max(11, Math.min(on ? 22 : 18, (bw + 6) / Math.max(1, (w || '').length * 0.5))), lineHeight: 26,
+              color: on ? color : C.cream, textShadowColor: on ? color : 'rgba(0,0,0,0.6)', textShadowRadius: on ? 12 : 6 }}>{w || ''}</Txt>
+            {col}
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 11, lineHeight: 14, letterSpacing: 1.6, color: on ? color : '#c9a86a' }}>{LEVELS[i].toUpperCase()}</Txt>
+          </View>
         );
       })}
     </View>
   );
 }
 /** Лесенка: три ступени на весь экран — тихая низкая, громкая высокая. Слова ставятся по тапу, снимаются тапом по последней. */
-function Stairs({ e, words, state, onStep, W, H }: { e: (typeof EMO)[number]; words: (string | null)[]; state: 'play' | 'bad' | 'ok'; onStep: (i: number) => void; W: number; H: number }) {
-  const bw = (W - 20) / 3;
+/** волна по кромке воды: синусоида шириной в две ступени, едет по кругу (слой без текста) */
+function Wave({ w, color }: { w: number; color: string }) {
+  const x = useRef(new Animated.Value(0)).current;
+  useEffect(() => { const l = Animated.loop(Animated.timing(x, { toValue: 1, duration: 1800, easing: Easing.linear, useNativeDriver: nat })); l.start(); return () => l.stop(); }, []);
+  const n = 4, seg = (w * 2) / n;
+  let d = `M0 6`;
+  for (let k = 0; k < n; k++) d += ` Q${k * seg + seg / 4} 0 ${k * seg + seg / 2} 6 T${(k + 1) * seg} 6`;
+  d += ` V14 H0 Z`;
+  return (
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: -6, width: w * 2, height: 14, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, -w] }) }] }}>
+      <Svg width={w * 2} height={14}><Path d={d} fill={color} /></Svg>
+    </Animated.View>
+  );
+}
+/** 2-12 лесенка: верное слово — ступень заполняется водой цвета чувства снизу вверх */
+function Stairs({ e, words, state, onStep, W, H, good, badI }: { e: (typeof EMO)[number]; words: (string | null)[]; state: 'play' | 'bad' | 'ok'; onStep: (i: number) => void; W: number; H: number; good: boolean[]; badI: number }) {
+  const bw = Math.floor((W - 20) / 3);
+  const lv = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+  useEffect(() => {
+    good.forEach((g, i) => Animated.timing(lv[i], { toValue: g ? 1 : 0, duration: g ? 1100 : 250, easing: g ? Easing.out(Easing.cubic) : Easing.in(Easing.quad), useNativeDriver: false }).start());
+  }, [good.join()]);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, height: H }}>
       {[0, 1, 2].map((i) => {
-        const w = words[i], bad = state === 'bad', ok = state === 'ok', bh = H * [0.46, 0.73, 1][i];
-        const fill = ok ? e.color + ['66', 'aa', 'ee'][i] : bad ? 'rgba(226,82,63,0.35)' : w ? 'rgba(246,234,214,0.12)' : 'rgba(246,234,214,0.04)';
+        const w = words[i], bad = badI === i || state === 'bad', ok = good[i], bh = H * [0.46, 0.73, 1][i];
         return (
-          <Pressable key={i} disabled={!w || state !== 'play'} onPress={() => onStep(i)} accessibilityRole="button" accessibilityLabel={`${LEVELS[i]}: ${w || 'пусто'}`}
-            style={{ width: bw, height: bh, borderRadius: 18, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 4, backgroundColor: fill,
+          <Pressable key={i} disabled={!w || ok || state !== 'play'} onPress={() => onStep(i)} accessibilityRole="button" accessibilityLabel={`${LEVELS[i]}: ${w || 'пусто'}`}
+            style={{ width: bw, height: bh, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 4,
+              backgroundColor: bad ? 'rgba(226,82,63,0.35)' : w ? 'rgba(246,234,214,0.08)' : 'rgba(246,234,214,0.04)',
               borderWidth: 2, borderStyle: w || ok ? 'solid' : 'dashed', borderColor: bad ? '#e2523f' : ok ? e.color : w ? 'rgba(246,234,214,0.6)' : 'rgba(246,234,214,0.3)',
-              boxShadow: ok ? `0px 0px 24px ${e.color}88` : bad ? '0px 0px 22px rgba(226,82,63,0.7)' : undefined }}>
-            <Txt numberOfLines={1} style={{ fontFamily: F.serif, fontSize: (w || '').length > 10 ? 17 : (w || '').length > 8 ? 19 : 22, lineHeight: 26, color: ok && i === 2 ? '#1a120b' : '#fff6e6' }}>{w || ''}</Txt>
-            <Txt style={{ fontFamily: F.sansBold, fontSize: 13, lineHeight: 16, letterSpacing: 1.6, color: ok && i === 2 ? '#1a120b' : 'rgba(246,234,214,0.7)' }}>{LEVELS[i].toUpperCase()}</Txt>
+              boxShadow: ok ? `0px 0px 22px ${e.color}88` : bad ? '0px 0px 22px rgba(226,82,63,0.7)' : undefined }}>
+            {/* вода: поднимается снизу, по кромке бежит волна (слой без текста) */}
+            <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, opacity: lv[i].interpolate({ inputRange: [0, 0.02, 1], outputRange: [0, 1, 1] }), height: lv[i].interpolate({ inputRange: [0, 1], outputRange: [0, bh + 8] }) }}>
+              <Wave w={bw} color={e.color + 'dd'} />
+              <View style={{ position: 'absolute', left: 0, right: 0, top: 7, bottom: 0, backgroundColor: e.color + 'dd' }} />
+              <View style={{ position: 'absolute', left: 0, right: 0, top: 7, height: 26, backgroundColor: 'rgba(255,255,255,0.14)' }} />
+            </Animated.View>
+            <Txt numberOfLines={1} style={{ fontFamily: F.serif, fontSize: Math.max(13, Math.min(22, (bw - 10) / Math.max(1, (w || '').length * 0.5))), lineHeight: 26, color: '#fff6e6', textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 6 }}>{w || ''}</Txt>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 13, lineHeight: 16, letterSpacing: 1.6, color: ok ? '#fff6e6' : 'rgba(246,234,214,0.7)', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 }}>{LEVELS[i].toUpperCase()}</Txt>
           </Pressable>
         );
       })}
@@ -671,32 +717,36 @@ function LadderStep({ emo, kick, next, leave }: { emo: EmoId; kick: string; next
   const t0 = useRef(Date.now());
   /* вернулся назад — играем заново */
   useEffect(() => { emoSet((x) => { delete x.a.ladderOk[emo]; delete x.a.ladder[emo]; }); }, [emo]);
-  const check = (p: string[]) => {
-    if (p.every((x, i) => x === e.steps[i])) { buzz(true); setState('ok'); emoSet((x) => { x.a.ladderOk[emo] = tries === 0; x.a.ms.push(Date.now() - t0.current); }); return; }
-    /* ошибка: ступени мигают красным, трясутся и пустеют; дальше — только когда расставлено верно */
-    buzz(false); sh.run(); setState('bad'); setTries(tries + 1);
-    setTimeout(() => { setPlaced([]); setState('play'); }, 650);
-  };
+  const [badI, setBadI] = useState(-1);
+  /* каждое слово проверяется сразу: верное — ступень наливается водой, неверное — ступень вспыхивает красным и слово снимается */
   const put = (w: string) => {
     if (state !== 'play' || placed.includes(w) || placed.length >= 3) return;
+    const i = placed.length;
+    if (w !== e.steps[i]) {
+      buzz(false); sh.run(); setBadI(i); setPlaced([...placed, w]); setTries(tries + 1);
+      setTimeout(() => { setPlaced(placed); setBadI(-1); }, 650);
+      return;
+    }
     const p = [...placed, w];
-    setPlaced(p);
-    if (p.length === 3) setTimeout(() => check(p), 250);
+    setPlaced(p); buzz(true);
+    if (p.length === 3) setTimeout(() => { setState('ok'); emoSet((x) => { x.a.ladderOk[emo] = tries === 0; x.a.ms.push(Date.now() - t0.current); }); }, 900);
   };
-  const unput = (i: number) => { if (state !== 'play' || i !== placed.length - 1) return; setPlaced(placed.slice(0, -1)); };
   const words = [0, 1, 2].map((i) => placed[i] || null);
-  const hint = state === 'ok' ? 'Верно! Ступени окрасились.' : tries ? 'Не тот порядок. Тихая ступень — то, что едва заметно. Ещё раз!' : '';
+  const good = [0, 1, 2].map((i) => placed[i] === e.steps[i] && badI !== i);
+  const [cw, setCw] = useState(0);
+  const hint = state === 'ok' ? 'Верно! Ступени наполнились.' : tries ? 'Не та ступень. Начни с самого слабого — того, что едва заметно.' : '';
   return (
     <Shell leave={leave} kick={kick} foot={state === 'ok' ? <Button title="Дальше" onPress={next} /> : undefined}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
         <Drop size={34} color={e.color} />
         <Txt style={[T.display, { fontSize: TINY ? 36 : 44, lineHeight: TINY ? 40 : 48 }]}>{e.name}</Txt>
       </View>
-      <Q t="Расставь от тихого к громкому" />
-      {hint ? <Hint t={hint} ok={state === 'ok'} /> : placed.length ? <Meta style={{ textAlign: 'center' }}>Последнее слово можно снять — тапни его ступень.</Meta> : null}
+      <Q t="Расставь от слабого к сильному" />
+      {hint ? <Hint t={hint} ok={state === 'ok'} /> : null}
       <Spacer />
-      <Animated.View style={[{ alignItems: 'center' }, sh.style]}>
-        <Stairs e={e} words={words} state={state} onStep={unput} W={W} H={Math.min(360, height * 0.4)} />
+      {/* ширину берём у самого блока, а не у окна: в широком окне приложение уже экрана */}
+      <Animated.View onLayout={(ev) => setCw(ev.nativeEvent.layout.width)} style={[{ alignSelf: 'stretch', alignItems: 'center' }, sh.style]}>
+        <Stairs e={e} words={words} state={state} onStep={() => {}} W={Math.min(W, cw || W)} H={Math.min(360, height * 0.4)} good={good} badI={badI} />
       </Animated.View>
       <Spacer />
       {state !== 'ok' ? (
@@ -717,11 +767,22 @@ function More({ next, leave }: Nav) {
   const [i, setI] = useState(-1);
   if (i >= 0) return <LadderStep key={i} emo={LADDER_MORE[i]} kick={`ещё лесенки · ${i + 1} из ${LADDER_MORE.length}`} next={() => (i + 1 < LADDER_MORE.length ? setI(i + 1) : next())} leave={leave} />;
   return (
-    <Shell leave={leave} kick="испытание 2 · громкость" foot={<View style={{ gap: 10 }}><Button title="Дальше" onPress={next} /><Button2 title={`Хочу ещё · ${LADDER_MORE.length} чувства`} onPress={() => setI(0)} /></View>}>
+    <Shell leave={leave} kick="испытание 2 · громкость" bg="emo-2-12m" foot={<View style={{ gap: 10 }}><Pulse><Button title={`Хочу ещё · ${LADDER_MORE.length} чувства`} onPress={() => setI(0)} /></Pulse><Button2 title="Дальше" onPress={next} /></View>}>
+      {/* четыре новые капли над ступеньками на арте мерцают по очереди — ждут, когда их зажгут */}
+      <MoreGlows />
       <Spacer />
-      <Say l={{ who: 'virgilia', t: 'Гнев, страх, радость и грусть ты слышишь. Хочешь — пройдём ещё четыре чувства. Или дальше.' }} />
-      <Spacer />
+      <Say l={{ who: 'virgilia', t: 'Гнев, страх, радость и грусть ты слышишь. Хочешь — зажжём ещё четыре чувства. Или дальше.' }} />
     </Shell>
+  );
+}
+/** 2-12m: цветные искры четырёх незажжённых чувств поднимаются по экрану (слои без текста) */
+const MORE_COLORS = ['#5fd3c8', '#a98af0', '#6fd36a', '#f0a040'];
+function MoreGlows() {
+  const [sz, setSz] = useState<{ w: number; h: number } | null>(null);
+  return (
+    <View pointerEvents="none" onLayout={(e) => setSz({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
+      {sz ? MORE_COLORS.map((c) => <View key={c} style={{ position: 'absolute', left: 0, top: 0 }}><Embers w={sz.w} h={sz.h * 0.75} color={c} n={3} /></View>) : null}
+    </View>
   );
 }
 
@@ -850,7 +911,7 @@ function RecipeScreen({ c, id, kick, house, bg, top, reply, leave, foot, onSolve
 function StoryStep({ i, next, leave }: { i: number } & Nav) {
   const st = STORIES[i];
   /* вход и возврат назад — история заново */
-  useEffect(() => { emoSet((x) => { delete x.a.story[st.id]; }); }, [st.id]);
+  useEffect(() => { emoSet((x) => { delete x.a.story[st.id]; if (x.a.storyHit) delete x.a.storyHit[st.id]; }); }, [st.id]);
   const [miss, setMiss] = useState<number | null>(null);
   const [res, setRes] = useState<boolean | null>(null);
   const [read, setRead] = useState(1);
@@ -858,7 +919,7 @@ function StoryStep({ i, next, leave }: { i: number } & Nav) {
   const open = res != null;
   const pick = (k: number) => {
     if (open) return;
-    if (k === st.right) { buzz(true); setRes(miss == null); emoSet((x) => { x.a.story[st.id] = miss == null; x.a.ms.push(Date.now() - t0.current); }); return; }
+    if (k === st.right) { buzz(true); setRes(miss == null); emoSet((x) => { x.a.story[st.id] = miss == null; (x.a.storyHit ||= {})[st.id] = true; x.a.ms.push(Date.now() - t0.current); }); return; }
     buzz(false);
     if (miss == null) { setMiss(k); return; }
     setRes(false); emoSet((x) => { x.a.story[st.id] = false; x.a.ms.push(Date.now() - t0.current); });
@@ -906,11 +967,11 @@ function MoreStory({ next, leave }: Nav) {
   const c = i >= 0 ? DECK_MORE[i] : null;
   const go2 = () => { if (i + 1 >= DECK_MORE.length) { next(); return; } setI(i + 1); };
   if (!c) return (
-    <Shell leave={leave} kick="испытание 3 · люди" foot={<View style={{ gap: 10 }}><Button title="Идём к счёту" onPress={next} /><Button2 title={`Хочу ещё · ${DECK_MORE.length} карты`} onPress={() => setI(0)} /></View>}>
+    <Shell leave={leave} kick="испытание 3 · люди" bg="emo-2-22m" foot={<View style={{ gap: 10 }}><Pulse><Button title={`Хочу ещё · ${DECK_MORE.length} карты`} onPress={() => setI(0)} /></Pulse><Button2 title="Идём к счёту" onPress={next} /></View>}>
+      <MoreGlows />
       <Spacer />
-      <Say l={{ who: 'virgilia', t: 'Хочешь — разберём, из чего сложены остальные чувства. Или идём к счёту.' }} />
+      <Say l={{ who: 'virgilia', t: 'Хочешь — полистаем дальше и узнаем, из чего сложены остальные чувства. Или идём к счёту.' }} />
       <Meta style={{ textAlign: 'center' }}>Эти карты не идут в счёт табло — только в твою коллекцию.</Meta>
-      <Spacer />
     </Shell>
   );
   const add = () => emoSet((x) => { const l = x.a.extra || []; if (!l.includes(c.id)) x.a.extra = [...l, c.id]; });
@@ -1057,77 +1118,52 @@ function Diploma({ w }: { w: number }) {
   const s = get();
   const r = s.rooms.emo!;
   const res = emoResult(r.a);
-  const name = s.rooms.ktoya?.res?.name || s.p.name || 'Житель острова';
+  /* имя игрока; если его нет — строку не показываем */
+  const name = (s.rooms.ktoya?.res?.name || s.p.name || '').trim();
   const k = w / 320;
-  const [hh, setHh] = useState(w * 1.3);
-  const INK = '#3b2614', VIO = '#6b3f8a', BR = '#b8924f';
-  /* шкала из точек вместо «6/8»: закрашено столько, сколько набрано */
+  const h = w * 4 / 3; // фон-пергамент 3:4 (Nano Banana): рамка, капли в углах, печать справа внизу
+  const INK = '#3b2614', VIO = '#6b3f8a', SUB = '#6a4e30';
   const dots = (n: number, of: number, c: string) => (
     <View style={{ flexDirection: 'row', gap: 3 * k, alignItems: 'center' }}>
       {Array.from({ length: of }, (_, q) => <View key={q} style={{ width: 7 * k, height: 7 * k, borderRadius: 4 * k, backgroundColor: q < n ? c : 'transparent', borderWidth: 1, borderColor: q < n ? c : 'rgba(90,65,40,0.45)' }} />)}
       <Txt style={{ fontFamily: F.sansBold, fontSize: 11 * k, lineHeight: 14 * k, color: VIO, marginLeft: 3 * k }}>{n}/{of}</Txt>
     </View>
   );
-  const row = (t: string, sub: string, n: number, of: number, c: string) => (
-    <View style={{ gap: 3 * k }}>
+  const row = (t: string, sub: string, n: number, first: number, of: number, c: string) => (
+    <View style={{ gap: 1 * k }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt style={{ fontFamily: F.serif, fontSize: 20 * k, lineHeight: 24 * k, color: INK }}>{t}</Txt>
+        <Txt style={{ fontFamily: F.serif, fontSize: 19 * k, lineHeight: 23 * k, color: INK }}>{t}</Txt>
         {dots(n, of, c)}
       </View>
-      <Txt style={{ fontFamily: F.sans, fontSize: 11.5 * k, lineHeight: 15 * k, color: '#5a4128' }}>{sub}</Txt>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Txt style={{ fontFamily: F.sans, fontSize: 10 * k, lineHeight: 13 * k, color: SUB }}>{sub}</Txt>
+        <Txt style={{ fontFamily: F.sans, fontSize: 10 * k, lineHeight: 13 * k, color: SUB }}>с 1-й попытки: {first}</Txt>
+      </View>
     </View>
   );
-  const rule = <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, marginVertical: 2 * k }}><View style={{ flex: 1, height: 1, backgroundColor: BR }} /><View style={{ width: 6 * k, height: 6 * k, transform: [{ rotate: '45deg' }], backgroundColor: BR }} /><View style={{ flex: 1, height: 1, backgroundColor: BR }} /></View>;
-  /* уголок-завиток рамки */
-  const curl = (st: object, rot: string) => (
-    <Svg width={30 * k} height={30 * k} viewBox="0 0 30 30" style={[{ position: 'absolute', transform: [{ rotate: rot }] }, st]}>
-      <Path d="M2 28 V10 C2 5 5 2 10 2 H28" fill="none" stroke={BR} strokeWidth={1.6} />
-      <Path d="M7 28 V13 C7 9.5 9.5 7 13 7 H28" fill="none" stroke={BR} strokeWidth={0.8} />
-      <Circle cx={10} cy={10} r={2.6} fill={BR} />
-    </Svg>
-  );
+  const rule = <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, marginVertical: 3 * k }}><View style={{ flex: 1, height: 1, backgroundColor: '#b8924f' }} /><View style={{ width: 5 * k, height: 5 * k, transform: [{ rotate: '45deg' }], backgroundColor: '#b8924f' }} /><View style={{ flex: 1, height: 1, backgroundColor: '#b8924f' }} /></View>;
   return (
-    <View onLayout={(e) => setHh(e.nativeEvent.layout.height)} style={{ width: w, borderRadius: 10 * k, padding: 22 * k, paddingTop: 20 * k, gap: 9 * k, borderWidth: 3 * k, borderColor: BR, backgroundColor: '#efe2c4', overflow: 'hidden', boxShadow: '0px 22px 54px rgba(0,0,0,0.6)' }}>
-      {/* пергамент: светлее в центре, темнее к краям, пара пятен (слой без текста) */}
-      <Svg pointerEvents="none" width={w} height={hh} style={{ position: 'absolute', left: -3 * k, top: -3 * k }}>
-        <Defs>
-          <RadialGradient id="parch" cx="50%" cy="45%" r="70%"><Stop offset="0" stopColor="#f7ecd2" /><Stop offset="0.7" stopColor="#ead9b2" /><Stop offset="1" stopColor="#c9ab74" /></RadialGradient>
-          <RadialGradient id="stain" cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor="#a07a3e" stopOpacity={0.14} /><Stop offset="1" stopColor="#a07a3e" stopOpacity={0} /></RadialGradient>
-        </Defs>
-        <Rect width={w} height={hh} fill="url(#parch)" />
-        <Ellipse cx={w * 0.82} cy={hh * 0.18} rx={w * 0.16} ry={w * 0.11} fill="url(#stain)" />
-        <Ellipse cx={w * 0.16} cy={hh * 0.78} rx={w * 0.2} ry={w * 0.12} fill="url(#stain)" />
-      </Svg>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 7 * k, right: 7 * k, top: 7 * k, bottom: 7 * k, borderWidth: 1, borderColor: BR, borderRadius: 5 * k }} />
-      {curl({ left: 4 * k, top: 4 * k }, '0deg')}{curl({ right: 4 * k, top: 4 * k }, '90deg')}{curl({ right: 4 * k, bottom: 4 * k }, '180deg')}{curl({ left: 4 * k, bottom: 4 * k }, '270deg')}
-      <Txt style={{ fontFamily: F.sansBold, fontSize: 9.5 * k, lineHeight: 13 * k, letterSpacing: 2, color: '#8a6a3a', textAlign: 'center' }}>ОБИТЕЛЬ · ЭПИЗОД 2 · № {islandNo(name + (r.doneAt || ''))}</Txt>
-      <Txt style={{ fontFamily: F.serif, fontSize: 42 * k, lineHeight: 46 * k, color: INK, textAlign: 'center', textShadowColor: 'rgba(255,255,255,0.6)', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>Эмодиплом</Txt>
-      <Txt style={{ fontFamily: F.serif, fontStyle: 'italic', fontSize: 21 * k, lineHeight: 25 * k, color: VIO, textAlign: 'center' }}>{name}</Txt>
-      {rule}
-      {row('Краски', 'узнаю чувство по описанию', res.colors, 8, '#c9892f')}
-      {row('Громкость', 'слышу силу чувства', res.loud, LADDER_MAIN.length, '#c0503e')}
-      {row('Люди', 'понимаю, что чувствует другой', res.people, 5, VIO)}
-      {rule}
-      <Txt style={{ fontFamily: F.serif, fontSize: 19 * k, lineHeight: 23 * k, color: INK, textAlign: 'center' }}>Дарю людям: <Txt style={{ color: VIO }}>{res.gift || '…'}</Txt></Txt>
-      <Txt style={{ fontFamily: F.serif, fontStyle: 'italic', fontSize: 16 * k, lineHeight: 20 * k, color: '#5a4128', textAlign: 'center' }}>«{MOTTO}»</Txt>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 * k }}>
-        <View>
-          <Txt style={{ fontFamily: F.serif, fontStyle: 'italic', fontSize: 24 * k, lineHeight: 26 * k, color: '#4a2f6a' }}>Вергилия</Txt>
-          <Svg width={110 * k} height={8 * k} viewBox="0 0 110 8"><Path d="M2 5 C20 1 40 7 60 4 S95 2 108 5" fill="none" stroke="#4a2f6a" strokeWidth={1.2} strokeLinecap="round" /></Svg>
-          <Txt style={{ fontFamily: F.sans, fontSize: 9.5 * k, lineHeight: 12 * k, color: '#8a6a3a' }}>хранительница памяти острова</Txt>
-        </View>
-        {/* восковая печать Вергилии с лентами */}
-        <Svg width={70 * k} height={78 * k} viewBox="0 0 70 78">
-          <Defs><RadialGradient id="seal" cx="40%" cy="35%" r="70%"><Stop offset="0" stopColor="#b48be0" /><Stop offset="1" stopColor="#4e2675" /></RadialGradient></Defs>
-          <Path d="M24 50 L16 76 L24 70 L30 76 L33 52 Z" fill="#7a4fa8" />
-          <Path d="M46 50 L54 76 L46 70 L40 76 L37 52 Z" fill="#6b3f8a" />
-          <G transform="translate(3 0)">
-            <Path d="M32 3 L37 8 L44 6 L47 12 L54 13 L54 20 L60 24 L57 31 L61 37 L55 42 L56 49 L49 51 L46 58 L39 56 L32 61 L25 56 L18 58 L15 51 L8 49 L9 42 L3 37 L7 31 L4 24 L10 20 L10 13 L17 12 L20 6 L27 8 Z" fill="url(#seal)" />
-            <Circle cx={32} cy={32} r={17} fill="none" stroke="#e7d2ff" strokeWidth={1.2} opacity={0.7} />
-            <Circle cx={32} cy={32} r={21} fill="none" stroke="#2e1446" strokeWidth={0.8} opacity={0.5} />
-            <SvgText x={32} y={39} fontSize={20} fontWeight="700" fill="#efe1ff" textAnchor="middle">В</SvgText>
-            <Path d="M20 18 C24 14 30 13 34 14" stroke="#ffffff" strokeOpacity={0.4} strokeWidth={2} strokeLinecap="round" fill="none" />
-          </G>
+    <View style={{ width: w, height: h, borderRadius: 8 * k, overflow: 'hidden', boxShadow: '0px 22px 54px rgba(0,0,0,0.6)' }}>
+      <Image source={ART.room['emo-diploma']} style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }} resizeMode="cover" />
+      {/* верх: заголовок, имя, три навыка */}
+      <View style={{ position: 'absolute', left: 34 * k, right: 34 * k, top: 30 * k, gap: 5 * k }}>
+        <Txt style={{ fontFamily: F.sansBold, fontSize: 9 * k, lineHeight: 12 * k, letterSpacing: 2, color: '#8a6a3a', textAlign: 'center' }}>ОБИТЕЛЬ · ЭПИЗОД 2 · № {islandNo(name + (r.doneAt || ''))}</Txt>
+        <Txt style={{ fontFamily: F.serif, fontSize: 40 * k, lineHeight: 44 * k, color: INK, textAlign: 'center', textShadowColor: 'rgba(255,255,255,0.6)', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>Эмодиплом</Txt>
+        {name ? <Txt numberOfLines={1} style={{ fontFamily: F.serif, fontStyle: 'italic', fontSize: 21 * k, lineHeight: 25 * k, color: VIO, textAlign: 'center' }}>{name}</Txt> : null}
+        {rule}
+        {row('Краски', 'узнаю чувство по описанию', res.colorsAll, res.colors, 8, '#c9892f')}
+        {row('Громкость', 'слышу силу чувства', res.loudAll, res.loud, LADDER_MAIN.length, '#c0503e')}
+        {row('Люди', 'понимаю другого', res.peopleAll, res.people, 5, VIO)}
+        {rule}
+      </View>
+      {/* низ слева: подарок, девиз, фиолетовая роспись; справа — печать с фона */}
+      <View style={{ position: 'absolute', left: 34 * k, width: 160 * k, bottom: 42 * k, gap: 4 * k }}>
+        <Txt style={{ fontFamily: F.sansBold, fontSize: 9 * k, lineHeight: 12 * k, letterSpacing: 1.6, color: '#8a6a3a' }}>ДАРЮ ЛЮДЯМ</Txt>
+        <Txt style={{ fontFamily: F.serif, fontSize: 24 * k, lineHeight: 27 * k, color: VIO }}>{res.gift || '…'}</Txt>
+        <Txt style={{ fontFamily: F.serif, fontStyle: 'italic', fontSize: 13 * k, lineHeight: 17 * k, color: SUB }}>«{MOTTO}»</Txt>
+        <Svg width={130 * k} height={44 * k} viewBox="0 0 130 44" style={{ marginTop: 4 * k }}>
+          <Path d="M6 30 C10 12 18 6 22 12 C26 18 16 34 12 36 C9 37 12 26 20 22 C28 18 30 30 36 28 C42 26 40 16 46 16 C52 16 48 30 54 30 C60 30 60 18 66 20 C72 22 66 32 74 31 C82 30 84 14 90 12 C94 11 92 24 86 30 C82 34 96 26 104 24 C112 22 118 22 124 20" fill="none" stroke="#5a2f8a" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M14 40 C40 36 80 38 120 33" fill="none" stroke="#5a2f8a" strokeWidth={1.2} strokeLinecap="round" opacity={0.8} />
         </Svg>
       </View>
     </View>
@@ -1189,18 +1225,19 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
         </>) : null}
         {w === 'loud' ? (<>
           <Txt style={{ fontFamily: F.serif, fontSize: 30, lineHeight: 34, color: C.cream }}>{motto || 'Мой радар чувств'}</Txt>
-          <View style={{ gap: 14, marginTop: 10 }}>
-            {LADDER_MAIN.map((id) => { const e = EMO_BY[id], l = a.ladder[id]; return (
-              <View key={id} style={{ gap: 6 }}>
-                <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, lineHeight: 19, color: C.cream }}>{e.name} · {e.steps.join(' → ')}{a.ladderOk[id] ? ' · с первой попытки' : ''}</Txt>
-                <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-end', height: 46 }}>{[0, 1, 2].map((q) => (
-                  <View key={q} style={{ flex: 1, height: 16 + q * 14, borderRadius: 7, overflow: 'hidden', borderWidth: l === q ? 1.5 : 1, borderColor: l === q ? '#fff3d6' : 'rgba(201,163,90,0.45)', boxShadow: l === q ? `0px 0px 14px ${e.color}` : undefined, backgroundColor: e.color + (l === q ? '' : '30') }}>
-                    {l === q ? <View style={{ position: 'absolute', left: 4, right: 4, top: 3, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.45)' }} /> : null}
-                  </View>
-                ))}</View>
+          {/* одна лесенка: самое громкое из отмеченных чувств (при равенстве — первое) */}
+          {(() => {
+            const id = LADDER_MAIN.reduce((b, x) => ((a.ladder[x] ?? -1) > (a.ladder[b] ?? -1) ? x : b), LADDER_MAIN[0]);
+            const e = EMO_BY[id], l = a.ladder[id];
+            return (
+              <View style={{ gap: 16, marginTop: 6 }}>
+                <Txt style={{ fontFamily: F.serif, fontSize: 26, lineHeight: 31, color: C.cream }}>
+                  {e.name}{l != null ? <> у меня звучит как <Txt style={{ fontFamily: F.serifItalic, color: e.color }}>{e.steps[l]}</Txt></> : null}
+                </Txt>
+                <View style={{ alignItems: 'center' }}><Steps3 color={e.color} words={e.steps} lit grad h={215} level={l ?? undefined} /></View>
               </View>
-            ); })}
-          </View>
+            );
+          })()}
         </>) : null}
         {w === 'people' ? (<>
           <Txt style={{ fontFamily: F.serif, fontSize: 76, lineHeight: 80, color: '#d9bdff', textShadowColor: 'rgba(170,120,255,0.75)', textShadowRadius: 18 }}>{res.people} из 5</Txt>
@@ -1216,7 +1253,11 @@ function Post({ w }: { w: (typeof WRAPS)[number] }) {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Txt style={{ fontFamily: F.sansBold, fontSize: 30, lineHeight: 34, color: C.peach }}>=</Txt>
-              <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 38, color: C.cream }}>{mineSt.opts[mineSt.right]}</Txt>
+              {/* статичный градиент: цвет первого чувства → цвет второго */}
+              <Svg width={250} height={40} accessibilityLabel={mineSt.opts[mineSt.right]}>
+                <Defs><LinearGradient id="mixfill" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={EMO_BY[mineSt.mix[0]].color} /><Stop offset="1" stopColor={EMO_BY[mineSt.mix[1]].color} /></LinearGradient></Defs>
+                <SvgText x={0} y={30} fontFamily={F.serif} fontSize={32} fill="url(#mixfill)">{mineSt.opts[mineSt.right]}</SvgText>
+              </Svg>
             </View>
           </View>
         </>) : null}

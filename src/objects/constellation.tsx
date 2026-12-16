@@ -8,6 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
+import { hapticsOn } from '../state/store';
 import { C, F, HC, type HouseId } from '../theme';
 import { HERO } from '../assets';
 import { HOUSES, ORDER } from '../content/houses';
@@ -100,7 +101,7 @@ export function Constellation({ sel, onPick }: { sel: HouseId | null; onPick: (h
       Animated.timing(thread, { toValue: sel ? 1 : 0, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
       Animated.timing(label, { toValue: 1, duration: 360, delay: 120, easing: Easing.out(Easing.quad), useNativeDriver: native }),
     ]).start();
-    if (sel && native) Haptics.selectionAsync().catch(() => {});
+    if (sel && native && hapticsOn()) Haptics.selectionAsync().catch(() => {});
   }, [sel]);
 
   const stars = useMemo(() => Array.from({ length: 7 }, (_, k) => {

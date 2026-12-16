@@ -23,10 +23,10 @@ import { Emo } from './src/screens/Emo';
 import { EFRAMES, freshAns } from './src/content/rooms/emo';
 import { events } from './src/state/track';
 import { DevMap } from './src/screens/DevMap';
-import { FRAMES } from './src/content/rooms/ktoya';
 import { Rubrika } from './src/gabil/Rubrika';
 import { BackToGabil } from './src/gabil/Base42';
 import { useInner, useView } from './src/gabil/view';
+import { FRAMES } from './src/content/rooms/ktoya';
 
 const SCREENS: Record<string, React.ComponentType> = {
   o1: O1, o2: O2, o3: O3, o4: O4, o5: O5, o6: O6, o7: O7, o8: O8, o9: O9,
@@ -79,7 +79,7 @@ export default function App() {
   const s = useStore();
   const gv = useView(); const ginner = useInner();
   /* сначала прогресс с устройства, потом вход Google (в вебе сессия приходит после возврата со страницы Google) */
-  useEffect(() => { let off = () => {}; load().then(() => { if (Platform.OS === 'web' && !/#app/.test(String(globalThis.location?.hash))) go({ scr: 'gabil' }); off = onAccount(setAccount); openGift(); hideSplash(); }); return () => off(); }, []);
+  useEffect(() => { let off = () => {}; load().then(() => { if (Platform.OS === 'web' && !/#app/.test(String(globalThis.location?.hash))) { (globalThis as Record<string, unknown>).__appV = { ...get().v }; go({ scr: 'gabil' }); } off = onAccount(setAccount); openGift(); hideSplash(); }); return () => off(); }, []);
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', backTarget);
@@ -87,14 +87,13 @@ export default function App() {
   }, []);
   if (!fontsReady || !isLoaded()) return <View style={{ flex: 1, backgroundColor: C.night }} />;
   const Scr = SCREENS[s.v.scr] || Table;
-  const gw = Platform.OS === 'web' && s.v.scr === 'gabil' && gv.wide && !ginner ? 1240 : 440;
   const key = s.v.scr + (s.v.scr === 'card' ? '' : JSON.stringify([s.v.pi, s.v.h, s.v.n, s.v.ri, s.v.tab]));
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
       {/* в вебе игра идёт колонкой шириной в телефон, по центру окна */}
       <View style={{ flex: 1, backgroundColor: '#050505', alignItems: 'center' }}>
-        <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? gw : undefined, backgroundColor: C.night, overflow: 'hidden' }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? (s.v.scr === 'gabil' && gv.wide && !ginner ? 1240 : 440) : undefined, backgroundColor: C.night, overflow: 'hidden' }}>
           <Scr key={key} />
           <ToastHost />
           {Platform.OS === 'web' && s.v.scr !== 'gabil' ? <DevMap /> : null}

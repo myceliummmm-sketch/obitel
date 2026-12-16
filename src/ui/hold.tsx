@@ -8,6 +8,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { hapticsOn } from '../state/store';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 const native = Platform.OS !== 'web';
@@ -15,6 +16,7 @@ const HOLD = 1100;
 const SPARKS = 12;
 const buzz = (kind: 'tick' | 'fire') => {
   if (Platform.OS === 'web') return;
+  if (!hapticsOn()) return;
   (kind === 'tick' ? Haptics.selectionAsync() : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)).catch(() => {});
 };
 

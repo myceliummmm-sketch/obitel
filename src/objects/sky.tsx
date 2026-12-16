@@ -9,6 +9,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
+import { hapticsOn } from '../state/store';
 import { C } from '../theme';
 
 const native = Platform.OS !== 'web';
@@ -210,7 +211,7 @@ export function LiveSky({ i }: { i: number }) {
   useEffect(() => {
     if (cur.current === i) return;
     setPrev(cur.current); cur.current = i;
-    if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+    if (Platform.OS !== 'web' && hapticsOn()) Haptics.selectionAsync().catch(() => {});
     fade.setValue(0); breathe.setValue(0.95);
     Animated.parallel([
       Animated.timing(fade, { toValue: 1, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: native }),

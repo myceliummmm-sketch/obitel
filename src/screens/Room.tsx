@@ -3,7 +3,7 @@
  * Прогресс хранится в store.rooms.ktoya.at (ключ кадра), поэтому выход и возврат продолжают с того же места.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Modal, Platform, Pressable, ScrollView, Switch, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, ImageSourcePropType, Modal, Platform, Pressable, ScrollView, Switch, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgLinear, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { C, COMPACT, F, HC, HOUSE_THEME, R, S, T, TINY, type HouseId } from '../theme';
@@ -13,7 +13,7 @@ import {
   AFTER_PROLOGUE, EGG, FRAMES, HERO_GEN, HERO_NAME, ITEMS, MEET, NAME_EXAMPLE, WHO, askSkills, meme, type Frame, type Line,
 } from '../content/rooms/ktoya';
 import { LIKE, SKILLS, roomResult, type RoomResult, type Skill } from '../content/skills';
-import { finishRoom, get, go, roomSet, set, spendRoomKey, takeRoomKey, useStore } from '../state/store';
+import { finishRoom, get, go, hapticsOn, roomSet, set, spendRoomKey, takeRoomKey, useStore } from '../state/store';
 import { tx } from '../content/text';
 import { Avatar, Backdrop, Button, Button2, Chip, Chips, Kicker, Meta, Option, Rich, Screen, Spacer, TextBtn, Txt, toast } from '../ui/kit';
 import { Key as KeyIcon, Share as ShareIcon } from '../ui/icons';
@@ -657,7 +657,7 @@ function PickTile({ i, w, h, delay, title, sub, icon, on, any, onPress }: {
       Animated.timing(jump, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: nat }),
       Animated.timing(jump, { toValue: 0, duration: 560, easing: Easing.inOut(Easing.cubic), useNativeDriver: nat }),
     ]).start();
-    if (nat) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (nat && hapticsOn()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   }, [on]);
   const dim = any && !on;
   const ic = TINY ? 46 : 56;
@@ -698,7 +698,7 @@ function AskOption({ i, h, title, on, any, onPress }: { i: number; h: HouseId; t
     if (first.current) { first.current = false; return; }
     Animated.timing(glow, { toValue: on ? 1 : 0, duration: 520, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start();
     if (!on) return;
-    if (nat) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (nat && hapticsOn()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   }, [on]);
   const dim = any && !on;
   return (
@@ -759,7 +759,7 @@ function SkillGot({ id, h, n, next, leave }: { id: string; h: HouseId; n: number
       if (off) return;
       setLanding(false);
       Animated.timing(burst, { toValue: 1, duration: 1600, easing: Easing.out(Easing.cubic), useNativeDriver: nat }).start();
-      if (nat) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      if (nat && hapticsOn()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     });
     let left = 2;
     const half = (cb: () => void) => Animated.timing(flip, { toValue: 0, duration: 420, easing: Easing.in(Easing.sin), useNativeDriver: nat }).start(cb);
@@ -903,7 +903,7 @@ function LitTower({ h, assemble, onDone }: { h: number; assemble?: boolean; onDo
     if (!assemble) { a.start(); onDone?.(); }
     else Animated.stagger(480, fly.map((v) => Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: nat }))).start(() => {
       if (off) return;
-      if (nat) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      if (nat && hapticsOn()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
       a.start(); setTimeout(() => { if (!off) onDone?.(); }, 700);
     });
     return () => { off = true; a.stop(); b.stop(); };
@@ -990,6 +990,7 @@ function Flash({ next, leave, res }: { next: () => void; leave: () => void; res:
   const [busy, setBusy] = useState(false);
   const [fr, setFr] = useState<{ k: 'i' | 'a'; n: number }>({ k: 'i', n: 1 });
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const [back, setBack] = useState<ImageSourcePropType | null>(null);
   const fl = useRef(new Animated.Value(0)).current;
   const bob = useRef(new Animated.Value(0)).current;
   const has3d = !!k3('a', 1);
@@ -1016,8 +1017,8 @@ function Flash({ next, leave, res }: { next: () => void; leave: () => void; res:
     const tick = () => {
       const n = Math.min(ACT_N, 1 + Math.floor(((Date.now() - t0) / 1000) * FPS));
       if (n !== last) {
-        if (nat && last < F_IN && n >= F_IN) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-        if (nat && last < F_TURN && n >= F_TURN) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+        if (nat && hapticsOn() && last < F_IN && n >= F_IN) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        if (nat && hapticsOn() && last < F_TURN && n >= F_TURN) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
         last = n; setFr({ k: 'a', n });
       }
       if (n >= ACT_N) { done(); return; }
@@ -1035,12 +1036,14 @@ function Flash({ next, leave, res }: { next: () => void; leave: () => void; res:
     const g = iw * 0.5;
     const src = (has3d ? k3(fr.k, fr.n) : null) || ART.room['ktoya-3-02-lock'];
     /* следующие кадры уже смонтированы невидимыми — чтобы декодировались заранее и не мигали */
-    const pre = has3d ? [1, 2, 3].map((d) => fr.k === 'a' ? (fr.n + d <= ACT_N ? k3('a', fr.n + d) : null) : busy ? k3('a', d) : k3('i', ((fr.n + d - 1) % IDLE_N) + 1)) : [];
+    const pre = has3d ? [1, 2, 3, 4, 5, 6].map((d) => fr.k === 'a' ? (fr.n + d <= ACT_N ? k3('a', fr.n + d) : null) : busy ? k3('a', d) : k3('i', ((fr.n + d - 1) % IDLE_N) + 1)) : [];
     scene = (
       <>
         {pre.map((p, i) => p ? <Image key={'p' + i} source={p} style={{ position: 'absolute', left: ox, top: oy, width: iw, height: ih, opacity: 0 }} resizeMode="cover" /> : null)}
         {!busy ? [1, 2, 3].map((d) => <Image key={'a' + d} source={k3('a', d)} style={{ position: 'absolute', left: ox, top: oy, width: iw, height: ih, opacity: 0 }} resizeMode="cover" />) : null}
-        <Image source={src} style={{ position: 'absolute', left: ox, top: oy, width: iw, height: ih }} resizeMode="cover" fadeDuration={0} />
+        {/* под текущим кадром — последний показанный: если новый ещё не готов, видно его, а не пустоту (без мелькания) */}
+        {back ? <Image source={back} style={{ position: 'absolute', left: ox, top: oy, width: iw, height: ih }} resizeMode="cover" fadeDuration={0} /> : null}
+        <Image source={src} onLoad={() => setBack(src)} style={{ position: 'absolute', left: ox, top: oy, width: iw, height: ih }} resizeMode="cover" fadeDuration={0} />
         {/* скважина зовёт: тёплое свечение пульсирует, пока ключ не тронут (слой без текста) */}
         {!busy ? (
           <Animated.View pointerEvents="none" style={{ position: 'absolute', left: hx - g / 2, top: hy - g / 2, width: g, height: g, opacity: bob.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.7] }) }}>
@@ -1101,13 +1104,13 @@ function WrapTeaser({ next, leave, res }: { next: () => void; leave: () => void;
       </View>
     ) },
     { t: 'Твоё двойное имя', s: 'его не будет больше ни у кого', pic: (
-      <View style={{ paddingHorizontal: 8, height: 34, borderRadius: 8, borderWidth: 1, borderColor: '#d6b470', backgroundColor: 'rgba(40,30,18,0.9)', justifyContent: 'center' }}>
-        <Txt style={{ fontFamily: F.serif, fontSize: 15, lineHeight: 18, color: '#f3dfb0', letterSpacing: 1 }}>•••• •••</Txt>
+      <View style={{ paddingHorizontal: 8, height: 34, borderRadius: 8, borderWidth: 1.5, borderColor: '#ffa978', backgroundColor: 'rgba(40,24,16,0.9)', justifyContent: 'center', boxShadow: '0px 0px 14px rgba(255,169,120,0.45)' }}>
+        <Txt style={{ fontFamily: F.serif, fontSize: 15, lineHeight: 18, color: '#ffd8bf', letterSpacing: 1 }}>•••• •••</Txt>
       </View>
     ) },
   ];
   return (
-    <Shell leave={leave} kick="финал · маяк открыл ответы" foot={<Button title="Смотреть итоги" onPress={next} />}>
+    <Shell leave={leave} kick="финал · маяк открыл ответы" bg="3-02t" fx={<Glow2 top="76%" size={360} color="#ffd98a" sparks={10} rise />} foot={<Button title="Смотреть итоги" onPress={next} />}>
       {/* полоска как у сторис: итоги листаются экранами */}
       <StoryBar i={0} n={wrapLen(res)} />
       <Soft delay={500}>
@@ -1115,21 +1118,44 @@ function WrapTeaser({ next, leave, res }: { next: () => void; leave: () => void;
         <Txt style={[T.body, { color: C.text2, textAlign: 'center', marginTop: 6 }]}>Маяк собрал всё, что ты делал{g === 'f' ? 'а' : g === 'n' ? '(а)' : ''} на острове. {wrapLen(res) - 1} коротких экранов о тебе.</Txt>
       </Soft>
       <View style={{ gap: 12 }}>
-        {ROWS.map((x, i) => (
+        {ROWS.map((x, i) => {
+          /* у каждой плашки свой цвет: фиолетовый · золотой · персиковый */
+          const ac = ['#b39cff', '#ffd98a', '#ffa978'][i];
+          return (
           <Soft key={i} delay={900 + i * 350}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 84, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 18, backgroundColor: 'rgba(18,15,12,0.84)', borderWidth: 1, borderColor: 'rgba(214,180,112,0.45)' }}>
-              <View style={{ width: 76, alignItems: 'center' }}>{x.pic}</View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Txt style={{ fontFamily: F.sansSemi, fontSize: COMPACT ? 17 : 18, lineHeight: COMPACT ? 21 : 23, color: C.cream }}>{x.t}</Txt>
-                <Txt style={{ fontFamily: F.sans, fontSize: 13, lineHeight: 17, color: C.text2 }}>{x.s}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 88, paddingVertical: 10, paddingLeft: 8, paddingRight: 12, borderRadius: 20, overflow: 'hidden', backgroundColor: 'rgba(14,10,8,0.78)', borderWidth: 1, borderColor: ac + '8c', boxShadow: `0px 8px 22px rgba(0,0,0,0.5), 0px 0px 18px ${ac}2e` }}>
+              {/* мягкий градиент цвета плашки слева направо и блик сверху (слой без текста) */}
+              <Svg pointerEvents="none" width="100%" height="100%" style={{ position: 'absolute', left: 0, top: 0 }}>
+                <Defs>
+                  <SvgLinear id={'tz' + i} x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={ac} stopOpacity={0.26} /><Stop offset="0.45" stopColor={ac} stopOpacity={0.07} /><Stop offset="1" stopColor={ac} stopOpacity={0} /></SvgLinear>
+                  <SvgLinear id={'tzh' + i} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#fff3d6" stopOpacity={0.09} /><Stop offset="0.5" stopColor="#fff3d6" stopOpacity={0} /></SvgLinear>
+                </Defs>
+                <Rect width="100%" height="100%" fill={`url(#tz${i})`} />
+                <Rect width="100%" height="100%" fill={`url(#tzh${i})`} />
+              </Svg>
+              {/* медальон со свечением под картинкой */}
+              <View style={{ width: 74, height: 72, alignItems: 'center', justifyContent: 'center' }}>
+                <Svg pointerEvents="none" width={74} height={72} style={{ position: 'absolute' }}>
+                  <Defs><RadialGradient id={'tzr' + i} cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor={ac} stopOpacity={0.42} /><Stop offset="0.6" stopColor={ac} stopOpacity={0.1} /><Stop offset="1" stopColor={ac} stopOpacity={0} /></RadialGradient></Defs>
+                  <Rect width={74} height={72} fill={`url(#tzr${i})`} />
+                </Svg>
+                {x.pic}
               </View>
-              <Txt style={{ fontFamily: F.serif, fontSize: 15, lineHeight: 18, color: '#d6b470' }}>{ROMAN7[i]}</Txt>
+              <View style={{ flex: 1, gap: 3 }}>
+                <Txt style={{ fontFamily: F.sansSemi, fontSize: COMPACT ? 17 : 18, lineHeight: COMPACT ? 21 : 23, color: C.cream }}>{x.t}</Txt>
+                <Txt style={{ fontFamily: F.sans, fontSize: 13, lineHeight: 17, color: ac + 'd9' }}>{x.s}</Txt>
+              </View>
+              {/* номер в кружке */}
+              <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: ac + 'aa', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' }}>
+                <Txt style={{ fontFamily: F.serif, fontSize: 13, lineHeight: 16, color: ac }}>{ROMAN7[i]}</Txt>
+              </View>
             </View>
           </Soft>
-        ))}
+          );
+        })}
       </View>
+      <Soft delay={2100}><Meta style={{ textAlign: 'center', color: C.cream, textShadowColor: 'rgba(0,0,0,0.9)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }}>В конце — карточка, которую можно сохранить или отправить другу</Meta></Soft>
       <Spacer />
-      <Soft delay={2100}><Meta style={{ textAlign: 'center' }}>В конце — карточка, которую можно сохранить или отправить другу</Meta></Soft>
       {/* свет от ключа медленно рассеивается (слой без текста, только на время перехода) */}
       {lit ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -40, right: -40, top: -200, bottom: -200, backgroundColor: '#fff3d6', opacity: dawn }} /> : null}
     </Shell>
@@ -1206,70 +1232,59 @@ function Post({ w, sub, res, item }: { w: W; sub: number; res: RoomResult; item?
       </View>
     </View>
   );
+  /* фоны Nano Banana в стиле эпизода: суперсила — фонарь маяка, имя — маяк над морем, подарок — ключ у двери */
+  const bg = w === 'gift' ? 'kw-gift' : w === 'name' || w === 'meaning' || w === 'card' ? 'kw-name' : 'kw-power';
+  /* самое длинное слово имени целиком в строку */
+  const nameFs = Math.min(54, (SW - 52) / (Math.max(...res.name.split(' ').map((x) => x.length)) * 0.56));
+  const shade = { textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 12, textShadowOffset: { width: 0, height: 1 } };
   return (
-    <View style={{ width: SW, height: SH, borderRadius: 26, overflow: 'hidden', backgroundColor: H.bg }}>
-      <Backdrop house={house} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 140, width: SW, height: 360 }}>
-        <Svg width={SW} height={360}><Defs><RadialGradient id={'wp' + house + w} cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor={w === 'name' || w === 'meaning' || w === 'gift' ? '#ffe3a6' : H.accent} stopOpacity={0.34} /><Stop offset="1" stopColor={H.accent} stopOpacity={0} /></RadialGradient></Defs><Rect width={SW} height={360} fill={`url(#wp${house}${w})`} /></Svg>
-      </View>
-      <Fade w={SW} h={200} color="#050404" from="bottom" style={{ position: 'absolute', left: 0, bottom: 0 }} />
+    <View style={{ width: SW, height: SH, borderRadius: 26, overflow: 'hidden', backgroundColor: '#0b0912' }}>
+      <Image source={ART.room[bg]} style={{ position: 'absolute', left: 0, top: 0, width: SW, height: SH }} resizeMode="cover" />
+      <Fade w={SW} h={150} color="#050404" from="top" style={{ position: 'absolute', left: 0, top: 0 }} />
+      <Fade w={SW} h={w === 'why' ? 330 : 220} color="#050404" from="bottom" style={{ position: 'absolute', left: 0, bottom: 0 }} />
       <View pointerEvents="none" style={{ position: 'absolute', left: 10, right: 10, top: 10, bottom: 10, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(201,168,106,0.45)' }} />
-      {/* шапка */}
-      <View style={{ position: 'absolute', left: 24, right: 24, top: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Svg width={20} height={20}><ObitelMark cx={10} cy={10} size={20} /></Svg>{small('обитель · кто я?')}</View>
-        <Kicker color={H.label} style={{ fontSize: 10, letterSpacing: 1.6 }}>{w === 'like' ? 'на кого похож' : w === 'acts' || w === 'gold' || w === 'why' ? 'суперсила' : w === 'gift' ? 'подарок' : 'моё имя на острове'}</Kicker>
+      {/* шапка: только знак и название */}
+      <View style={{ position: 'absolute', left: 24, right: 24, top: 26, flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+        <Svg width={20} height={20}><ObitelMark cx={10} cy={10} size={20} /></Svg>{small('обитель · кто я?')}
       </View>
-      <View style={{ position: 'absolute', left: 24, right: 24, top: 66, bottom: 70 }}>
+      <View style={{ position: 'absolute', left: 24, right: 24, top: 66, bottom: 60 }}>
         {w === 'like' ? (<>
           <Txt style={{ fontFamily: F.serif, fontSize: 64, lineHeight: 66, color: H.label }}>{like.pct}%</Txt>
           <Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 32, color: C.cream }}>{sub ? 'Я на' : 'Ты на'} {like.pct}% {tx(ARCH[like.h], get().p.g)}</Txt>
-          <Txt style={{ fontFamily: F.sans, fontSize: 17, lineHeight: 23, color: C.cream, marginTop: 6 }}>{LIKE[like.h]}</Txt>
-          <Image source={ART.full[like.h]} style={{ position: 'absolute', right: -10, bottom: 46, width: 190, height: 270 }} resizeMode="contain" />
         </>) : null}
         {w === 'acts' ? (<>
-          {small('из чего выросла моя суперсила')}
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 14 }}>{three.map((k) => <SkillCard key={k.id} s={k} w={88} light={k.light} num={k.num} />)}</View>
-          <Txt style={{ fontFamily: F.serif, fontSize: 22, lineHeight: 28, color: C.cream, marginTop: 16 }}>{three.map((k) => k.act).join('\n')}</Txt>
-          <GoldCard name="?" w={90} style={{ alignSelf: 'center', marginTop: 14 }} />
+          <Txt style={[{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: '#f3dfb0', textAlign: 'center' }, shade]}>Моя суперсила</Txt>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 16 }}>{three.map((k) => <SkillCard key={k.id} s={k} w={88} light={k.light} num={k.num} />)}</View>
+          <Txt style={[{ fontFamily: F.serif, fontSize: 30, lineHeight: 34, color: '#f3dfb0', textAlign: 'center', marginTop: 10 }, shade]}>=</Txt>
+          <GoldCard name="?" w={110} style={{ alignSelf: 'center', marginTop: 8 }} />
         </>) : null}
         {w === 'gold' ? (<>
-          <Txt style={{ fontFamily: F.serif, fontSize: 18, lineHeight: 22, color: '#f3dfb0', textAlign: 'center' }}>{three.map((k) => k.name).join(' + ')}</Txt>
-          <GoldCard name={res.meta.name} w={170} style={{ alignSelf: 'center', marginTop: 12 }} />
-          <Txt style={[T.caption, { color: C.text2, textAlign: 'center', marginTop: 12 }]}>Твой метанавык — из трёх твоих навыков: {three.map((k) => k.name).join(' + ')}</Txt>
-          <Txt style={{ fontFamily: F.serif, fontSize: 21, lineHeight: 26, color: C.cream, textAlign: 'center', marginTop: 8 }}>{res.meta.line}</Txt>
+          <Txt style={[{ fontFamily: F.serif, fontSize: 19, lineHeight: 24, color: '#f3dfb0', textAlign: 'center' }, shade]}>{three.map((k) => k.name).join(' + ')}</Txt>
+          <GoldCard name={res.meta.name} w={180} style={{ alignSelf: 'center', marginTop: 70 }} />
         </>) : null}
         {w === 'why' ? (<>
-          <GoldCard name={res.meta.name} w={130} style={{ alignSelf: 'center', marginTop: 10 }} />
-          <Txt style={{ fontFamily: F.serif, fontSize: 26, lineHeight: 31, color: C.cream, marginTop: 22 }}>{res.meta.why}</Txt>
+          <GoldCard name={res.meta.name} w={150} style={{ alignSelf: 'center', marginTop: 30 }} />
+          <Txt style={[{ position: 'absolute', left: 0, right: 0, bottom: 46, fontFamily: F.serif, fontSize: 25, lineHeight: 30, color: C.cream, textAlign: 'center' }, shade]}>{res.meta.why}</Txt>
         </>) : null}
-        {w === 'name' || w === 'meaning' ? (<>
-          <View style={{ position: 'absolute', right: -6, bottom: 20, opacity: 0.85 }}><Lighthouse lit={ORDER} lamp="on" beams={w === 'meaning' ? 3 : 1} w={120} /></View>
-          {w === 'name' ? <Txt style={{ fontFamily: F.serif, fontSize: 52, lineHeight: 54, color: '#f3dfb0', marginTop: 40 }}>{res.name}</Txt>
-            : <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 37, color: C.cream, marginTop: 40 }}>{res.meaning}</Txt>}
-        </>) : null}
+        {w === 'name' ? <Txt style={[{ fontFamily: F.serif, fontSize: nameFs, lineHeight: nameFs * 1.08, color: '#f3dfb0', marginTop: 30 }, shade]}>{res.name}</Txt> : null}
+        {w === 'meaning' ? <Txt style={[{ fontFamily: F.serif, fontSize: 32, lineHeight: 37, color: C.cream, marginTop: 30 }, shade]}>{res.meaning}</Txt> : null}
         {w === 'card' ? (
-          <View style={{ alignItems: 'center', marginTop: 60, gap: 18 }}>
-            <View style={{ width: 280, paddingVertical: 26, paddingHorizontal: 18, borderRadius: 10, backgroundColor: '#17120e', borderWidth: 1, borderColor: '#d6b470', alignItems: 'center', gap: 8, transform: [{ rotate: '-3deg' }] }}>
+          <View style={{ alignItems: 'center', marginTop: 40 }}>
+            <View style={{ width: 280, paddingVertical: 26, paddingHorizontal: 18, borderRadius: 12, backgroundColor: 'rgba(23,18,14,0.88)', borderWidth: 1, borderColor: '#d6b470', alignItems: 'center', gap: 8, boxShadow: '0px 0px 40px rgba(255,210,130,0.35)' }}>
               <Svg width={44} height={44}><ObitelMark cx={22} cy={22} size={44} /></Svg>
               <Txt style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 24, color: C.text2 }}>Я не функция. Я —</Txt>
-              <Txt style={{ fontFamily: F.serif, fontSize: 32, lineHeight: 36, color: '#f3dfb0', textAlign: 'center' }}>{res.name}</Txt>
+              <Txt style={{ fontFamily: F.serif, fontSize: 34, lineHeight: 38, color: '#f3dfb0', textAlign: 'center' }}>{res.name}</Txt>
             </View>
-            {item != null ? <ItemIcon i={item} size={46} /> : null}
           </View>
         ) : null}
         {w === 'gift' ? (
-          <View style={{ alignItems: 'center', marginTop: 90, gap: 22 }}>
-            <BrassKey w={210} />
-            <Txt style={{ fontFamily: F.serif, fontSize: 34, lineHeight: 38, color: C.cream, textAlign: 'center' }}>Дарю тебе ключ Обители</Txt>
-            <Txt style={[T.caption, { color: C.text2 }]}>без регистрации — сразу в бар</Txt>
-          </View>
+          <Txt style={[{ position: 'absolute', left: 0, right: 0, bottom: 40, fontFamily: F.serif, fontSize: 36, lineHeight: 40, color: C.cream, textAlign: 'center' }, shade]}>Дарю тебе ключ Обители</Txt>
         ) : null}
-        {hook ? <Txt style={{ position: 'absolute', left: 0, bottom: 8, fontFamily: F.serif, fontSize: 20, lineHeight: 24, color: C.peach }}>{hook} Узнай за 5 минут</Txt> : null}
+        {hook ? <Txt style={[{ position: 'absolute', left: 0, bottom: 4, fontFamily: F.serif, fontSize: 21, lineHeight: 25, color: C.peach }, shade]}>{hook}</Txt> : null}
       </View>
-      {/* мем и ссылка */}
-      <View style={{ position: 'absolute', left: 24, right: 24, bottom: 24, gap: 3 }}>
-        {w !== 'card' ? <Kicker color={C.cream} style={{ fontSize: 9.5, letterSpacing: 1.4 }}>{meme(res.name)}</Kicker> : null}
-        <Kicker color={H.label} style={{ fontSize: 9.5, letterSpacing: 1.4 }}>узнать, кто я → игра «обитель»</Kicker>
+      {/* одна строка-ссылка */}
+      <View style={{ position: 'absolute', left: 24, right: 24, bottom: 26 }}>
+        <Kicker color="#b39cff" style={{ fontSize: 9.5, letterSpacing: 1.4 }}>узнать, кто я → игра «обитель»</Kicker>
       </View>
     </View>
   );

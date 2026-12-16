@@ -107,7 +107,7 @@ export function Base42({ close }: { close: () => void }) {
 export function BackToGabil() {
   if (!(globalThis as Record<string, unknown>).__fromGabil) return null;
   return (
-    <Pressable onPress={() => { (globalThis as Record<string, unknown>).__fromGabil = 'base'; go({ scr: 'gabil' } as never); }}
+    <Pressable onPress={() => { const g = globalThis as Record<string, unknown>; g.__fromGabil = g.__fromGabil === 'game' ? false : 'base'; go({ scr: 'gabil' } as never); }}
       style={({ hovered }: any) => ({ position: 'absolute', top: 10, right: 10, zIndex: 50, paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: hovered ? C.peach : 'rgba(10,10,16,0.82)', borderWidth: 1, borderColor: C.peach })}>
       <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: C.cream }}>← Колоды</Txt>
     </Pressable>

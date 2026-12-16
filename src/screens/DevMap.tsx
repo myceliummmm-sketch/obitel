@@ -14,7 +14,7 @@ import { DEMO } from './devDemo';
 import type { State, View as V } from '../state/store';
 import { HERO_NAME, type Frame } from '../content/rooms/ktoya';
 import { roomResult } from '../content/skills';
-import { set, skipOnboarding, useStore } from '../state/store';
+import { devInsight, set, skipOnboarding, useStore } from '../state/store';
 import { roomArt } from '../objects/room';
 import { sequence } from './Room';
 import { EFRAMES, GUESS, LADDER_MAIN, STORIES, freshAns, type EmoAns } from '../content/rooms/emo';
@@ -195,6 +195,13 @@ export function DevMap() {
             {([['3 карты', 0], ['2 карты', 1], ['1 карта', 2], ['ожидание', 3]] as const).map(([t, n]) => (
               <Chip key={t} t={t} a={false} onPress={() => { skipOnboarding(); set((x) => { x.hand = { n, at: n === 3 ? Date.now() : 0 }; x.g.cur = null; x.v = { tab: 'ya', scr: 'table' }; }); devOpen(false); }} />
             ))}
+          </View>
+          {/* инсайты: сделать готовым к получению (с рулеткой) или сразу положить в ленту */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingBottom: 10 }}>
+            <Txt style={{ fontFamily: F.sansBold, fontSize: 12, lineHeight: 16, color: C.text2, marginRight: 2 }}>Инсайт</Txt>
+            <Chip t="готов к получению" a={false} onPress={() => { skipOnboarding(); devInsight(true); devOpen(false); }} />
+            <Chip t="+1 в ленту" a={false} onPress={() => { skipOnboarding(); devInsight(false); }} />
+            <Chip t="+5 💎" a={false} onPress={() => set((x) => { x.p.crystals += 5; })} />
           </View>
           {mode === 'ep' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingBottom: 10 }}>

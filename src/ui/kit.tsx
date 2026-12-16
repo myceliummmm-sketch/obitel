@@ -17,7 +17,7 @@ import { C, COMPACT, F, HOUSE_THEME, NEUTRAL, TINY, R, S, T, glassHighlight, gla
 import { NOISE, HERO } from '../assets';
 import { HOUSES } from '../content/houses';
 import { plural, tx } from '../content/text';
-import { get, go, type Tab, insightsReady, historyOpen, useStore } from '../state/store';
+import { get, go, type Tab, hapticsOn, insightsReady, historyOpen, motionOn, useStore } from '../state/store';
 import { RULES, plat } from '../platform';
 import { ArrowBack, Check, Chevron, ChevronRight, Crystal, Key, Lock, Tap } from './icons';
 import { Txt } from './text';
@@ -200,7 +200,9 @@ function NeutralPalette() {
 export const Backdrop = ({ house }: { house?: HouseId | null }) => <Glow t={house ? HOUSE_THEME[house] : NEUTRAL} />;
 
 /* ---------- экран ---------- */
-export function Screen({ house, glow, tabs, foot, children, scroll = true, center, wm, bg, bgFx, bgStill }: {
+export function Screen({ house, glow, tabs, foot, children, scroll = true, center, wm, bg, bgFx, bgStill, scrollRef }: {
+  /** доступ к прокрутке экрана: чтобы экран сам доехал до нужного места */
+  scrollRef?: React.RefObject<React.ElementRef<typeof ScrollView> | null>;
   house?: HouseId | null; glow?: string; tabs?: Tab; foot?: React.ReactNode; children: React.ReactNode; scroll?: boolean; center?: boolean;
   /** картинка на весь экран (кадры комнат): сверху и снизу мягкое затемнение под текст */
   bg?: ImageSourcePropType;
@@ -223,7 +225,7 @@ export function Screen({ house, glow, tabs, foot, children, scroll = true, cente
         {bg ? <FullBg src={bg} fx={bgFx} still={bgStill} /> : <><Glow t={t} glow={glow} />{house ? <Aurora t={t} /> : <NeutralPalette />}</>}
         {wm ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}><Txt style={[st.wm, { top: Math.max(ins.top, 12) - 34 }]}>{wm}</Txt></View> : null}
         <Animated.View style={{ flex: 1, opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
-          {scroll ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{body}</ScrollView> : body}
+          {scroll ? <ScrollView ref={scrollRef as never} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{body}</ScrollView> : body}
           {foot ? <View style={[st.foot, { paddingBottom: tabs ? S.s3 : S.s4 + ins.bottom }]}>{foot}</View> : null}
           {tabs ? <TabBar on={tabs} bottom={ins.bottom} /> : null}
         </Animated.View>
@@ -239,7 +241,7 @@ function FullBg({ src, fx, still }: { src: ImageSourcePropType; fx?: React.React
   useEffect(() => {
     let off = false;
     AccessibilityInfo.isReduceMotionEnabled().then((r) => {
-      if (r || off || still) return;
+      if (r || off || still || !motionOn()) return;
       const nd = Platform.OS !== 'web', e = Easing.inOut(Easing.sin);
       Animated.loop(Animated.sequence([
         Animated.timing(z, { toValue: 1, duration: 16000, easing: e, useNativeDriver: nd }),
@@ -271,7 +273,7 @@ export const Stage = ({ children, h = 200, style }: { children: React.ReactNode;
 );
 
 /* ---------- кнопки ---------- */
-const tick = () => { if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {}); };
+const tick = () => { if (Platform.OS !== 'web' && hapticsOn()) Haptics.selectionAsync().catch(() => {}); };
 /** Главная кнопка: коралловое стекло. Одна на экран. */
 /** fill — кнопка растягивается на всю свободную высоту родителя */
 export function Button({ title, onPress, disabled, icon, trail, fill }: { title: string; onPress: () => void; disabled?: boolean; icon?: React.ReactNode; trail?: React.ReactNode; fill?: boolean }) {

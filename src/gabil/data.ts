@@ -137,7 +137,7 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string; l
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '15.12 · 17:30 · Ловушки мозга v1 · Ошибка выжившего';
+export const BUILD = '16.12 · 13:00 · аппка Паши 16.12 + колоды и механики';
 
 /** версии механик: что · когда · ссылка */
 const GH = 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/';

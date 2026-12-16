@@ -35,7 +35,7 @@ export const MINE = ['часто', 'редко', 'прячу'] as const;
 /** лесенки: основные четыре (спека 30.11: гнев, страх, радость, грусть), остальные — «Хочу ещё» */
 export const LADDER_MAIN: EmoId[] = ['anger', 'fear', 'joy', 'sad'];
 export const LADDER_MORE: EmoId[] = ['trust', 'surprise', 'disgust', 'anticip'];
-export const LEVELS = ['тихо', 'обычно', 'громко'] as const;
+export const LEVELS = ['слабо', 'средне', 'сильно'] as const;
 /** ход «Моё» на сложной карте (спека 30.11) */
 export const ME = ['это про меня', 'не про меня'] as const;
 
@@ -193,6 +193,8 @@ export type EmoAns = {
   ladderOk: Partial<Record<EmoId, boolean>>;
   /** истории: верно с первой попытки */
   story: Partial<Record<string, boolean>>;
+  /** история решена верно (с любой из двух попыток) */
+  storyHit?: Partial<Record<string, boolean>>;
   /** «Моё» по картам Красок: 0 часто · 1 редко · 2 прячу */
   mine?: Partial<Record<EmoId, 0 | 1 | 2>>;
   /** «Рецепт»: обе капли угаданы с первой попытки; ключ — id истории или сложной карты */
@@ -209,13 +211,17 @@ export type EmoAns = {
 };
 export const freshAns = (): EmoAns => ({ guess: [], ladder: {}, ladderOk: {}, story: {}, ms: [], mine: {}, recipe: {}, aboutMe: [], me: {}, extra: [] });
 
-export type EmoResult = { colors: number; loud: number; people: number; total: number; avgSec: number; gift: string; often?: EmoId; rare?: EmoId };
+export type EmoResult = { colors: number; loud: number; people: number; colorsAll: number; loudAll: number; peopleAll: number; total: number; avgSec: number; gift: string; often?: EmoId; rare?: EmoId };
 export function emoResult(a: EmoAns): EmoResult {
   const colors = a.guess.filter((x) => x === 0).length;
   const loud = LADDER_MAIN.filter((e) => a.ladderOk[e]).length;
   const people = STORIES.filter((s) => a.story[s.id]).length;
   const avg = a.ms.length ? a.ms.reduce((x, y) => x + y, 0) / a.ms.length / 1000 : 0;
-  return { colors, loud, people, total: colors + loud + people, avgSec: Math.round(avg * 10) / 10, gift: a.gift != null ? WARM[a.gift].name : '', often: a.often, rare: a.rare };
+  /* все верные ответы, не только с первой попытки: угадайка без «мимо», пройденные лесенки, решённые истории */
+  const colorsAll = a.guess.filter((x) => x === 0 || x === 1).length;
+  const loudAll = LADDER_MAIN.filter((e) => a.ladderOk[e] != null).length;
+  const peopleAll = STORIES.filter((s) => a.storyHit?.[s.id] ?? a.story[s.id]).length;
+  return { colors, loud, people, colorsAll, loudAll, peopleAll, total: colors + loud + people, avgSec: Math.round(avg * 10) / 10, gift: a.gift != null ? WARM[a.gift].name : '', often: a.often, rare: a.rare };
 }
 /** номер на острове: стабильный от имени и даты */
 export const islandNo = (seed: string) => { let h = 7; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) % 9973; return 1000 + h; };

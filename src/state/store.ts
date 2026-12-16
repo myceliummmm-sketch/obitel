@@ -41,7 +41,7 @@ export type CardRun = { id: string; i: number; a: Answers; own?: boolean; edit?:
 export type State = {
   v: View;
   o: { q1: string | null; q2: number; q3: number; guide: HouseId | null; card0: string };
-  p: { name: string; g: Gender; keys: number; crystals: number; story: 'words' | 'obj'; photo?: string; /** когда впервые показали предложение −50% (мс); через 30 мин оно исчезает навсегда */ offerAt?: number; acc?: { id: string; email: string; name?: string; photo?: string } };
+  p: { name: string; g: Gender; keys: number; crystals: number; story: 'words' | 'obj'; photo?: string; /** настройки: чего нет — то включено */ opt?: { sound?: boolean; haptics?: boolean; motion?: boolean }; /** когда впервые показали предложение −50% (мс); через 30 мин оно исчезает навсегда */ offerAt?: number; acc?: { id: string; email: string; name?: string; photo?: string } };
   g: { r: number; slot: number; cur: CardRun | null; done: boolean };
   /** рука Оракула: n — сколько карт вытянуто из трёх, at — когда вытянута третья (отсюда 8 часов до новых) */
   hand?: { n: number; at: number };
@@ -271,6 +271,29 @@ export function openInsight(): 'early' | 'nocrystals' | { h: HouseId; n: number;
   });
   return { h, n, rar };
 }
+
+/** dev: три случайные сыгранные карты, чтобы инсайт был готов. С ready — только это (плюс кристалл, если их нет);
+    без ready инсайт сразу ложится в ленту со случайной редкостью, кристалл не тратится. */
+export function devInsight(ready: boolean) {
+  const ids = Object.keys(CARDS);
+  set((s) => {
+    for (let i = 0; i < INSIGHT_FIRST; i++) {
+      const id = ids[Math.floor(Math.random() * ids.length)];
+      s.plays.push({ id, h: CARDS[id].house, a: {}, sc: 0, r: s.g.r, at: today() });
+    }
+    if (ready && s.p.crystals < 1) s.p.crystals = 1;
+    s.v = { tab: 'ins', scr: 'shelf' };
+  });
+  if (ready) return;
+  const av = avail(), h = insightHero();
+  if (!h) return;
+  const rar = rollRarity();
+  set((s) => { const b = (s.books[h] = s.books[h] || []); b.push({ n: b.length + 1, at: today(), from: av.slice(0, INSIGHT_FIRST), pasted: true, raz: true, fb: null, rar }); });
+}
+
+/** настройки профиля: вибрация и живой фон включены, пока игрок сам не выключил */
+export const hapticsOn = (): boolean => S.p.opt?.haptics !== false;
+export const motionOn = (): boolean => S.p.opt?.motion !== false;
 
 export function replayDeck() {
   set((s) => { s.g = { r: 0, slot: 0, cur: null, done: false }; s.plays.forEach((p) => { p.r = -1; }); s.v = { tab: 'ya', scr: 'table' }; });
