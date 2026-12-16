@@ -20,9 +20,10 @@ import { PracticeChat } from './PracticeChat';
 import { TrapChat } from './TrapChat';
 import { DiscCard } from './Disc';
 import { Big5Card } from './Big5';
+import { WiseCard } from './Wise';
 
 type Card = Record<string, any>;
-export const deckCards = (id: string): Card[] => id === 'fen-tests' ? [{ m: 'big5', t: 'Big Five' }, { m: 'disc', t: 'DISC' }] : id === 'zen-practice' ? [{ m: 'breath', t: 'Квадратное дыхание' }] : id === 'tox-traps' ? [{ m: 'trap', t: 'Ошибка выжившего' }] : id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
+export const deckCards = (id: string): Card[] => id === 'fen-tests' ? [{ m: 'big5', t: 'Big Five' }, { m: 'disc', t: 'DISC' }] : id === 'zen-practice' ? [{ m: 'breath', t: 'Квадратное дыхание' }] : id === 'tox-traps' ? [{ m: 'trap', t: 'Ошибка выжившего' }] : id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'virg-wise' ? [{ m: 'wise', t: 'Эпиктет · о мнениях' }, { m: 'wise', t: 'Марк Аврелий · о счастье' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
 /** список карт колоды для выбора в паспорте: [индекс в deckCards, название, ключ пройденности]; новые — первыми */
 export function cardMenu(id: string): [number, string, string][] {
   const all = deckCards(id);
@@ -142,6 +143,7 @@ export function Play({ d, close, cards, pick }: { d: Deck; close: () => void; ca
   if (c && c.m === 'feel-old') return <DrawGate d={d} title={feelTitle(fi)} sub={feelSub(fi)} close={close}><FeelDeck title={`${d.name} ${verOf(d.id)}`} close={close} item={fi} /></DrawGate>;
   if (c && c.m === 'breath') return <DrawGate d={d} title="Квадратное дыхание" sub="Минута — повторяй за огоньком" close={close}><BreathCard title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
   if (c && c.m === 'trap') return <DrawGate d={d} title="Ловушка мозга" sub="??? · попробуй не попасться" close={close}><SurvivorCard title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
+  if (c && c.m === 'wise') return <DrawGate d={d} title={c.t || 'Простая мудрость'} sub="Угадай, как закончил мудрец" close={close}><WiseCard title={`${d.name} ${verOf(d.id)}`} close={close} idx={c._k ?? 0} /></DrawGate>;
   if (c && c.m === 'kino') return <KinoChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
   return (
     <DrawGate d={d} title={c?.t && c.t !== 'Мини-игра' ? c.t : (MECH[c?.m]?.name || d.name)} close={close}>
