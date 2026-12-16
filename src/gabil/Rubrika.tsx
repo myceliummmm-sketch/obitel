@@ -103,7 +103,7 @@ function Passport({ d, close, setSt, play, openMech }: { d: Deck; close: () => v
       {menu.length ? (
         <>
           <Kicker color={t.label} style={{ marginTop: S.s6 }}>КАРТЫ КОЛОДЫ · ВЫБЕРИ ИЛИ ВОЗЬМИ СЛУЧАЙНУЮ</Kicker>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: S.s3 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 }}>
             {menu.map(([k, name, key], i) => {
               const ok = done.includes(key);
               return (
@@ -191,12 +191,35 @@ export function Rubrika() {
   const go = (d: Deck) => setOpen(d.id);
   return (
     <Screen>
-      <Pressable onPress={() => setPanel(!panel)} style={({ hovered }: any) => ({ alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: S.s2, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: panel || hovered ? C.peach : 'rgba(246,234,214,0.18)', backgroundColor: panel ? 'rgba(224,112,63,0.14)' : 'transparent' })}>
-        <Txt style={{ fontSize: 13, color: C.cream }}>☰</Txt>
-        <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>Фильтры и вид</Txt>
-        {(mode === 'h' ? 0 : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0) ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt style={{ fontFamily: F.sansBold, fontSize: 11, color: C.night }}>{(mode === 'h' ? 0 : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0)}</Txt></View> : null}
-        <Txt style={{ fontSize: 11, color: C.text2 }}>{panel ? '▲' : '▼'}</Txt>
-      </Pressable>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
+        <Txt style={{ fontFamily: F.serif, fontSize: 20, lineHeight: 24, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 12, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
+        <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 2 }}>
+          {([['h', 'Колоды'], ['m', 'Механики']] as const).map(([k, l]) => (
+            <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: mode === k ? C.night : C.cream }}>{l}</Txt>
+            </Pressable>
+          ))}
+          <Pressable onPress={() => { const g = globalThis as Record<string, unknown>; g.__fromGabil = 'game'; const v = g.__appV as { scr?: string } | undefined; storeGo((v && v.scr && v.scr !== 'gabil' ? v : { scr: 'o1' }) as never); }}
+            style={({ hovered }: any) => ({ paddingHorizontal: 9, paddingVertical: 4, borderRadius: R.pill, backgroundColor: hovered ? 'rgba(246,234,214,0.14)' : 'transparent' })}>
+            <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>Игра ›</Txt>
+          </Pressable>
+        </View>
+      </View>
+      {mode === 'h' ? (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: S.s3 }}>
+        {STS.map((k) => {
+          const on = flt.includes(k);
+          return (
+            <Pressable key={k} onPress={() => setFlt(on ? flt.filter((x) => x !== k) : [...flt, k])}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 3, borderRadius: R.pill, borderWidth: 1, borderColor: on ? ST_COL[k] : 'rgba(246,234,214,0.14)', backgroundColor: on ? ST_COL[k] + '33' : 'transparent' }}>
+              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: ST_COL[k] }} />
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>{k} {[...all, baseD].filter((d) => d.st === k).length}</Txt>
+            </Pressable>
+          );
+        })}
+        <Pressable accessibilityLabel="Фильтры и вид" onPress={() => setPanel(!panel)} style={({ hovered }: any) => ({ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: panel || hovered ? C.peach : 'rgba(246,234,214,0.18)', backgroundColor: panel ? 'rgba(224,112,63,0.14)' : 'transparent' })}><Txt style={{ fontSize: 12, color: C.cream }}>☰</Txt>{(mode === 'h' ? 0 : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0) ? <View style={{ minWidth: 15, height: 15, borderRadius: 8, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt style={{ fontFamily: F.sansBold, fontSize: 10, color: C.night }}>{(mode === 'h' ? 0 : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0)}</Txt></View> : null}</Pressable>
+      </View>
+      ) : <View style={{ flexDirection: 'row', marginTop: 8 }}><Pressable accessibilityLabel="Фильтры и вид" onPress={() => setPanel(!panel)} style={({ hovered }: any) => ({ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: panel || hovered ? C.peach : 'rgba(246,234,214,0.18)', backgroundColor: panel ? 'rgba(224,112,63,0.14)' : 'transparent' })}><Txt style={{ fontSize: 12, color: C.cream }}>☰</Txt>{(mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0) ? <View style={{ minWidth: 15, height: 15, borderRadius: 8, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}><Txt style={{ fontFamily: F.sansBold, fontSize: 10, color: C.night }}>{(mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0)}</Txt></View> : null}</Pressable></View>}
       {panel ? (
         <View style={{ marginTop: S.s2, padding: S.s3, borderRadius: R.md, backgroundColor: 'rgba(10,8,16,0.6)', borderWidth: 1, borderColor: 'rgba(246,234,214,0.12)', gap: S.s2 }}>
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
@@ -209,34 +232,6 @@ export function Rubrika() {
       </View>
           {mode === 'm' ? <MechFilters flt={mflt} setFlt={setMflt} star={mstar} setStar={setMstar} /> : null}
         </View>
-      ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2, marginTop: S.s2 }}>
-        <Txt style={{ fontFamily: F.serif, fontSize: 24, lineHeight: 28, color: C.cream, flex: 1 }}>{mode === 'h' ? 'Колоды' : 'Механики'} <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{mode === 'h' ? vis.length + '/' + all.length : MECHS.length}</Txt></Txt>
-        <View style={{ flexDirection: 'row', backgroundColor: 'rgba(246,234,214,0.08)', borderRadius: R.pill, padding: 3 }}>
-          {([['h', 'Колоды'], ['m', 'Механики']] as const).map(([k, l]) => (
-            <Pressable key={k} onPress={() => setMode(k)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: mode === k ? C.peach : 'transparent' }}>
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: mode === k ? C.night : C.cream }}>{l}</Txt>
-            </Pressable>
-          ))}
-          <Pressable onPress={() => { const g = globalThis as Record<string, unknown>; g.__fromGabil = 'game'; const v = g.__appV as { scr?: string } | undefined; storeGo((v && v.scr && v.scr !== 'gabil' ? v : { scr: 'o1' }) as never); }}
-            style={({ hovered }: any) => ({ paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: hovered ? 'rgba(246,234,214,0.14)' : 'transparent' })}>
-            <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: C.cream }}>Игра ›</Txt>
-          </Pressable>
-        </View>
-      </View>
-      {mode === 'h' ? (
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: S.s3 }}>
-        {STS.map((k) => {
-          const on = flt.includes(k);
-          return (
-            <Pressable key={k} onPress={() => setFlt(on ? flt.filter((x) => x !== k) : [...flt, k])}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderRadius: R.pill, borderWidth: 1, borderColor: on ? ST_COL[k] : 'rgba(246,234,214,0.14)', backgroundColor: on ? ST_COL[k] + '33' : 'transparent' }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ST_COL[k] }} />
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: 14, color: C.cream }}>{k} {[...all, baseD].filter((d) => d.st === k).length}</Txt>
-            </Pressable>
-          );
-        })}
-      </View>
       ) : null}
       {mode === 'h'
         ? <View>{HERO_ORDER.map((h) => (
