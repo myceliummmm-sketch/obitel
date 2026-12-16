@@ -51,7 +51,7 @@ export const DECKS: Deck[] = [
   { id: 'ever-light', h: 'ever', name: 'Маяки', promise: 'Люди мирового уровня, на которых стоит подписаться', m: ['who'], st: 'идея', cards: 0 },
   { id: 'ever-nature', h: 'ever', name: 'Природа удивляет', promise: 'Факт о природе, после которого смотришь иначе', m: ['myth'], st: 'идея', cards: 0 },
 
-  { id: 'virg-kino', byFlow: true, h: 'virgilia', name: 'Кинотерапия', promise: 'Фильм, который попал в твоё состояние', m: ['chat', 'wheel', 'steps', 'cards', 'bubble'], st: 'черновик', cards: 6 },
+  { id: 'virg-kino', byFlow: true, h: 'virgilia', name: 'Кинотерапия', promise: 'Фильм, который попал в твоё состояние', m: ['chat', 'wheel', 'steps', 'cards', 'bubble'], st: 'тест', cards: 6 },
   { id: 'virg-story', h: 'virgilia', name: 'Искусство сторител\u00ADлинга', promise: 'Рассказать о себе так, чтобы слушали', m: ['co', 'post'], st: 'идея', cards: 2 },
   { id: 'virg-num', h: 'virgilia', name: 'Нумерология', promise: 'Проверить на себе: работает или нет', m: ['exp'], st: 'идея', cards: 0 },
   { id: 'virg-wise', h: 'virgilia', name: 'Простая мудрость', promise: 'Одна мысль великого человека — и история, после которой её не забыть', m: ['draw', 'who', 'skill'], st: 'тест', cards: 2 },
@@ -142,7 +142,7 @@ export const VERSIONS: Record<string, { v: string; date: string; what: string; l
   'ever-2036': [{ v: 'v0', date: '11.12', what: 'Пятничные 6 карт, разные механики' }],
 };
 export const verOf = (id: string) => VERSIONS[id]?.[0]?.v || 'v0';
-export const BUILD = '16.12 · 22:30 · «Простая мудрость»: Эпиктет + Марк Аврелий';
+export const BUILD = '16.12 · 22:45 · фильтр статусов снаружи, без «черновика»';
 
 /** версии механик: что · когда · ссылка */
 const GH = 'https://github.com/myceliummmm-sketch/obitel/blob/gabil/src/gabil/';

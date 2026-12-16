@@ -20,8 +20,10 @@ import { setInner, setView, useView } from './view';
 import type { Mech } from './data';
 import { go as storeGo } from '../state/store';
 
-const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#F2C94C', тест: '#4EA8F2', готово: '#3DD68C' };
-const STS = Object.keys(ST_COL) as Status[];
+const ST_COL: Record<Status, string> = { идея: '#8E8A86', черновик: '#4EA8F2', тест: '#4EA8F2', готово: '#3DD68C' };
+/** статусов три: «черновик» убран, старые черновики считаются тестом */
+const STS: Status[] = ['идея', 'тест', 'готово'];
+const norm = (s?: Status): Status | undefined => (s === 'черновик' ? 'тест' : s);
 
 /** Рубашка колоды: цвет дома, знак героя, название крупно, механика внизу */
 function Back({ d, onPress }: { d: Deck; onPress: () => void }) {
@@ -168,8 +170,8 @@ export function Rubrika() {
   const [flt, setFlt0] = useState<Status[]>(() => (globalThis as Record<string, unknown>).__gabilFlt as Status[] ?? ['тест']);
   const setFlt = (v: Status[]) => { (globalThis as Record<string, unknown>).__gabilFlt = v; setFlt0(v); };
   const [stMap, setSt] = useStatus();
-  const baseD: Deck = { id: 'base-42', h: 'zen', name: 'Путь к себе', promise: '42 карты про всё — пока целиком на тесте', m: ['story'], st: stMap['base-42'] || 'тест', cards: 42 };
-  const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st, cards: deckCards(d.id).length }));
+  const baseD: Deck = { id: 'base-42', h: 'zen', name: 'Путь к себе', promise: '42 карты про всё — пока целиком на тесте', m: ['story'], st: norm(stMap['base-42']) || 'тест', cards: 42 };
+  const all = DECKS.map((d) => ({ ...d, st: norm(stMap[d.id] || d.st) as Status, cards: deckCards(d.id).length }));
   const [playing, setPlaying] = useState(false);
   const [pick, setPick] = useState<number | undefined>();
   const [mech, setMech] = useState<Mech | null>(null);
@@ -192,7 +194,7 @@ export function Rubrika() {
       <Pressable onPress={() => setPanel(!panel)} style={({ hovered }: any) => ({ alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: S.s2, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: panel || hovered ? C.peach : 'rgba(246,234,214,0.18)', backgroundColor: panel ? 'rgba(224,112,63,0.14)' : 'transparent' })}>
         <Txt style={{ fontSize: 13, color: C.cream }}>☰</Txt>
         <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>Фильтры и вид</Txt>
-        {(mode === 'h' ? flt.length : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0) ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt style={{ fontFamily: F.sansBold, fontSize: 11, color: C.night }}>{(mode === 'h' ? flt.length : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0)}</Txt></View> : null}
+        {(mode === 'h' ? 0 : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0) ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt style={{ fontFamily: F.sansBold, fontSize: 11, color: C.night }}>{(mode === 'h' ? 0 : mflt.length + (mstar ? 1 : 0)) + (view !== 'auto' ? 1 : 0)}</Txt></View> : null}
         <Txt style={{ fontSize: 11, color: C.text2 }}>{panel ? '▲' : '▼'}</Txt>
       </Pressable>
       {panel ? (
@@ -205,20 +207,6 @@ export function Rubrika() {
           </Pressable>
         ))}
       </View>
-      {mode === 'h' ? (
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {STS.map((k) => {
-          const on = flt.includes(k);
-          return (
-            <Pressable key={k} onPress={() => setFlt(on ? flt.filter((x) => x !== k) : [...flt, k])}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: R.pill, borderWidth: 1, borderColor: on ? ST_COL[k] : 'rgba(246,234,214,0.14)', backgroundColor: on ? ST_COL[k] + '33' : 'transparent' }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ST_COL[k] }} />
-              <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: C.cream }}>{k} {[...all, baseD].filter((d) => d.st === k).length}</Txt>
-            </Pressable>
-          );
-        })}
-      </View>
-      ) : null}
           {mode === 'm' ? <MechFilters flt={mflt} setFlt={setMflt} star={mstar} setStar={setMstar} /> : null}
         </View>
       ) : null}
@@ -236,6 +224,20 @@ export function Rubrika() {
           </Pressable>
         </View>
       </View>
+      {mode === 'h' ? (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: S.s3 }}>
+        {STS.map((k) => {
+          const on = flt.includes(k);
+          return (
+            <Pressable key={k} onPress={() => setFlt(on ? flt.filter((x) => x !== k) : [...flt, k])}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderRadius: R.pill, borderWidth: 1, borderColor: on ? ST_COL[k] : 'rgba(246,234,214,0.14)', backgroundColor: on ? ST_COL[k] + '33' : 'transparent' }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ST_COL[k] }} />
+              <Txt style={{ fontFamily: F.sansSemi, fontSize: 14, color: C.cream }}>{k} {[...all, baseD].filter((d) => d.st === k).length}</Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+      ) : null}
       {mode === 'h'
         ? <View>{HERO_ORDER.map((h) => (
           by(h).length ? <View key={h}><Shelf wrap={wide} title={HERO_NAME[h]} sub={all.filter((d) => d.h === h).length + ' из 6 колод'} lead={<Avatar h={h} size={34} />} list={by(h)} open={go} /></View> : null
