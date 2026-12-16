@@ -50,7 +50,15 @@ const SC = ['#f08a5a', '#e9a27e', '#8e8a86', '#86d8a8', '#5cc488'];
 const SBG = ['#1a1210', '#1a1210', '#15121a', '#101a14', '#101a14'];
 
 type Lv = 0 | 1 | 2; // низко · средне · высоко
-const lvOf = (sum: number): Lv => (sum >= 15 ? 2 : sum >= 10 ? 1 : 0);
+/** норма Mini-IPIP: среднее и разброс по выборке 4 020 взрослых (Sibley и др., NZ, шкала 1–7), пересчитано на шкалу 1–5 */
+const NORM: Record<T5, [number, number]> = { E: [3.03, 0.78], A: [3.87, 0.65], C: [3.73, 0.71], N: [2.61, 0.74], O: [3.54, 0.75] };
+const zOf = (k: T5, sum: number) => (sum / 4 - NORM[k][0]) / NORM[k][1];
+const lvOfK = (k: T5, sum: number): Lv => { const z = zOf(k, sum); return z > 0.5 ? 2 : z < -0.5 ? 0 : 1; };
+/** доля людей ниже тебя (нормальное распределение) */
+const SLW: Record<string, string> = { S: 'общительность', R: 'сдержанность', L: 'чувствительность', C: 'спокойствие', O: 'организованность', U: 'свобода от планов', A: 'уступчивость', E: 'отстаиваю своё', I: 'любознательность', N: 'практичность' };
+/** код SLOAN: всегда 5 букв — полюс, к которому ты ближе; заглавная — ярко, строчная — слегка */
+const codeOf = (s: Record<T5, number>) => (['E', 'N', 'C', 'A', 'O'] as T5[]).map((k) => { const z = zOf(k, s[k]); const L = TI[k].slo[z >= 0 ? 0 : 1]; return { k, L, strong: Math.abs(z) > 0.5, ch: Math.abs(z) > 0.5 ? L : L.toLowerCase() }; });
+const pctOf = (k: T5, sum: number) => { const z = zOf(k, sum), t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); const c = z > 0 ? 1 - p : p; return Math.max(1, Math.min(99, Math.round(c * 100))); };
 const LVN = ['низко', 'средне', 'высоко'];
 /** профили героев (набросок, ждёт «да» Габила): O C E A N */
 const HP: Record<HouseId, Record<T5, Lv>> = {
@@ -77,6 +85,7 @@ function Meters({ ans, hit }: { ans: number[]; hit: T5 | null }) {
         return (
           <View key={k} style={{ flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 12, backgroundColor: hit === k ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: hit === k ? TI[k].col : 'transparent' }}>
             <Txt style={{ fontFamily: F.serif, fontSize: 22, lineHeight: 24, color: TI[k].col }}>{k}</Txt>
+            <Txt numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.sansSemi, fontSize: 8.5, letterSpacing: -0.2, color: C.text2, paddingHorizontal: 2 }}>{TI[k].name}</Txt>
             <View style={{ alignSelf: 'stretch', height: 4, borderRadius: 2, marginHorizontal: 8, marginTop: 4, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
               <View style={{ height: 4, borderRadius: 2, width: `${Math.round(f * 100)}%`, backgroundColor: TI[k].col }} />
             </View>
@@ -164,8 +173,9 @@ function Quiz({ onDone, onClose }: { onDone: (ans: number[]) => void; onClose: (
 
 function Result({ ans }: { ans: number[] }) {
   const s = sums(ans);
-  const lv = Object.fromEntries(TR.map((k) => [k, lvOf(s[k])])) as Record<T5, Lv>;
-  const code = (['E', 'N', 'C', 'A', 'O'] as T5[]).map((k) => (lv[k] === 1 ? 'x' : TI[k].slo[lv[k] === 2 ? 0 : 1])).join('');
+  const lv = Object.fromEntries(TR.map((k) => [k, lvOfK(k, s[k])])) as Record<T5, Lv>;
+  const cd = codeOf(s);
+  const code = cd.map((c) => c.ch).join('');
   const twin = (Object.keys(HP) as HouseId[]).map((h) => [h, TR.reduce((d, k) => d + Math.abs(HP[h][k] - lv[k]), 0)] as const).sort((a, b) => a[1] - b[1])[0][0];
   return (
     <Rise>
@@ -173,7 +183,15 @@ function Result({ ans }: { ans: number[] }) {
         <View style={{ alignItems: 'center', gap: 2 }}>
           <Txt style={{ fontFamily: F.sansBold, fontSize: 10, letterSpacing: 1.6, color: C.text2 }}>ТВОЙ КОД ПО SLOAN</Txt>
           <Txt style={{ fontFamily: F.serif, fontSize: 46, lineHeight: 50, color: C.cream, letterSpacing: 6 }}>{code}</Txt>
-          <Txt style={{ fontFamily: F.sans, fontSize: 11, color: C.text2 }}>x — черта посередине</Txt>
+          <Txt style={{ fontFamily: F.sans, fontSize: 11, color: C.text2 }}>заглавная — ярко выражено, строчная — слегка</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 8 }}>
+            {cd.map((c) => (
+              <View key={c.k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: TI[c.k].col + '66' }}>
+                <Txt style={{ fontFamily: F.serif, fontSize: 17, color: TI[c.k].col }}>{c.ch}</Txt>
+                <Txt style={{ fontFamily: F.sans, fontSize: 12, color: C.cream }}>{SLW[c.L]}{c.strong ? '' : ' · слегка'}</Txt>
+              </View>
+            ))}
+          </View>
         </View>
         {TR.map((k) => (
           <View key={k} style={{ gap: 4 }}>
@@ -183,9 +201,9 @@ function Result({ ans }: { ans: number[] }) {
               <Txt style={{ fontFamily: F.sansSemi, fontSize: 12, color: TI[k].col }}>{LVN[lv[k]]}</Txt>
             </View>
             <View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
-              <View style={{ height: 7, borderRadius: 4, width: `${Math.round(((s[k] - 4) / 16) * 100)}%`, backgroundColor: TI[k].col }} />
+              <View style={{ height: 7, borderRadius: 4, width: `${pctOf(k, s[k])}%`, backgroundColor: TI[k].col }} />
             </View>
-            <Txt style={{ fontFamily: F.sans, fontSize: 13, lineHeight: 18, color: C.text2 }}>{[TI[k].lo, TI[k].mid, TI[k].hi][lv[k]]}</Txt>
+            <Txt style={{ fontFamily: F.sans, fontSize: 13, lineHeight: 18, color: C.text2 }}>{[TI[k].lo, TI[k].mid, TI[k].hi][lv[k]]} <Txt style={{ color: C.cream }}>Выше, чем у {pctOf(k, s[k])}% людей.</Txt></Txt>
           </View>
         ))}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)' }}>
@@ -195,7 +213,7 @@ function Result({ ans }: { ans: number[] }) {
             <Txt style={{ fontFamily: F.sans, fontSize: 11, color: C.text2 }}>по характерам героев Обители</Txt>
           </View>
         </View>
-        <Txt style={{ fontFamily: F.sans, fontSize: 11, lineHeight: 15, color: C.text2, textAlign: 'center' }}>20 фраз Mini-IPIP (открытая научная база IPIP). Уровни — по сумме ответов, без сравнения с большой выборкой.</Txt>
+        <Txt style={{ fontFamily: F.sans, fontSize: 11, lineHeight: 15, color: C.text2, textAlign: 'center' }}>20 фраз Mini-IPIP (открытая научная база IPIP). Проценты — по сравнению с выборкой 4 020 взрослых (Sibley и др.). Высоко — примерно верхние 30%, низко — нижние 30%.</Txt>
       </View>
     </Rise>
   );
@@ -278,8 +296,9 @@ function Run({ first, title, close, again }: { first: boolean; title: string; cl
 
 function Stories({ ans }: { ans: number[] }) {
   const s = sums(ans);
-  const lv = Object.fromEntries(TR.map((k) => [k, lvOf(s[k])])) as Record<T5, Lv>;
-  const code = (['E', 'N', 'C', 'A', 'O'] as T5[]).map((k) => (lv[k] === 1 ? 'x' : TI[k].slo[lv[k] === 2 ? 0 : 1])).join('');
+  const lv = Object.fromEntries(TR.map((k) => [k, lvOfK(k, s[k])])) as Record<T5, Lv>;
+  const code = codeOf(s).map((c) => c.ch).join('');
+  void lv;
   const W = 150, H = 266;
   const fr = (kick: string, top: string, mid: React.ReactNode, foot: React.ReactNode) => (
     <View style={{ width: W, height: H, borderRadius: 18, padding: 12, justifyContent: 'space-between', backgroundColor: '#15111a', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
@@ -290,7 +309,7 @@ function Stories({ ans }: { ans: number[] }) {
   );
   const bars = (show: boolean) => (
     <View style={{ gap: 6, alignSelf: 'stretch' }}>
-      {TR.map((k) => <View key={k} style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.08)' }}><View style={{ height: 8, borderRadius: 4, width: show ? `${Math.round(((s[k] - 4) / 16) * 100)}%` : '50%', backgroundColor: show ? TI[k].col : 'rgba(255,255,255,0.15)' }} /></View>)}
+      {TR.map((k) => <View key={k} style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.08)' }}><View style={{ height: 8, borderRadius: 4, width: show ? `${pctOf(k, s[k])}%` : '50%', backgroundColor: show ? TI[k].col : 'rgba(255,255,255,0.15)' }} /></View>)}
     </View>
   );
   return (
