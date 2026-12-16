@@ -171,12 +171,13 @@ export function Picks({ items, col }: { items: { t: string; on: () => void; tone
 }
 
 /** поле ответа в чате: пишешь своё и отправляешь стрелкой */
-export function ChatInput({ ph, color, onSend, onSkip }: { ph: string; color: string; onSend: (v: string) => void; onSkip: () => void }) {
+export function ChatInput({ ph, color, onSend, onSkip, label, ex, hint, skip = 'пропустить — без следа' }: { ph: string; color: string; onSend: (v: string) => void; onSkip: () => void; label?: string; ex?: string[]; hint?: string; skip?: string }) {
   const [v, setV] = useState('');
   const ok = !!v.trim();
   return (
     <Rise>
       <View style={{ marginLeft: 38, gap: 10 }}>
+        {label ? <Txt style={{ fontFamily: F.sansBold, fontSize: 11, letterSpacing: 1.3, color: C.text2 }}>{label.toUpperCase()}</Txt> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(246,234,214,0.06)', borderRadius: 26, borderWidth: 1.5, borderColor: ok ? color : 'rgba(246,234,214,0.22)', paddingLeft: 16, paddingRight: 6, paddingVertical: 6 }}>
           <TextInput value={v} onChangeText={setV} placeholder={ph} placeholderTextColor="rgba(246,234,214,0.35)" maxLength={120} accessibilityLabel="твой ответ"
             onSubmitEditing={() => ok && onSend(v.trim())} selectionColor={C.coral}
@@ -186,8 +187,21 @@ export function ChatInput({ ph, color, onSend, onSkip }: { ph: string; color: st
             <Txt style={{ fontFamily: F.sansBold, fontSize: 20, color: ok ? C.night : 'rgba(246,234,214,0.35)' }}>↑</Txt>
           </Pressable>
         </View>
+        {hint ? <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2 }}>{hint}</Txt> : null}
+        {ex?.length ? (
+          <View style={{ gap: 6 }}>
+            <Txt style={{ fontFamily: F.sans, fontSize: 12, color: C.text2 }}>или выбери:</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {ex.map((x) => (
+                <Pressable key={x} onPress={() => setV(x)} style={({ hovered }: any) => ({ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: v === x ? color : hovered ? 'rgba(246,234,214,0.5)' : 'rgba(246,234,214,0.22)', backgroundColor: v === x ? 'rgba(246,234,214,0.08)' : 'transparent' })}>
+                  <Txt style={{ fontFamily: F.sansSemi, fontSize: 14, color: C.cream }}>{x}</Txt>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
         <Pressable onPress={onSkip} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}>
-          <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2, textDecorationLine: 'underline' }}>пропустить — без следа</Txt>
+          <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2, textDecorationLine: 'underline' }}>{skip}</Txt>
         </Pressable>
       </View>
     </Rise>

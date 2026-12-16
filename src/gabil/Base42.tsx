@@ -1,5 +1,5 @@
 /** Габил: основная колода 42 · «Путь к себе». Статусы — по комментариям Габила на доске «комнаты» (08–10.12). */
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { C, F, HOUSE_THEME, R, S, T, type HouseId } from '../theme';
 import { CARDS } from '../content/cards';
@@ -7,6 +7,13 @@ import { go, set, skipOnboarding } from '../state/store';
 import { Avatar, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
 import { markDone, useProgress } from './progress';
+import { DrawGate } from './Draw';
+import { OracleChat } from './OracleChat';
+import type { Deck } from './data';
+
+/** карты, которые уже сделаны чатом (по образцу Кинотерапии) */
+const CHAT: Record<string, true> = { '01': true };
+const BASE_D = { id: 'base-42', h: 'zen', name: 'Путь к себе', promise: '42 карты про всё', m: ['story'], st: 'тест', cards: 42 } as unknown as Deck;
 
 export const BASE_NAME = 'Путь к себе';
 type St = 'черновик' | 'исправить' | 'уточнить';
@@ -67,6 +74,8 @@ export function BaseBanner({ open }: { open: () => void }) {
 
 export function Base42({ close }: { close: () => void }) {
   const prog = useProgress()['base-42'] || [];
+  const [chat, setChat] = useState<string | null>(null);
+  if (chat === '01') return <DrawGate d={BASE_D} title="Оракул" sub="Одно желание на этот год" close={() => setChat(null)}><OracleChat title="Путь к себе" close={() => setChat(null)} /></DrawGate>;
   const groups: St[] = ['черновик', 'уточнить', 'исправить'];
   return (
     <Screen>
@@ -84,11 +93,11 @@ export function Base42({ close }: { close: () => void }) {
             {ids.map((id) => {
               const c = CARDS[id] as unknown as { title: string; house: HouseId };
               return (
-                <Pressable key={id} onPress={() => play(id)} style={({ hovered, pressed }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 14, marginBottom: 4, backgroundColor: hovered || pressed ? 'rgba(224,112,63,0.16)' : 'rgba(246,234,214,0.04)', borderWidth: 1, borderColor: hovered || pressed ? C.peach : 'transparent' })}>
+                <Pressable key={id} onPress={() => (CHAT[id] ? setChat(id) : play(id))} style={({ hovered, pressed }: any) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 14, marginBottom: 4, backgroundColor: hovered || pressed ? 'rgba(224,112,63,0.16)' : 'rgba(246,234,214,0.04)', borderWidth: 1, borderColor: hovered || pressed ? C.peach : 'transparent' })}>
                   <Txt style={{ fontFamily: F.sansSemi, fontSize: 13, color: C.text2, width: 22 }}>{id}</Txt>
                   <Avatar h={c.house} size={26} />
                   <View style={{ flex: 1 }}>
-                    <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, color: C.cream }}>{c.title}</Txt>
+                    <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, color: C.cream }}>{c.title}{CHAT[id] ? '  · чат' : ''}</Txt>
                     {FIX[id] ? <Txt style={[T.caption, { color: C.text2 }]} numberOfLines={2}>{FIX[id][1]}</Txt> : null}
                   </View>
                   <Txt style={{ fontSize: 16, color: prog.includes(id) ? '#3DD68C' : C.cream }}>{prog.includes(id) ? '✓' : '▶'}</Txt>
