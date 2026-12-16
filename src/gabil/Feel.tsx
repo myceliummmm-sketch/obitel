@@ -13,7 +13,7 @@ import { doneOf, markDone } from './progress';
 
 export type Item = { kind: 'simple'; id: EmoId } | { kind: 'complex'; i: number };
 const mix = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-const ITEMS_N = EMO.length + COMPLEX.length;
+export const ITEMS_N = EMO.length + COMPLEX.length;
 const deal = (): Item[] => [...mix(EMO.map((e) => ({ kind: 'simple' as const, id: e.id }))), ...mix(COMPLEX.map((_, i) => ({ kind: 'complex' as const, i })))];
 
 export function Simple({ id, done }: { id: EmoId; done: () => void }) {
@@ -99,7 +99,7 @@ function Shell2({ foot, children }: { foot?: React.ReactNode; children: React.Re
   return <View style={{ gap: 14 }}>{children}{foot ? <View style={{ marginTop: 6 }}>{foot}</View> : null}</View>;
 }
 
-const keyOf = (it: Item) => (it.kind === 'simple' ? it.id : 'c' + it.i);
+export const keyOf = (it: Item) => (it.kind === 'simple' ? it.id : 'c' + it.i);
 /** одна карта за раз: сначала непройденные простые, потом сложные */
 export const drawOne = (): Item => {
   const done = doneOf('zen-feel');
@@ -143,7 +143,7 @@ function Step({ n, t }: { n: number; t: string }) {
 }
 
 /** итог карты: главный навык героя растёт, 3 навыка в тумане */
-function Reward({ next, guessed }: { next: () => void; guessed: number }) {
+export function Reward({ next, guessed }: { next: () => void; guessed: number }) {
   const pts = doneOf('zen-feel').length + doneOf('zen-practice').length;
   const lvl = Math.floor(pts / 3) + 1, inLvl = pts % 3;
   const a = useRef(new Animated.Value(Math.max(0, inLvl - 1) / 3)).current;

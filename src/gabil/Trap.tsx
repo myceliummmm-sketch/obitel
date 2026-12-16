@@ -12,16 +12,16 @@ const T = HOUSE_THEME.toxic;
 const CY = '#3ae0e0', RED = '#e24b4a', HULL = '#2b3440', EDGE = '#6b7886', CREAM = C.cream;
 export const TRAP_IDS = ['survivor'];
 
-type Zone = 'wings' | 'tail' | 'motor';
-const ZONE_NAME: Record<Zone, string> = { wings: 'крылья', tail: 'хвост', motor: 'мотор' };
-const LIFE: [string, string, string][] = [
+export type Zone = 'wings' | 'tail' | 'motor';
+export const ZONE_NAME: Record<Zone, string> = { wings: 'крылья', tail: 'хвост', motor: 'мотор' };
+export const LIFE: [string, string, string][] = [
   ['cap', '«Он бросил вуз и разбогател. Значит, вуз не нужен».', 'Тысячи бросивших, кто не разбогател. Про них не пишут.'],
   ['smoke', '«Бабушка курила всю жизнь и дожила до 90».', 'Тех, кто от курения умер рано. Они уже ничего не расскажут.'],
   ['house', '«Раньше строили на века — вон сколько старых домов стоит».', 'Плохие старые дома давно рухнули. Остались только крепкие.'],
 ];
 
 /** табличка вверху: закрыта «???» → открывается на щёлк */
-function Plate({ open }: { open: boolean }) {
+export function Plate({ open }: { open: boolean }) {
   const a = useRef(new Animated.Value(open ? 1 : 0)).current;
   useEffect(() => { if (open) Animated.timing(a, { toValue: 1, duration: 500, easing: Easing.out(Easing.back(2)), useNativeDriver: false }).start(); }, [open]);
   return (
@@ -41,7 +41,7 @@ const PLANE = {
 const HOLES: [number, number][] = [[42, 127], [66, 124], [92, 128], [116, 122], [208, 128], [232, 124], [258, 129], [186, 122], [118, 216], [182, 217], [150, 176], [146, 120]];
 const ZONES: Record<Zone, [number, number, number, number]> = { motor: [118, 0, 64, 66], wings: [10, 96, 280, 50], tail: [92, 186, 116, 48] };
 
-function Plane({ w, pick, onPick, holes = true }: { w: number; pick?: Zone | null; onPick?: (z: Zone) => void; holes?: boolean }) {
+export function Plane({ w, pick, onPick, holes = true }: { w: number; pick?: Zone | null; onPick?: (z: Zone) => void; holes?: boolean }) {
   const k = w / 300, h = 240 * k;
   const ring = (z: Zone) => pick === z ? '#e0703f' : CY;
   return (
@@ -77,7 +77,7 @@ const Lbl = ({ x, y, t }: { x: number; y: number; t: string }) => (
 );
 
 /** маленький самолёт для схемы и призраков */
-function Mini({ ghost, hit }: { ghost?: boolean; hit?: boolean }) {
+export function Mini({ ghost, hit }: { ghost?: boolean; hit?: boolean }) {
   return (
     <Svg width={100} height={80} viewBox="0 0 300 240">
       {(['wl', 'wr', 'tl', 'tr', 'body'] as const).map((p) => <Path key={p} d={PLANE[p]} fill={ghost ? 'none' : HULL} stroke={ghost ? EDGE : '#4a5868'} strokeWidth={ghost ? 7 : 4} strokeDasharray={ghost ? '16 12' : undefined} />)}
@@ -92,7 +92,7 @@ const ICON: Record<string, React.ReactNode> = {
   smoke: <><Rect x={3} y={18} width={22} height={5} rx={1} /><Path d="M21 18 v5" /><Path d="M27 16 c-2 -3 2 -5 0 -8 M30 16 c-2 -3 2 -5 0 -8" /></>,
   house: <><Path d="M5 15 L16 6 L27 15" /><Path d="M8 13 v14 h16 v-14" /><Path d="M14 27 v-7 h4 v7" /></>,
 };
-const Ico = ({ k }: { k: string }) => (
+export const Ico = ({ k }: { k: string }) => (
   <View style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(58,224,224,0.35)', alignItems: 'center', justifyContent: 'center' }}>
     <Svg width={30} height={30} viewBox="0 0 32 32"><G stroke={CREAM} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round">{ICON[k]}</G></Svg>
   </View>
@@ -101,7 +101,7 @@ const Ico = ({ k }: { k: string }) => (
 const Q = ({ children, size = 26 }: { children: React.ReactNode; size?: number }) => <Txt style={{ fontFamily: F.serif, fontSize: size, lineHeight: size * 1.18, color: CREAM, textAlign: 'center' }}>{children}</Txt>;
 const Sub = ({ children }: { children: React.ReactNode }) => <Txt style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 21, color: C.text2, textAlign: 'center' }}>{children}</Txt>;
 
-function Medal({ caught }: { caught: number }) {
+export function Medal({ caught }: { caught: number }) {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(a, { toValue: 1, duration: 900, easing: Easing.out(Easing.back(1.6)), useNativeDriver: false }).start(); }, []);
   return (

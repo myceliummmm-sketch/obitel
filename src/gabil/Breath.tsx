@@ -13,7 +13,7 @@ const SIDE = 4; // секунд на сторону
 const ROUNDS = 4;
 const PHASE = ['Вдох', 'Задержка', 'Выдох', 'Задержка'];
 const HINT = ['носом, медленно', 'мягко, без усилия', 'ртом, до конца', 'пусто и спокойно'];
-const AFTER = ['Намного спокойнее', 'Чуть спокойнее', 'Так же', 'Не помогло'];
+export const AFTER = ['Намного спокойнее', 'Чуть спокойнее', 'Так же', 'Не помогло'];
 
 /** точка на периметре квадрата: старт — левый нижний угол, вверх → вправо → вниз → влево */
 function pointAt(p: number, x0: number, y0: number, s: number) {
@@ -24,7 +24,7 @@ function pointAt(p: number, x0: number, y0: number, s: number) {
   return [x0 + s - f * s, y0 + s];
 }
 
-function BoxBreath({ rounds = ROUNDS, onDone, onStop, auto }: { rounds?: number; onDone: () => void; onStop?: () => void; auto?: boolean }) {
+export function BoxBreath({ rounds = ROUNDS, onDone, onStop, auto }: { rounds?: number; onDone: () => void; onStop?: () => void; auto?: boolean }) {
   const [t, setT] = useState(0); // секунды с начала
   const [go, setGo] = useState(!!auto);
   const { width: sw, height: sh } = useWindowDimensions();
@@ -106,7 +106,7 @@ function BoxBreath({ rounds = ROUNDS, onDone, onStop, auto }: { rounds?: number;
 }
 
 /** знакомство: квадрат с подписями сторон */
-function MiniSquare() {
+export function MiniSquare() {
   const W = 190, p = 34, s2 = W - p * 2;
   const L = { fontFamily: F.sansSemi, fontSize: 12, color: SAND } as const;
   return (
@@ -135,7 +135,7 @@ const PICT: Record<string, [string, React.ReactNode]> = {
   sleep: ['не уснуть', <><Path d="M22 6 a11 11 0 1 0 6 15 a9 9 0 0 1 -6 -15 Z" /><Path d="M9 7 h4 l-4 4 h4" /></>],
   storm: ['накрыло', <><Path d="M8 18 a6 6 0 0 1 1 -12 a8 8 0 0 1 15 3 a5 5 0 0 1 0 9 Z" /><Path d="M15 20 l-3 5 h5 l-3 5" /></>],
 };
-function Pict({ k }: { k: string }) {
+export function Pict({ k }: { k: string }) {
   const [label, icon] = PICT[k];
   return (
     <View style={{ flex: 1, alignItems: 'center', paddingVertical: 14, borderRadius: 18, backgroundColor: 'rgba(232,207,166,0.08)', borderWidth: 1, borderColor: 'rgba(232,207,166,0.25)' }}>
@@ -144,7 +144,7 @@ function Pict({ k }: { k: string }) {
     </View>
   );
 }
-function When({ k }: { k: string }) {
+export function When({ k }: { k: string }) {
   const [label, icon] = PICT[k];
   return (
     <View style={{ alignItems: 'center', width: 76 }}>
@@ -157,7 +157,7 @@ function When({ k }: { k: string }) {
 }
 
 /** награда: навык «Тишь» +1 */
-function SkillUp() {
+export function SkillUp() {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(a, { toValue: 1, duration: 900, delay: 300, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, []);
   return (

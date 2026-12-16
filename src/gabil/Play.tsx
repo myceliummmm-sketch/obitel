@@ -13,6 +13,9 @@ import { HERO_NAME, MECH, verOf, type Deck } from './data';
 import CARDS from './cards.json';
 import { KinoCard } from './Kino';
 import { KinoChat } from './KinoChat';
+import { FeelChat } from './FeelChat';
+import { PracticeChat } from './PracticeChat';
+import { TrapChat } from './TrapChat';
 
 type Card = Record<string, any>;
 export const deckCards = (id: string): Card[] => id === 'zen-practice' ? [{ m: 'breath', t: 'Квадратное дыхание' }] : id === 'tox-traps' ? [{ m: 'trap', t: 'Ошибка выжившего' }] : id === 'virg-kino' ? [{ m: 'kino', t: 'Фильм под чувство' }] : id === 'zen-feel' ? Array.from({ length: 36 }, () => ({ m: 'feel' })) : ((CARDS as Record<string, Card[]>)[id] || []);
@@ -117,7 +120,10 @@ export function Play({ d, close, cards }: { d: Deck; close: () => void; cards?: 
   const [rates, setRates] = useState<string[]>([]);
   const c = list[i];
   const [fi] = useState(drawOne);
-  if (c && c.m === 'feel') return <DrawGate d={d} title={feelTitle(fi)} sub={feelSub(fi)} close={close}><FeelDeck title={`${d.name} ${verOf(d.id)}`} close={close} item={fi} /></DrawGate>;
+  if (c && c.m === 'feel') return <FeelChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
+  if (c && c.m === 'breath') return <PracticeChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
+  if (c && c.m === 'trap') return <TrapChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
+  if (c && c.m === 'feel-old') return <DrawGate d={d} title={feelTitle(fi)} sub={feelSub(fi)} close={close}><FeelDeck title={`${d.name} ${verOf(d.id)}`} close={close} item={fi} /></DrawGate>;
   if (c && c.m === 'breath') return <DrawGate d={d} title="Квадратное дыхание" sub="Минута — повторяй за огоньком" close={close}><BreathCard title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
   if (c && c.m === 'trap') return <DrawGate d={d} title="Ловушка мозга" sub="??? · попробуй не попасться" close={close}><SurvivorCard title={`${d.name} ${verOf(d.id)}`} close={close} /></DrawGate>;
   if (c && c.m === 'kino') return <KinoChat title={`${d.name} ${verOf(d.id)}`} close={close} />;
