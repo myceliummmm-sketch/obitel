@@ -119,7 +119,7 @@ export function Medal({ caught }: { caught: number }) {
       <View style={{ flexDirection: 'row', gap: 7, marginTop: S.s3 }}>
         {Array.from({ length: 7 }, (_, i) => <View key={i} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: i < caught ? CY : 'transparent', borderWidth: 1.5, borderColor: i < caught ? CY : 'rgba(58,224,224,0.35)' }} />)}
       </View>
-      <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2, marginTop: 6 }}>Поймано {caught} из 7 на первой полке · Сапёр +1</Txt>
+      <Txt style={{ fontFamily: F.sans, fontSize: 13, color: C.text2, marginTop: 6 }}>Поймано {caught} из 7 на первой полке</Txt>
     </View>
   );
 }

@@ -126,7 +126,7 @@ function ZMsg({ t }: { t: string }) {
 }
 
 /** лёгкое покачивание при ошибке */
-function Shake({ n, children }: { n: number; children: React.ReactNode }) {
+export function Shake({ n, children }: { n: number; children: React.ReactNode }) {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (!n) return; a.setValue(0); Animated.timing(a, { toValue: 1, duration: 420, easing: Easing.linear, useNativeDriver: false }).start(); }, [n]);
   const x = a.interpolate({ inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1], outputRange: [0, -8, 7, -5, 3, 0] });

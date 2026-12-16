@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, HOUSE_THEME, T } from '../theme';
-import { HERO } from '../assets';
+import { ART, HERO } from '../assets';
+import { doneOf } from './progress';
 import { Back } from '../ui/kit';
 import { Txt } from '../ui/text';
 import { Pick, Rise } from './KinoChat';
@@ -14,23 +15,30 @@ export type Msg = { k: 'h'; text: string; big?: boolean } | { k: 'me'; text: str
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** движок ленты: say — герой печатает и пишет, me — ответ игрока, widget — механика, ждущая ответа, show — просто картинка в ленте */
+/** движок ленты. Темп задаёт игрок: после каждой реплики лента ждёт тапа («Дальше»), ничего не едет само.
+ *  say(text) — герой пишет и ждёт тапа; say(text, { go: true }) — без ожидания (сразу за ней механика).
+ *  widget — механика, ждущая ответа; show — картинка в ленте (тоже ждёт тапа, если не go). */
 export function useChat() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(false);
   const [ask, setAsk] = useState<string | null>(null);
+  const [hold, setHold] = useState(false);
   const alive = useRef(true);
+  const res = useRef<null | (() => void)>(null);
   useEffect(() => () => { alive.current = false; }, []);
   const push = (m: Msg) => setMsgs((x) => [...x, m]);
-  const say = async (text: string, big?: boolean) => {
+  const tap = () => new Promise<void>((r) => { res.current = r; setHold(true); });
+  const next = () => { const r = res.current; if (!r) return; res.current = null; setHold(false); r(); };
+  const say = async (text: string, o?: { big?: boolean; go?: boolean }) => {
     if (!alive.current) return;
-    setTyping(true); await wait(Math.min(1400, 450 + text.length * 13)); if (!alive.current) return;
-    setTyping(false); push({ k: 'h', text, big }); await wait(220);
+    setTyping(true); await wait(Math.min(1000, 380 + text.length * 7)); if (!alive.current) return;
+    setTyping(false); push({ k: 'h', text, big: o?.big }); await wait(200);
+    if (!o?.go) await tap();
   };
   const me = (text: string) => { setAsk(null); push({ k: 'me', text }); };
   const widget = (id: string) => { push({ k: 'w', id }); setAsk(id); };
-  const show = (id: string) => push({ k: 'w', id });
-  return { msgs, typing, ask, setAsk, say, me, widget, show, alive };
+  const show = async (id: string, go?: boolean) => { push({ k: 'w', id }); await wait(350); if (!go) await tap(); };
+  return { msgs, typing, ask, setAsk, hold, next, say, me, widget, show, alive };
 }
 export type Chat = ReturnType<typeof useChat>;
 
@@ -91,14 +99,63 @@ export function ChatScreen({ h, title, close, chat, render }: { h: H; title: str
           <Txt style={[T.caption, { color: typing ? t.soft : C.text2, fontSize: 12, lineHeight: 15 }]}>{typing ? 'печатает…' : title}</Txt>
         </View>
       </View>
-      <ScrollView ref={sc} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 160 + ins.bottom, gap: 12 }}
-        onContentSizeChange={() => sc.current?.scrollToEnd({ animated: true })} showsVerticalScrollIndicator={false}>
-        {msgs.map((m, i) => m.k === 'h' ? <HMsg key={i} h={h} text={m.text} big={m.big} /> : m.k === 'me' ? <MeMsg key={i} text={m.text} /> : (
-          <View key={i}>{render(m.id, ask === m.id && lastIdx[m.id] === i, lastIdx[m.id] === i)}</View>
-        ))}
-        {typing ? <Typing h={h} /> : null}
+      <ScrollView ref={sc} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 120 + ins.bottom }}
+        onContentSizeChange={() => { setTimeout(() => sc.current?.scrollToEnd({ animated: true }), 60); }} showsVerticalScrollIndicator={false}>
+        <Pressable onPress={chat.hold ? chat.next : undefined} style={{ gap: 12, cursor: chat.hold ? 'pointer' : 'auto' } as object}>
+          {msgs.map((m, i) => m.k === 'h' ? <HMsg key={i} h={h} text={m.text} big={m.big} /> : m.k === 'me' ? <MeMsg key={i} text={m.text} /> : (
+            <View key={i}>{render(m.id, ask === m.id && lastIdx[m.id] === i, lastIdx[m.id] === i)}</View>
+          ))}
+          {typing ? <Typing h={h} /> : null}
+        </Pressable>
       </ScrollView>
+      {chat.hold ? <NextBar h={h} onPress={chat.next} bottom={ins.bottom} /> : null}
     </View>
+  );
+}
+
+/** «Дальше» внизу: тап по ней или по ленте — следующая реплика */
+function NextBar({ h, onPress, bottom }: { h: H; onPress: () => void; bottom: number }) {
+  const t = HOUSE_THEME[h];
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => { const l = Animated.loop(Animated.sequence([Animated.timing(a, { toValue: 1, duration: 800, useNativeDriver: false }), Animated.timing(a, { toValue: 0, duration: 800, useNativeDriver: false })])); l.start(); return () => l.stop(); }, []);
+  return (
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 22, paddingBottom: 16 + bottom, backgroundColor: 'transparent' }}>
+      <Pressable accessibilityLabel="дальше" onPress={onPress} style={{ height: 54, borderRadius: 27, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, boxShadow: '0px 8px 26px rgba(0,0,0,0.5)' } as object}>
+        <Txt style={{ fontFamily: F.sansBold, fontSize: 16, color: C.night }}>Дальше</Txt>
+        <Animated.View style={{ transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [0, 5] }) }] }}><Txt style={{ fontFamily: F.sansBold, fontSize: 18, color: C.night }}>›</Txt></Animated.View>
+      </Pressable>
+    </View>
+  );
+}
+
+/** награда по ТЗ навыков: главный навык героя +1 (виден), 3 навыка в тумане (откроются в подписке) */
+export function CoreReward({ h, skill, decks, fog }: { h: H; skill: string; decks: string[]; fog: [string, string, string] }) {
+  const t = HOUSE_THEME[h];
+  const pts = decks.reduce((n, d) => n + doneOf(d).length, 0);
+  const lvl = Math.floor(pts / 3) + 1, inLvl = pts % 3;
+  const a = useRef(new Animated.Value(Math.max(0, inLvl - 1) / 3)).current;
+  useEffect(() => { Animated.timing(a, { toValue: (inLvl || 3) / 3, duration: 1100, delay: 300, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, []);
+  return (
+    <Rise>
+      <View style={{ marginLeft: 38, borderRadius: 22, padding: 16, gap: 12, backgroundColor: t.s2, borderWidth: 1, borderColor: t.s3, alignItems: 'center' }}>
+        <Txt style={{ fontFamily: F.sansBold, fontSize: 11, letterSpacing: 1.5, color: t.label }}>{HERO_NAME[h].toUpperCase()} · ГЛАВНЫЙ НАВЫК</Txt>
+        <Txt style={{ fontFamily: F.serif, fontSize: 26, lineHeight: 30, color: C.cream, textAlign: 'center' }}>{skill}</Txt>
+        <View style={{ alignSelf: 'stretch', height: 12, borderRadius: 6, backgroundColor: 'rgba(0,0,0,0.3)', overflow: 'hidden' }}>
+          <Animated.View style={{ height: '100%', width: a.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), backgroundColor: t.accent, borderRadius: 6 }} />
+        </View>
+        <Txt style={{ fontFamily: F.sansSemi, fontSize: 15, color: t.accent }}>+1 · уровень {lvl}</Txt>
+        <View style={{ height: 1, alignSelf: 'stretch', backgroundColor: 'rgba(246,234,214,0.1)' }} />
+        <Txt style={{ fontFamily: F.sansSemi, fontSize: 14, color: C.cream }}>+3 навыка проявились в тумане</Txt>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {fog.map((k) => (
+            <View key={k} style={{ width: 62, height: 72, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: t.s3 }}>
+              <Image source={(ART.room as Record<string, never>)[k]} blurRadius={9} style={{ width: '100%', height: '100%', opacity: 0.55 }} />
+            </View>
+          ))}
+        </View>
+        <Txt style={{ fontFamily: F.sans, fontSize: 12, color: C.text2, textAlign: 'center' }}>Какие именно — откроются в подписке. Прогресс копится уже сейчас.</Txt>
+      </View>
+    </Rise>
   );
 }
 
