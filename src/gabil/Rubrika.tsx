@@ -144,7 +144,8 @@ function Passport({ d, close, setSt, play, openMech }: { d: Deck; close: () => v
 export function Rubrika() {
   const [mode, setMode] = useState<'h' | 'm'>('h');
   const [openId, setOpen] = useState<string | null>(null);
-  const [flt, setFlt] = useState<Status[]>([]);
+  const [flt, setFlt0] = useState<Status[]>(() => (globalThis as Record<string, unknown>).__gabilFlt as Status[] ?? ['тест']);
+  const setFlt = (v: Status[]) => { (globalThis as Record<string, unknown>).__gabilFlt = v; setFlt0(v); };
   const [stMap, setSt] = useStatus();
   const baseD: Deck = { id: 'base-42', h: 'zen', name: 'Путь к себе', promise: '42 карты про всё — пока целиком на тесте', m: ['story'], st: stMap['base-42'] || 'тест', cards: 42 };
   const all = DECKS.map((d) => ({ ...d, st: stMap[d.id] || d.st, cards: deckCards(d.id).length }));
