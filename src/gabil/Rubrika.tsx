@@ -86,7 +86,7 @@ function Passport({ d, close, setSt, play, openMech }: { d: Deck; close: () => v
   const [msg, setMsg] = useState('');
   return (
     <Screen house={d.h} foot={<Button title={d.cards ? (d.byFlow ? 'Играть' : menu.length ? 'Взять случайную карту' : 'Взять карту') : 'Карт ещё нет'} onPress={() => d.cards ? play() : setMsg('Наговори Claude темы — карты появятся тут')} />}>
-      <Top back={close} kick={'ПАСПОРТ · ' + verOf(d.id) + ' · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + (d.cards === 1 ? ' карта' : d.cards < 5 ? ' карты' : ' карт')} kickColor={t.label} />
+      <Top back={close} kick={'ПАСПОРТ · ' + verOf(d.id) + ' · ' + HERO_NAME[d.h].toUpperCase() + ' · ' + d.cards + (d.cards === 1 ? ' карта' : d.cards > 1 && d.cards < 5 ? ' карты' : ' карт')} kickColor={t.label} />
       <View style={{ flexDirection: 'row', gap: S.s3, alignItems: 'center', marginTop: S.s2 }}>
         <Avatar h={d.h} size={40} />
         <Txt style={{ fontFamily: F.serif, fontSize: 28, lineHeight: 32, color: C.cream, flex: 1 }}>{d.name}{d.ask ? ' ?' : ''}{d.paid ? ' · PRO' : ''}</Txt>

@@ -27,6 +27,13 @@ export function MIcon({ k, size = 30, color = '#f6ead6' }: { k: string; size?: n
     shape: <G {...p}><Rect x={6} y={6} width={20} height={20} rx={5} /><Circle cx={6} cy={16} r={2.5} fill={color} /></G>,
     story: <G {...p}><Rect x={9} y={4} width={14} height={24} rx={3} /><Line x1={12} y1={8} x2={20} y2={8} /><Path d="M14 14 l5 3 l-5 3 Z" /></G>,
     skill: <G {...p}><Path d="M5 24 l7 -7 l5 5 l10 -11" /><Path d="M21 11 h6 v6" /></G>,
+    duel: <G {...p}><Line x1={4} y1={7} x2={10} y2={7} /><Line x1={4} y1={13} x2={10} y2={13} /><Line x1={4} y1={19} x2={10} y2={19} /><Line x1={4} y1={25} x2={10} y2={25} /><Path d="M10 7 V13 H16 M10 19 V25 H16 M16 10 V22 H22 M22 16 H28" /></G>,
+    reveal: <G {...p}><Circle cx={16} cy={16} r={5} /><Path d="M16 4 v4 M16 24 v4 M4 16 h4 M24 16 h4 M7.5 7.5 l3 3 M21.5 21.5 l3 3 M24.5 7.5 l-3 3 M10.5 21.5 l-3 3" /></G>,
+    fall: <G {...p}><Path d="M4 6 L13 24 L17 18 L28 6" /><Circle cx={13} cy={24} r={2} /></G>,
+    bricks: <G {...p}><Rect x={4} y={8} width={10} height={7} rx={2} /><Rect x={16} y={8} width={12} height={7} rx={2} /><Rect x={4} y={18} width={14} height={7} rx={2} /><Rect x={20} y={18} width={8} height={7} rx={2} /></G>,
+    tricks: <G {...p}><Path d="M10 20 a6 6 0 0 0 12 0 Z" /><Circle cx={12} cy={12} r={1.5} /><Circle cx={20} cy={12} r={1.5} /><Circle cx={16} cy={16} r={12} /></G>,
+    drag: <G {...p}><Rect x={4} y={18} width={24} height={9} rx={2} /><Path d="M16 4 v10 M12 10 l4 4 l4 -4" /></G>,
+    tinker: <G {...p}><Circle cx={16} cy={16} r={10} /><Line x1={16} y1={16} x2={23} y2={10} /><Circle cx={23} cy={10} r={2.5} /></G>,
     ticket: <G {...p}><Path d="M5 10 h22 v4 a2 2 0 0 0 0 4 v4 H5 v-4 a2 2 0 0 0 0 -4 Z" /><Line x1={13} y1={11} x2={13} y2={21} strokeDasharray="2 2" /></G>,
   };
   return <Svg width={size} height={size} viewBox="0 0 32 32">{body[k] || <Circle cx={16} cy={16} r={10} {...p} />}</Svg>;

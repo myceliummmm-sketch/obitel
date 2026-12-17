@@ -161,7 +161,7 @@ export const BACKS: Record<string, ImageSourcePropType> = {
   'ever-ideas': require('../../assets/gabil/backs/ever-ideas.webp'),
   'ever-light': require('../../assets/gabil/backs/ever-light.webp'),
   'ever-nature': require('../../assets/gabil/backs/ever-nature.webp'),
-  'ever-soul': require('../../assets/gabil/backs/ever-soul.webp'),
+  // 'ever-soul': require('../../assets/gabil/backs/ever-soul.webp'), // старое имя «Дело по душе» на рубашке — нужна новая (17.12)
   'fen-ash': require('../../assets/gabil/backs/fen-ash.webp'),
   'fen-film': require('../../assets/gabil/backs/fen-film.webp'),
   'fen-magnet': require('../../assets/gabil/backs/fen-magnet.webp'),
@@ -169,12 +169,12 @@ export const BACKS: Record<string, ImageSourcePropType> = {
   'pri-dec': require('../../assets/gabil/backs/pri-dec.webp'),
   'pri-habit': require('../../assets/gabil/backs/pri-habit.webp'),
   'pri-prod': require('../../assets/gabil/backs/pri-prod.webp'),
-  'tech-ai': require('../../assets/gabil/backs/tech-ai.webp'),
+  // 'tech-ai': require('../../assets/gabil/backs/tech-ai.webp'), // старое написание на рубашке — нужна новая (17.12)
   'tox-dil': require('../../assets/gabil/backs/tox-dil.webp'),
   'tox-traps': require('../../assets/gabil/backs/tox-traps.webp'),
   'tox-truth': require('../../assets/gabil/backs/tox-truth.webp'),
   'tox-who': require('../../assets/gabil/backs/tox-who.webp'),
-  'virg-art': require('../../assets/gabil/backs/virg-art.webp'),
+  // 'virg-art': require('../../assets/gabil/backs/virg-art.webp'), // старое имя «Мастерская» на рубашке — нужна новая (17.12)
   'virg-comedy': require('../../assets/gabil/backs/virg-comedy.webp'),
   'virg-kino': require('../../assets/gabil/backs/virg-kino.webp'),
   'virg-num': require('../../assets/gabil/backs/virg-num.webp'),
