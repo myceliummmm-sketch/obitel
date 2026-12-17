@@ -5,7 +5,7 @@ import { C, F, HOUSE_THEME, R, S, T, type HouseId } from '../theme';
 import { HERO } from '../assets';
 import { Avatar, Button, Chip, Head, Kicker, Screen, Top } from '../ui/kit';
 import { Txt } from '../ui/text';
-import { BUILD, VERSIONS, verOf, DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
+import { AGREED, BUILD, VERSIONS, verOf, DECKS, FLOW, HERO_NAME, HERO_ORDER, MECH, MECHS, type Deck, type Status } from './data';
 import { useStatus } from './cloud';
 import { Play, cardMenu, deckCards } from './Play';
 import { doneOf } from './progress';
@@ -146,6 +146,22 @@ function Passport({ d, close, setSt, play, openMech }: { d: Deck; close: () => v
           <Txt style={[T.body, { color: C.text2, marginTop: S.s2 }]}>{d.m.map((id) => MECH[id].name).join(' · ')}</Txt>
         </>
       )}
+      {AGREED[d.id] ? (
+        <>
+          <Kicker color={t.label} style={{ marginTop: S.s6 }}>ДОГОВОРИЛИСЬ</Kicker>
+          {AGREED[d.id].map((g) => (
+            <View key={g.from} style={{ marginTop: S.s3 }}>
+              <Txt style={{ fontFamily: F.sansBold, fontSize: 12, color: C.peach }}>{g.from}</Txt>
+              {g.items.map((it, j) => (
+                <View key={j} style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                  <Txt style={[T.caption, { color: t.label }]}>•</Txt>
+                  <Txt style={[T.caption, { color: C.cream, flex: 1 }]}>{it}</Txt>
+                </View>
+              ))}
+            </View>
+          ))}
+        </>
+      ) : null}
       <Kicker color={t.label} style={{ marginTop: S.s6 }}>ВЕРСИИ</Kicker>
       {(VERSIONS[d.id] || [{ v: 'v0', date: '—', what: 'черновик идеи' }]).map((x, i) => (
         <View key={x.v} style={{ flexDirection: 'row', gap: S.s3, marginTop: S.s2, opacity: i ? 0.55 : 1 }}>
