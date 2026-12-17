@@ -1,0 +1,2182 @@
+{
+  "disc": {
+    "D": [
+      {
+        "name": "Майкл Джордан",
+        "name_en": "Michael Jordan",
+        "who": "баскетболист, США",
+        "famous_for": "Шесть титулов чемпиона НБА с «Чикаго Буллз»",
+        "field": "спорт",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "D у DiSCprofile (Wiley) и у OnlineDISCProfile; по публичному образу, без теста"
+      },
+      {
+        "name": "Мадонна",
+        "name_en": "Madonna",
+        "who": "поп-певица, США",
+        "famous_for": "Королева поп-музыки, хиты «Like a Virgin» и «Vogue»",
+        "field": "музыка",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, D-style",
+        "url": "https://extendeddisc.org/d-style-profile-type-dominance",
+        "note": "D у Extended DISC и OnlineDISCProfile; по публичному образу"
+      },
+      {
+        "name": "Мерил Стрип",
+        "name_en": "Meryl Streep",
+        "who": "актриса, США",
+        "famous_for": "«Оскар» за роль Тэтчер в «Железной леди»",
+        "field": "кино",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "D у DiSCprofile (Wiley); по публичному образу"
+      },
+      {
+        "name": "Бейонсе",
+        "name_en": "Beyoncé",
+        "who": "певица, США",
+        "famous_for": "Солистка Destiny's Child, автор альбома «Lemonade»",
+        "field": "музыка",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "D у DiSCprofile (Wiley); по публичному образу"
+      },
+      {
+        "name": "Дуэйн Джонсон",
+        "name_en": "Dwayne Johnson",
+        "who": "актёр, экс-рестлер",
+        "famous_for": "Из рестлеров WWE в звёзды Голливуда, «Форсаж»",
+        "field": "кино",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "D у DiSCprofile; Crystal Knows прогнозирует DI — D в обоих"
+      },
+      {
+        "name": "Симона Байлз",
+        "name_en": "Simone Biles",
+        "who": "гимнастка, США",
+        "famous_for": "Четыре золотые медали на Олимпиаде в Рио-2016",
+        "field": "спорт",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "D у DiSCprofile (Wiley); по публичному образу"
+      },
+      {
+        "name": "Стив Джобс",
+        "name_en": "Steve Jobs",
+        "who": "сооснователь Apple",
+        "famous_for": "Представил первый iPhone в 2007 году",
+        "field": "технологии",
+        "type": "D",
+        "profile": null,
+        "evidence": "C",
+        "source": "OnlineDISCProfile.com, DISC Profiles of Famous Individuals",
+        "url": "https://onlinediscprofile.com/disc-profiles-of-famous-individuals",
+        "note": "D/DC у OnlineDISCProfile, D у Truity и JobCannon RU; все — популярные сайты"
+      },
+      {
+        "name": "Маргарет Тэтчер",
+        "name_en": "Margaret Thatcher",
+        "who": "премьер-министр Великобритании",
+        "famous_for": "Первая женщина — премьер-министр Великобритании, «Железная леди»",
+        "field": "история",
+        "type": "D",
+        "profile": null,
+        "evidence": "C",
+        "source": "JobCannon RU, DISC D",
+        "url": "https://jobcannon.io/ru/tests/disc/results/dominance",
+        "note": "D у JobCannon RU и OnlineDISCProfile; популярные сайты, без обоснования"
+      },
+      {
+        "name": "Винус Уильямс",
+        "name_en": "Venus Williams",
+        "who": "теннисистка, США",
+        "famous_for": "Семь титулов Большого шлема в одиночном разряде",
+        "field": "спорт",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, D-style",
+        "url": "https://extendeddisc.org/d-style-profile-type-dominance",
+        "note": "пример D у Extended DISC"
+      },
+      {
+        "name": "Зендея",
+        "name_en": "Zendaya",
+        "who": "актриса, США",
+        "famous_for": "Две премии «Эмми» за главную роль в «Эйфории»",
+        "field": "кино",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "D у DiSCprofile, допускает Di"
+      },
+      {
+        "name": "Дуа Липа",
+        "name_en": "Dua Lipa",
+        "who": "певица, Великобритания",
+        "famous_for": "Мировые хиты «New Rules» и «Levitating»",
+        "field": "музыка",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "D у DiSCprofile, допускает DC"
+      },
+      {
+        "name": "Уинстон Черчилль",
+        "name_en": "Winston Churchill",
+        "who": "премьер-министр Великобритании",
+        "famous_for": "Вёл Британию во Второй мировой, Нобелевская премия по литературе",
+        "field": "история",
+        "type": "D",
+        "profile": null,
+        "evidence": "C",
+        "source": "JobCannon RU, DISC D",
+        "url": "https://jobcannon.io/ru/tests/disc/results/dominance",
+        "note": "D у JobCannon RU (популярный сайт, «предполагаемый» тип)"
+      },
+      {
+        "name": "Саймон Коуэлл",
+        "name_en": "Simon Cowell",
+        "who": "продюсер, Великобритания",
+        "famous_for": "Строгий судья шоу «X Factor» и «American Idol»",
+        "field": "музыка",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, D-style",
+        "url": "https://extendeddisc.org/d-style-profile-type-dominance",
+        "note": "пример D у Extended DISC"
+      },
+      {
+        "name": "Лайонел Ричи",
+        "name_en": "Lionel Richie",
+        "who": "певец, США",
+        "famous_for": "Соавтор благотворительного хита «We Are the World»",
+        "field": "музыка",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "D у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Тайра Бэнкс",
+        "name_en": "Tyra Banks",
+        "who": "супермодель, телеведущая",
+        "famous_for": "Создательница шоу «Топ-модель по-американски»",
+        "field": "искусство",
+        "type": "D",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, D-style",
+        "url": "https://extendeddisc.org/d-style-profile-type-dominance",
+        "note": "пример D у Extended DISC"
+      }
+    ],
+    "I": [
+      {
+        "name": "Уилл Смит",
+        "name_en": "Will Smith",
+        "who": "актёр, США",
+        "famous_for": "Агент Джей в «Людях в чёрном», «Оскар» за «Короля Ричарда»",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile, Extended DISC, OnlineDISCProfile и JobCannon — самое устойчивое совпадение"
+      },
+      {
+        "name": "Опра Уинфри",
+        "name_en": "Oprah Winfrey",
+        "who": "телеведущая, США",
+        "famous_for": "25 сезонов «Шоу Опры Уинфри»",
+        "field": "бизнес",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile, OnlineDISCProfile, JobCannon; Crystal Knows прогнозирует DI"
+      },
+      {
+        "name": "Джим Керри",
+        "name_en": "Jim Carrey",
+        "who": "актёр, Канада/США",
+        "famous_for": "Главные роли в «Маске» и «Шоу Трумана»",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, I-style",
+        "url": "https://extendeddisc.org/i-style-profile-type-influence",
+        "note": "пример I у Extended DISC"
+      },
+      {
+        "name": "Робин Уильямс",
+        "name_en": "Robin Williams",
+        "who": "актёр, США",
+        "famous_for": "Голос Джинна в «Аладдине», «Оскар» за «Умницу Уилла Хантинга»",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, I-style",
+        "url": "https://extendeddisc.org/i-style-profile-type-influence",
+        "note": "пример I у Extended DISC"
+      },
+      {
+        "name": "Долли Партон",
+        "name_en": "Dolly Parton",
+        "who": "кантри-певица, США",
+        "famous_for": "Автор песен «Jolene» и «I Will Always Love You»",
+        "field": "музыка",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile и OnlineDISCProfile; конфликт: JobCannon RU (C) даёт S — источник B сильнее"
+      },
+      {
+        "name": "Элтон Джон",
+        "name_en": "Elton John",
+        "who": "музыкант, Великобритания",
+        "famous_for": "Песни к мультфильму «Король Лев», хит «Rocket Man»",
+        "field": "музыка",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Ариана Гранде",
+        "name_en": "Ariana Grande",
+        "who": "певица и актриса, США",
+        "famous_for": "Глинда в фильме «Злая» (2024)",
+        "field": "музыка",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Дрю Бэрримор",
+        "name_en": "Drew Barrymore",
+        "who": "актриса, телеведущая",
+        "famous_for": "В семь лет снялась в «Инопланетянине» Спилберга",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile и Extended DISC"
+      },
+      {
+        "name": "Тимоти Шаламе",
+        "name_en": "Timothée Chalamet",
+        "who": "актёр, США",
+        "famous_for": "Пол Атрейдес в «Дюне» Дени Вильнёва",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Эллен Дедженерес",
+        "name_en": "Ellen DeGeneres",
+        "who": "телеведущая, комик",
+        "famous_for": "Голос рыбки Дори в «В поисках Немо»",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, I-style",
+        "url": "https://extendeddisc.org/i-style-profile-type-influence",
+        "note": "I у Extended DISC и JobCannon RU"
+      },
+      {
+        "name": "Майя Энджелоу",
+        "name_en": "Maya Angelou",
+        "who": "поэтесса, писательница",
+        "famous_for": "Автобиография «Я знаю, почему птица в клетке поёт»",
+        "field": "литература",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Эми Полер",
+        "name_en": "Amy Poehler",
+        "who": "актриса, комик",
+        "famous_for": "Голос Радости в мультфильме «Головоломка»",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile и Extended DISC; DiSCprofile допускает iS"
+      },
+      {
+        "name": "Стефен Карри",
+        "name_en": "Stephen Curry",
+        "who": "баскетболист, США",
+        "famous_for": "Рекордсмен НБА по числу трёхочковых попаданий",
+        "field": "спорт",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "I у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Кевин Харт",
+        "name_en": "Kevin Hart",
+        "who": "комик, актёр",
+        "famous_for": "Роль в комедии «Джуманджи: Зов джунглей»",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, I-style",
+        "url": "https://extendeddisc.org/i-style-profile-type-influence",
+        "note": "пример I у Extended DISC"
+      },
+      {
+        "name": "Кейт Хадсон",
+        "name_en": "Kate Hudson",
+        "who": "актриса, США",
+        "famous_for": "Главная роль в «Как отделаться от парня за 10 дней»",
+        "field": "кино",
+        "type": "I",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, I-style",
+        "url": "https://extendeddisc.org/i-style-profile-type-influence",
+        "note": "пример I у Extended DISC"
+      }
+    ],
+    "S": [
+      {
+        "name": "Джон Леннон",
+        "name_en": "John Lennon",
+        "who": "музыкант, Великобритания",
+        "famous_for": "Сооснователь The Beatles, автор песни «Imagine»",
+        "field": "музыка",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "S у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Тейлор Свифт",
+        "name_en": "Taylor Swift",
+        "who": "певица, США",
+        "famous_for": "Перезаписала свои ранние альбомы как «Taylor's Version»",
+        "field": "музыка",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "S у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Джеки Чан",
+        "name_en": "Jackie Chan",
+        "who": "актёр, Гонконг",
+        "famous_for": "Сам выполняет трюки, почётный «Оскар» 2016 года",
+        "field": "кино",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "S у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Мать Тереза",
+        "name_en": "Mother Teresa",
+        "who": "монахиня, миссионерка",
+        "famous_for": "Нобелевская премия мира 1979 года за помощь беднякам Калькутты",
+        "field": "история",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "PeopleKeys blog, 5 Famous Leaders and their DISC styles",
+        "url": "https://blog.peoplekeys.com/5-famous-leaders-who-changed-the-world-and-what-their-disc-styles-teach-us-about-leadership",
+        "note": "PeopleKeys: S/C («Peacemaker»); S у OnlineDISCProfile"
+      },
+      {
+        "name": "Дженнифер Энистон",
+        "name_en": "Jennifer Aniston",
+        "who": "актриса, США",
+        "famous_for": "Рэйчел Грин в сериале «Друзья»",
+        "field": "кино",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "S у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Дэвид Бекхэм",
+        "name_en": "David Beckham",
+        "who": "футболист, Англия",
+        "famous_for": "Звезда «Манчестер Юнайтед» и «Реала», капитан сборной Англии",
+        "field": "спорт",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, S-style",
+        "url": "https://extendeddisc.org/s-style-profile-type-steadiness",
+        "note": "пример S у Extended DISC"
+      },
+      {
+        "name": "Малала Юсуфзай",
+        "name_en": "Malala Yousafzai",
+        "who": "правозащитница, Пакистан",
+        "famous_for": "Самая юная лауреатка Нобелевской премии мира (2014)",
+        "field": "политика",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "S у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Райан Рейнольдс",
+        "name_en": "Ryan Reynolds",
+        "who": "актёр, Канада",
+        "famous_for": "Дэдпул в одноимённых фильмах",
+        "field": "кино",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "S у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Майкл Джей Фокс",
+        "name_en": "Michael J. Fox",
+        "who": "актёр, Канада/США",
+        "famous_for": "Марти Макфлай в трилогии «Назад в будущее»",
+        "field": "кино",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, S-style",
+        "url": "https://extendeddisc.org/s-style-profile-type-steadiness",
+        "note": "пример S у Extended DISC"
+      },
+      {
+        "name": "Холли Берри",
+        "name_en": "Halle Berry",
+        "who": "актриса, США",
+        "famous_for": "Первая темнокожая лауреатка «Оскара» за главную женскую роль",
+        "field": "кино",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, S-style",
+        "url": "https://extendeddisc.org/s-style-profile-type-steadiness",
+        "note": "пример S у Extended DISC"
+      },
+      {
+        "name": "Одри Хепбёрн",
+        "name_en": "Audrey Hepburn",
+        "who": "актриса, посол ЮНИСЕФ",
+        "famous_for": "Главные роли в «Римских каникулах» и «Завтраке у Тиффани»",
+        "field": "кино",
+        "type": "S",
+        "profile": null,
+        "evidence": "C",
+        "source": "JobCannon RU, DISC S",
+        "url": "https://jobcannon.io/ru/tests/disc/results/steadiness",
+        "note": "S у JobCannon RU (популярный сайт, «предполагаемый» тип)"
+      },
+      {
+        "name": "Принцесса Диана",
+        "name_en": "Diana, Princess of Wales",
+        "who": "принцесса Уэльская",
+        "famous_for": "«Народная принцесса», кампания против противопехотных мин",
+        "field": "история",
+        "type": "S",
+        "profile": null,
+        "evidence": "C",
+        "source": "OnlineDISCProfile.com, S personality type",
+        "url": "https://onlinediscprofile.com/s-personality-type",
+        "note": "S у OnlineDISCProfile (популярный сайт)"
+      },
+      {
+        "name": "Эмма Уотсон",
+        "name_en": "Emma Watson",
+        "who": "актриса, Великобритания",
+        "famous_for": "Гермиона Грейнджер в фильмах о Гарри Поттере",
+        "field": "кино",
+        "type": "S",
+        "profile": null,
+        "evidence": "C",
+        "source": "OnlineDISCProfile.com, DISC Profiles of Famous Individuals",
+        "url": "https://onlinediscprofile.com/disc-profiles-of-famous-individuals",
+        "note": "S у OnlineDISCProfile (популярный сайт)"
+      },
+      {
+        "name": "Том Хэнкс",
+        "name_en": "Tom Hanks",
+        "who": "актёр, США",
+        "famous_for": "Два «Оскара» подряд, в том числе за «Форреста Гампа»",
+        "field": "кино",
+        "type": "S",
+        "profile": null,
+        "evidence": "C",
+        "source": "JobCannon RU, DISC S",
+        "url": "https://jobcannon.io/ru/tests/disc/results/steadiness",
+        "note": "S у JobCannon RU (популярный сайт)"
+      },
+      {
+        "name": "Карлос Сантана",
+        "name_en": "Carlos Santana",
+        "who": "гитарист, Мексика/США",
+        "famous_for": "Альбом «Supernatural» и хит «Smooth»",
+        "field": "музыка",
+        "type": "S",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "S у DiSCprofile (Wiley)"
+      }
+    ],
+    "C": [
+      {
+        "name": "Билл Гейтс",
+        "name_en": "Bill Gates",
+        "who": "сооснователь Microsoft",
+        "famous_for": "Основал Microsoft вместе с Полом Алленом в 1975 году",
+        "field": "технологии",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "C у DiSCprofile, Extended DISC, OnlineDISCProfile и JobCannon — самое устойчивое совпадение"
+      },
+      {
+        "name": "Альберт Эйнштейн",
+        "name_en": "Albert Einstein",
+        "who": "физик-теоретик, Германия",
+        "famous_for": "Создал теорию относительности, Нобелевская премия по физике 1921 года",
+        "field": "наука",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, C-style",
+        "url": "https://extendeddisc.org/c-style-profile-correctness",
+        "note": "C у Extended DISC, OnlineDISCProfile и JobCannon"
+      },
+      {
+        "name": "Елизавета II",
+        "name_en": "Queen Elizabeth II",
+        "who": "королева Великобритании",
+        "famous_for": "Правила Великобританией более 70 лет",
+        "field": "история",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "C у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Стивен Хокинг",
+        "name_en": "Stephen Hawking",
+        "who": "физик-теоретик, Англия",
+        "famous_for": "Автор книги «Краткая история времени»",
+        "field": "наука",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "PeopleKeys blog, 5 Famous Leaders and their DISC styles",
+        "url": "https://blog.peoplekeys.com/5-famous-leaders-who-changed-the-world-and-what-their-disc-styles-teach-us-about-leadership",
+        "note": "PeopleKeys: C/I («Assessor»); C у JobCannon RU"
+      },
+      {
+        "name": "Николь Кидман",
+        "name_en": "Nicole Kidman",
+        "who": "актриса, Австралия",
+        "famous_for": "«Оскар» за роль Вирджинии Вулф в «Часах»",
+        "field": "кино",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "C у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Дензел Вашингтон",
+        "name_en": "Denzel Washington",
+        "who": "актёр, США",
+        "famous_for": "«Оскар» за главную роль в «Тренировочном дне»",
+        "field": "кино",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "C у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Джоди Фостер",
+        "name_en": "Jodie Foster",
+        "who": "актриса, США",
+        "famous_for": "Кларисса Старлинг в «Молчании ягнят»",
+        "field": "кино",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "C у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Мэтт Деймон",
+        "name_en": "Matt Damon",
+        "who": "актёр, США",
+        "famous_for": "Джейсон Борн, «Оскар» за сценарий «Умницы Уилла Хантинга»",
+        "field": "кино",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "C у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Клинт Иствуд",
+        "name_en": "Clint Eastwood",
+        "who": "актёр, режиссёр",
+        "famous_for": "«Оскар» за режиссуру вестерна «Непрощённый»",
+        "field": "кино",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, C-style",
+        "url": "https://extendeddisc.org/c-style-profile-correctness",
+        "note": "пример C у Extended DISC"
+      },
+      {
+        "name": "Кристен Стюарт",
+        "name_en": "Kristen Stewart",
+        "who": "актриса, США",
+        "famous_for": "Белла Свон в саге «Сумерки»",
+        "field": "кино",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "C у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Кирстен Данст",
+        "name_en": "Kirsten Dunst",
+        "who": "актриса, США",
+        "famous_for": "Мэри Джейн в «Человеке-пауке» (2002)",
+        "field": "кино",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "DiSCprofile.com (Wiley), Celebrity DiSC styles",
+        "url": "https://www.discprofile.com/fac-sup/tips/training/celebrity-disc-styles",
+        "note": "C у DiSCprofile (Wiley)"
+      },
+      {
+        "name": "Уоррен Баффет",
+        "name_en": "Warren Buffett",
+        "who": "инвестор, США",
+        "famous_for": "Десятилетиями руководил Berkshire Hathaway, «оракул из Омахи»",
+        "field": "бизнес",
+        "type": "C",
+        "profile": null,
+        "evidence": "C",
+        "source": "OnlineDISCProfile.com, DISC Profiles of Famous Individuals",
+        "url": "https://onlinediscprofile.com/disc-profiles-of-famous-individuals",
+        "note": "C у OnlineDISCProfile и JobCannon RU (популярные сайты)"
+      },
+      {
+        "name": "Кондолиза Райс",
+        "name_en": "Condoleezza Rice",
+        "who": "политик, США",
+        "famous_for": "Первая темнокожая женщина — госсекретарь США",
+        "field": "политика",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, C-style",
+        "url": "https://extendeddisc.org/c-style-profile-correctness",
+        "note": "C у Extended DISC и OnlineDISCProfile; живой политик, позитивный полюс — 1 в списке"
+      },
+      {
+        "name": "Энни Лейбовиц",
+        "name_en": "Annie Leibovitz",
+        "who": "фотограф, США",
+        "famous_for": "Снимок Леннона и Йоко Оно для Rolling Stone (1980)",
+        "field": "искусство",
+        "type": "C",
+        "profile": null,
+        "evidence": "C",
+        "source": "OnlineDISCProfile.com, C personality type",
+        "url": "https://onlinediscprofile.com/c-personality-type",
+        "note": "C у OnlineDISCProfile (популярный сайт)"
+      },
+      {
+        "name": "Джек Никлаус",
+        "name_en": "Jack Nicklaus",
+        "who": "гольфист, США",
+        "famous_for": "18 побед на турнирах «мейджор» в гольфе",
+        "field": "спорт",
+        "type": "C",
+        "profile": null,
+        "evidence": "B",
+        "source": "Extended DISC, C-style",
+        "url": "https://extendeddisc.org/c-style-profile-correctness",
+        "note": "пример C у Extended DISC"
+      }
+    ]
+  },
+  "big5": {
+    "S": [
+      {
+        "name": "Джон Кеннеди",
+        "name_en": "John F. Kennedy",
+        "who": "35-й президент США",
+        "famous_for": "Президент США в Карибский кризис, начал лунную программу",
+        "field": "история",
+        "type": "S",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": null,
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Extraverts» у Rubenzer et al.; высокий индекс Fearless Dominance"
+      },
+      {
+        "name": "Теодор Рузвельт",
+        "name_en": "Theodore Roosevelt",
+        "who": "26-й президент США",
+        "famous_for": "Нобелевская премия мира 1906 года, защитник дикой природы",
+        "field": "история",
+        "type": "S",
+        "profile": {
+          "O": null,
+          "C": "high",
+          "E": "high",
+          "A": "low",
+          "N": "mid"
+        },
+        "evidence": "A",
+        "source": "Dan P. McAdams, «The Mind of Donald Trump», The Atlantic, июнь 2016 (по данным Rubenzer & Faschingbauer)",
+        "url": "https://www.theatlantic.com/magazine/archive/2016/06/the-mind-of-donald-trump/480771/",
+        "note": "Rubenzer & Faschingbauer: самый экстравертный президент («tops the extroversion list»)"
+      },
+      {
+        "name": "Анджела Дакворт",
+        "name_en": "Angela Duckworth",
+        "who": "психолог, США",
+        "famous_for": "Автор бестселлера «Grit» о силе упорства",
+        "field": "наука",
+        "type": "S",
+        "profile": {
+          "O": "mid",
+          "C": "high",
+          "E": "high",
+          "A": "high",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Freakonomics, No Stupid Questions: Is It Okay to Be an Introvert?",
+        "url": "https://freakonomics.com/podcast/is-it-okay-to-be-an-introvert/",
+        "note": "сама прошла Big Five: экстраверсия 5 из 5; полный профиль SCOAN"
+      },
+      {
+        "name": "Франклин Рузвельт",
+        "name_en": "Franklin D. Roosevelt",
+        "who": "32-й президент США",
+        "famous_for": "«Новый курс», единственный президент США, избранный четыре раза",
+        "field": "история",
+        "type": "S",
+        "profile": {
+          "O": null,
+          "C": "high",
+          "E": "high",
+          "A": "mid",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Extraverts»; фасеты: высокие общительность и напористость (Gilroy Dispatch)"
+      },
+      {
+        "name": "Рональд Рейган",
+        "name_en": "Ronald Reagan",
+        "who": "актёр, 40-й президент США",
+        "famous_for": "Голливудский актёр, ставший 40-м президентом США",
+        "field": "история",
+        "type": "S",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": null,
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Extraverts» у Rubenzer et al."
+      },
+      {
+        "name": "Билл Клинтон",
+        "name_en": "Bill Clinton",
+        "who": "42-й президент США",
+        "famous_for": "42-й президент США, два срока подряд",
+        "field": "политика",
+        "type": "S",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": null,
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Extraverts»; 3-й по экстраверсии (Minnesota Daily). Живой политик, позитивный полюс — 1 в списке"
+      },
+      {
+        "name": "Линдон Джонсон",
+        "name_en": "Lyndon B. Johnson",
+        "who": "36-й президент США",
+        "famous_for": "Подписал Закон о гражданских правах 1964 года",
+        "field": "история",
+        "type": "S",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": "low",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Extraverts» у Rubenzer et al."
+      },
+      {
+        "name": "Эндрю Джексон",
+        "name_en": "Andrew Jackson",
+        "who": "7-й президент США",
+        "famous_for": "Победитель битвы за Новый Орлеан, 7-й президент США",
+        "field": "история",
+        "type": "S",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": "low",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Extraverts» у Rubenzer et al."
+      },
+      {
+        "name": "Уоррен Хардинг",
+        "name_en": "Warren G. Harding",
+        "who": "29-й президент США",
+        "famous_for": "Обещал Америке «возвращение к нормальности», 29-й президент",
+        "field": "история",
+        "type": "S",
+        "profile": {
+          "O": "low",
+          "C": "low",
+          "E": "high",
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Extraverts» у Rubenzer et al."
+      },
+      {
+        "name": "Майлз Кимбалл",
+        "name_en": "Miles Kimball",
+        "who": "экономист, США",
+        "famous_for": "Экономист, автор блога «Supply Side Liberal»",
+        "field": "наука",
+        "type": "S",
+        "profile": {
+          "O": "high",
+          "C": "mid",
+          "E": "high",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Miles Kimball, Supply Side Liberal: Miles's Personality in 10 Facets of the Big Five",
+        "url": "https://blog.supplysideliberal.com/post/2022/6/30/miless-personality-in-10-facets-of-the-big-five",
+        "note": "сам опубликовал свой результат: экстраверсия 86-й перцентиль"
+      }
+    ],
+    "R": [
+      {
+        "name": "Джордж Вашингтон",
+        "name_en": "George Washington",
+        "who": "первый президент США",
+        "famous_for": "Командовал армией в войне за независимость, первый президент США",
+        "field": "история",
+        "type": "R",
+        "profile": {
+          "O": "low",
+          "C": "high",
+          "E": "low",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "NEO PI-R: экстраверсия ниже среднего американца"
+      },
+      {
+        "name": "Стив Возняк",
+        "name_en": "Steve Wozniak",
+        "who": "инженер, сооснователь Apple",
+        "famous_for": "Собрал первые компьютеры Apple I и Apple II",
+        "field": "технологии",
+        "type": "R",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": null
+        },
+        "evidence": "C",
+        "source": "Farnam Street о книге Сьюзан Кейн «Quiet»",
+        "url": "https://fs.blog/the-power-of-introverts/",
+        "note": "самоописание «shy» в книге Кейн «Quiet»; не тест, интроверсия ≈ низкая E"
+      },
+      {
+        "name": "Ангела Меркель",
+        "name_en": "Angela Merkel",
+        "who": "канцлер Германии",
+        "famous_for": "16 лет канцлер Германии, физик по образованию",
+        "field": "политика",
+        "type": "R",
+        "profile": {
+          "O": "low",
+          "C": null,
+          "E": "low",
+          "A": "low",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Nai & Maier 2019, Political Science Research and Methods (экспертный опрос)",
+        "url": "https://pure.uva.nl/ws/files/49124952/Nai2019_Article_DisagreeableNarcissistsExtrove.pdf",
+        "note": "экспертный опрос Nai & Maier: «довольно низкая» E. Конфликт: пресс-релиз UvA 2020 — «very high on the Big Five» без разбивки; рецензируемая статья сильнее. Живой политик, нейтральный полюс"
+      },
+      {
+        "name": "Барак Обама",
+        "name_en": "Barack Obama",
+        "who": "44-й президент США",
+        "famous_for": "Первый темнокожий президент США, Нобелевская премия мира 2009",
+        "field": "политика",
+        "type": "R",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Dan P. McAdams, «The Mind of Donald Trump», The Atlantic, июнь 2016 (по данным Rubenzer & Faschingbauer)",
+        "url": "https://www.theatlantic.com/magazine/archive/2016/06/the-mind-of-donald-trump/480771/",
+        "note": "Rubenzer & Faschingbauer в пересказе McAdams: «relatively introverted». Живой политик, нейтральный полюс"
+      },
+      {
+        "name": "Уоррен Баффет",
+        "name_en": "Warren Buffett",
+        "who": "инвестор, США",
+        "famous_for": "Десятилетиями руководил Berkshire Hathaway, «оракул из Омахи»",
+        "field": "бизнес",
+        "type": "R",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": null
+        },
+        "evidence": "C",
+        "source": "Farnam Street о книге Сьюзан Кейн «Quiet»",
+        "url": "https://fs.blog/the-power-of-introverts/",
+        "note": "пример интроверта в книге Сьюзан Кейн «Quiet»; не балл Big Five"
+      },
+      {
+        "name": "Ольга Хазан",
+        "name_en": "Olga Khazan",
+        "who": "журналистка, писательница",
+        "famous_for": "Книга «Me, But Better» о попытке изменить свой характер",
+        "field": "литература",
+        "type": "R",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": "high"
+        },
+        "evidence": "A",
+        "source": "Katie Couric Media о книге Ольги Хазан «Me, But Better»",
+        "url": "https://katiecouric.com/health/mental-health/big-five-personality-traits",
+        "note": "сама прошла Big Five: «quite low on extraversion» (через вторичный источник)"
+      },
+      {
+        "name": "Сьюзан Кейн",
+        "name_en": "Susan Cain",
+        "who": "писательница, США",
+        "famous_for": "Автор бестселлера «Quiet» о силе интровертов",
+        "field": "литература",
+        "type": "R",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": null
+        },
+        "evidence": "C",
+        "source": "Farnam Street о книге Сьюзан Кейн «Quiet»",
+        "url": "https://fs.blog/the-power-of-introverts/",
+        "note": "самоописание «undercover introvert» в пересказе популярного блога, без теста; уровень C"
+      },
+      {
+        "name": "Вудро Вильсон",
+        "name_en": "Woodrow Wilson",
+        "who": "28-й президент США",
+        "famous_for": "Автор «14 пунктов», Нобелевская премия мира 1919 года",
+        "field": "история",
+        "type": "R",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Introverts» у Rubenzer et al."
+      },
+      {
+        "name": "Ричард Никсон",
+        "name_en": "Richard Nixon",
+        "who": "37-й президент США",
+        "famous_for": "Единственный президент США, ушедший в отставку (1974)",
+        "field": "история",
+        "type": "R",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": "low",
+          "N": "high"
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Introverts» у Rubenzer et al."
+      },
+      {
+        "name": "Калвин Кулидж",
+        "name_en": "Calvin Coolidge",
+        "who": "30-й президент США",
+        "famous_for": "30-й президент США по прозвищу «Молчаливый Кэл»",
+        "field": "история",
+        "type": "R",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "тип «Introverts» у Rubenzer et al."
+      }
+    ],
+    "L": [
+      {
+        "name": "Авраам Линкольн",
+        "name_en": "Abraham Lincoln",
+        "who": "16-й президент США",
+        "famous_for": "Отменил рабство в США, автор Геттисбергской речи",
+        "field": "история",
+        "type": "L",
+        "profile": {
+          "O": "high",
+          "C": "mid",
+          "E": "mid",
+          "A": "mid",
+          "N": "high"
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Deseret News",
+        "url": "https://www.deseret.com/2000/8/6/19522322/best-u-s-presidents-weren-t-always-likable/",
+        "note": "NEO PI-R: «neurotic, bouts of deep despair»; высшая депрессивность среди президентов. Известен прежде всего как президент"
+      },
+      {
+        "name": "Ричард Никсон",
+        "name_en": "Richard Nixon",
+        "who": "37-й президент США",
+        "famous_for": "Единственный президент США, ушедший в отставку (1974)",
+        "field": "история",
+        "type": "L",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": "low",
+          "N": "high"
+        },
+        "evidence": "B",
+        "source": "Minnesota Daily о данных Rubenzer",
+        "url": "https://mndaily.com/252200/uncategorized/researcher-identifies-presidential-traits",
+        "note": "данные Rubenzer: «Доул второй по нейротизму только после Никсона»; вывод через формулировку в прессе"
+      },
+      {
+        "name": "Ольга Хазан",
+        "name_en": "Olga Khazan",
+        "who": "журналистка, писательница",
+        "famous_for": "Книга «Me, But Better» о попытке изменить свой характер",
+        "field": "литература",
+        "type": "L",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": "high"
+        },
+        "evidence": "A",
+        "source": "Katie Couric Media о книге Ольги Хазан «Me, But Better»",
+        "url": "https://katiecouric.com/health/mental-health/big-five-personality-traits",
+        "note": "сама прошла Big Five: высокий нейротизм; книга о том, как она его снижала (вторичный источник)"
+      }
+    ],
+    "C": [
+      {
+        "name": "Джордж Вашингтон",
+        "name_en": "George Washington",
+        "who": "первый президент США",
+        "famous_for": "Командовал армией в войне за независимость, первый президент США",
+        "field": "история",
+        "type": "C",
+        "profile": {
+          "O": "low",
+          "C": "high",
+          "E": "low",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "NEO PI-R: низкая уязвимость, необычная стрессоустойчивость"
+      },
+      {
+        "name": "Анджела Дакворт",
+        "name_en": "Angela Duckworth",
+        "who": "психолог, США",
+        "famous_for": "Автор бестселлера «Grit» о силе упорства",
+        "field": "наука",
+        "type": "C",
+        "profile": {
+          "O": "mid",
+          "C": "high",
+          "E": "high",
+          "A": "high",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Freakonomics, No Stupid Questions: What's Wrong With Being a Little Neurotic?",
+        "url": "https://freakonomics.com/podcast/whats-wrong-with-being-a-little-neurotic",
+        "note": "сама прошла Big Five: нейротизм 2 из 5"
+      },
+      {
+        "name": "Франклин Рузвельт",
+        "name_en": "Franklin D. Roosevelt",
+        "who": "32-й президент США",
+        "famous_for": "«Новый курс», единственный президент США, избранный четыре раза",
+        "field": "история",
+        "type": "C",
+        "profile": {
+          "O": null,
+          "C": "high",
+          "E": "high",
+          "A": "mid",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al., фасеты NEO, Gilroy Dispatch",
+        "url": "https://gilroydispatch.com/who-makes-a-great-president",
+        "note": "фасеты NEO: низкие уязвимость и депрессивность"
+      },
+      {
+        "name": "Барак Обама",
+        "name_en": "Barack Obama",
+        "who": "44-й президент США",
+        "famous_for": "Первый темнокожий президент США, Нобелевская премия мира 2009",
+        "field": "политика",
+        "type": "C",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": null,
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Dan P. McAdams, «The Mind of Donald Trump», The Atlantic, июнь 2016 (по данным Rubenzer & Faschingbauer)",
+        "url": "https://www.theatlantic.com/magazine/archive/2016/06/the-mind-of-donald-trump/480771/",
+        "note": "McAdams по Rubenzer: «almost preternaturally low on neuroticism». Живой политик — 1 из 2"
+      },
+      {
+        "name": "Хиллари Клинтон",
+        "name_en": "Hillary Clinton",
+        "who": "политик, госсекретарь США",
+        "famous_for": "Первая женщина — кандидат в президенты США от крупной партии",
+        "field": "политика",
+        "type": "C",
+        "profile": {
+          "O": "mid",
+          "C": "high",
+          "E": "mid",
+          "A": "mid",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Nai & Maier 2019, Political Science Research and Methods (экспертный опрос)",
+        "url": "https://pure.uva.nl/ws/files/49124952/Nai2019_Article_DisagreeableNarcissistsExtrove.pdf",
+        "note": "экспертный опрос Nai & Maier: высокая эмоциональная стабильность. Живой политик — 2 из 2"
+      },
+      {
+        "name": "Майлз Кимбалл",
+        "name_en": "Miles Kimball",
+        "who": "экономист, США",
+        "famous_for": "Экономист, автор блога «Supply Side Liberal»",
+        "field": "наука",
+        "type": "C",
+        "profile": {
+          "O": "high",
+          "C": "mid",
+          "E": "high",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Miles Kimball, Supply Side Liberal: Miles's Personality in 10 Facets of the Big Five",
+        "url": "https://blog.supplysideliberal.com/post/2022/6/30/miless-personality-in-10-facets-of-the-big-five",
+        "note": "сам опубликовал: нейротизм 14-й перцентиль"
+      },
+      {
+        "name": "Майк Моэн",
+        "name_en": "Mike Maughan",
+        "who": "ведущий подкаста, США",
+        "famous_for": "Соведущий подкаста «No Stupid Questions» с Анджелой Дакворт",
+        "field": "бизнес",
+        "type": "C",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "high",
+          "A": "high",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Freakonomics, No Stupid Questions: What's Wrong With Being a Little Neurotic?",
+        "url": "https://freakonomics.com/podcast/whats-wrong-with-being-a-little-neurotic",
+        "note": "сам прошёл Big Five: нейротизм 2,17 из 5; малоизвестен"
+      },
+      {
+        "name": "Джон Кеннеди",
+        "name_en": "John F. Kennedy",
+        "who": "35-й президент США",
+        "famous_for": "Президент США в Карибский кризис, начал лунную программу",
+        "field": "история",
+        "type": "C",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": null,
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Lilienfeld et al. 2012, JPSP (индекс Fearless Dominance по данным Rubenzer)",
+        "url": "https://scottlilienfeld.com/wp-content/uploads/2021/01/lilienfeld2012-2.pdf",
+        "note": "косвенно: индекс Fearless Dominance (низкая тревожность) по данным Rubenzer, z=1,41; не чистый N"
+      },
+      {
+        "name": "Рональд Рейган",
+        "name_en": "Ronald Reagan",
+        "who": "актёр, 40-й президент США",
+        "famous_for": "Голливудский актёр, ставший 40-м президентом США",
+        "field": "история",
+        "type": "C",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": null,
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Lilienfeld et al. 2012, JPSP (индекс Fearless Dominance по данным Rubenzer)",
+        "url": "https://scottlilienfeld.com/wp-content/uploads/2021/01/lilienfeld2012-2.pdf",
+        "note": "косвенно: индекс Fearless Dominance по данным Rubenzer, z=0,91; не чистый N"
+      }
+    ],
+    "O": [
+      {
+        "name": "Джордж Вашингтон",
+        "name_en": "George Washington",
+        "who": "первый президент США",
+        "famous_for": "Командовал армией в войне за независимость, первый президент США",
+        "field": "история",
+        "type": "O",
+        "profile": {
+          "O": "low",
+          "C": "high",
+          "E": "low",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Deseret News",
+        "url": "https://www.deseret.com/2000/8/6/19522322/best-u-s-presidents-weren-t-always-likable/",
+        "note": "NEO PI-R: самый добросовестный президент США"
+      },
+      {
+        "name": "Чарльз Дарвин",
+        "name_en": "Charles Darwin",
+        "who": "натуралист, Англия",
+        "famous_for": "Автор «Происхождения видов», теория естественного отбора",
+        "field": "наука",
+        "type": "O",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "mid",
+          "A": "high",
+          "N": "mid"
+        },
+        "evidence": "B",
+        "source": "Geher, Psychology Today 2018",
+        "url": "https://www.psychologytoday.com/us/blog/darwins-subterranean-world/201808/darwins-personality",
+        "note": "психолог Гленн Гехер по биографиям: добросовестность «extremely high»"
+      },
+      {
+        "name": "Фрида Кало",
+        "name_en": "Frida Kahlo",
+        "who": "художница, Мексика",
+        "famous_for": "Знаменитые автопортреты, писала их даже прикованной к постели",
+        "field": "искусство",
+        "type": "O",
+        "profile": {
+          "O": null,
+          "C": "high",
+          "E": null,
+          "A": null,
+          "N": null
+        },
+        "evidence": "B",
+        "source": "Jareño Gómez, The Conversation 2024",
+        "url": "https://theconversation.com/the-psychology-of-great-artists-beyond-the-myth-of-the-lone-tortured-genius-223677",
+        "note": "профессор психологии приводит её как пример добросовестности; иллюстрация, не балл"
+      },
+      {
+        "name": "Анджела Дакворт",
+        "name_en": "Angela Duckworth",
+        "who": "психолог, США",
+        "famous_for": "Автор бестселлера «Grit» о силе упорства",
+        "field": "наука",
+        "type": "O",
+        "profile": {
+          "O": "mid",
+          "C": "high",
+          "E": "high",
+          "A": "high",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Freakonomics, No Stupid Questions 193: Are You as Conscientious as You Think?",
+        "url": "https://freakonomics.com/podcast/are-you-as-conscientious-as-you-think-you-are/",
+        "note": "сама прошла Big Five: добросовестность 4,83 из 5"
+      },
+      {
+        "name": "Беррес Скиннер",
+        "name_en": "B. F. Skinner",
+        "who": "психолог, США",
+        "famous_for": "Создатель «ящика Скиннера» и теории оперантного научения",
+        "field": "наука",
+        "type": "O",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "mid",
+          "A": null,
+          "N": "mid"
+        },
+        "evidence": "A",
+        "source": "Overskeid, Grønnerød & Simonton, Perspectives on Psychological Science (через APS)",
+        "url": "https://www.psychologicalscience.org/?p=66346",
+        "note": "историометрическое исследование (Simonton и др.): добросовестность 1,8 по шкале от −2 до +2"
+      },
+      {
+        "name": "Джимми Картер",
+        "name_en": "Jimmy Carter",
+        "who": "39-й президент США",
+        "famous_for": "Кэмп-Дэвидские соглашения, Нобелевская премия мира 2002 года",
+        "field": "история",
+        "type": "O",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": null,
+          "A": null,
+          "N": null
+        },
+        "evidence": "A",
+        "source": "APA Monitor 2004 (Rubenzer & Faschingbauer)",
+        "url": "https://www.apa.org/monitor/nov04/presidential-personality",
+        "note": "по фасету: топ-1% президентов по стремлению к достижениям"
+      },
+      {
+        "name": "Гарри Трумэн",
+        "name_en": "Harry S. Truman",
+        "who": "33-й президент США",
+        "famous_for": "План Маршалла, 33-й президент США",
+        "field": "история",
+        "type": "O",
+        "profile": {
+          "O": null,
+          "C": "high",
+          "E": null,
+          "A": "low",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al., фасеты NEO, Gilroy Dispatch",
+        "url": "https://gilroydispatch.com/who-makes-a-great-president",
+        "note": "фасеты NEO: высокие стремление к достижениям и самодисциплина (обдуманность низкая — смешанно)"
+      },
+      {
+        "name": "Хиллари Клинтон",
+        "name_en": "Hillary Clinton",
+        "who": "политик, госсекретарь США",
+        "famous_for": "Первая женщина — кандидат в президенты США от крупной партии",
+        "field": "политика",
+        "type": "O",
+        "profile": {
+          "O": "mid",
+          "C": "high",
+          "E": "mid",
+          "A": "mid",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Nai & Maier 2019, Political Science Research and Methods (экспертный опрос)",
+        "url": "https://pure.uva.nl/ws/files/49124952/Nai2019_Article_DisagreeableNarcissistsExtrove.pdf",
+        "note": "экспертный опрос Nai & Maier: высокая добросовестность. Живой политик — 1 из 2"
+      },
+      {
+        "name": "Тереза Мэй",
+        "name_en": "Theresa May",
+        "who": "премьер-министр Великобритании",
+        "famous_for": "Вторая женщина — премьер-министр Великобритании",
+        "field": "политика",
+        "type": "O",
+        "profile": {
+          "O": null,
+          "C": "high",
+          "E": "low",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Nai & Maier 2019, Political Science Research and Methods (экспертный опрос)",
+        "url": "https://pure.uva.nl/ws/files/49124952/Nai2019_Article_DisagreeableNarcissistsExtrove.pdf",
+        "note": "экспертный опрос Nai & Maier: высокая добросовестность. Живой политик — 2 из 2"
+      },
+      {
+        "name": "Майк Моэн",
+        "name_en": "Mike Maughan",
+        "who": "ведущий подкаста, США",
+        "famous_for": "Соведущий подкаста «No Stupid Questions» с Анджелой Дакворт",
+        "field": "бизнес",
+        "type": "O",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "high",
+          "A": "high",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Freakonomics, No Stupid Questions 193: Are You as Conscientious as You Think?",
+        "url": "https://freakonomics.com/podcast/are-you-as-conscientious-as-you-think-you-are/",
+        "note": "сам прошёл Big Five: добросовестность 4,67 из 5; малоизвестен"
+      }
+    ],
+    "U": [
+      {
+        "name": "Улисс Грант",
+        "name_en": "Ulysses S. Grant",
+        "who": "18-й президент США",
+        "famous_for": "Главнокомандующий армией Севера в Гражданской войне",
+        "field": "история",
+        "type": "U",
+        "profile": {
+          "O": "low",
+          "C": "low",
+          "E": null,
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Nevada News/NNBW 2001",
+        "url": "https://nnbw.com/news/2001/dec/19/psychologists-rate-what-makes-a-great-president",
+        "note": "Rubenzer et al.: низкое стремление к достижениям (фасет, не весь фактор); тип «Innocents»"
+      },
+      {
+        "name": "Уоррен Хардинг",
+        "name_en": "Warren G. Harding",
+        "who": "29-й президент США",
+        "famous_for": "Обещал Америке «возвращение к нормальности», 29-й президент",
+        "field": "история",
+        "type": "U",
+        "profile": {
+          "O": "low",
+          "C": "low",
+          "E": "high",
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Nevada News/NNBW 2001",
+        "url": "https://nnbw.com/news/2001/dec/19/psychologists-rate-what-makes-a-great-president",
+        "note": "Rubenzer et al.: низкое стремление к достижениям (фасет, не весь фактор); тип «Innocents»"
+      }
+    ],
+    "A": [
+      {
+        "name": "Чарльз Дарвин",
+        "name_en": "Charles Darwin",
+        "who": "натуралист, Англия",
+        "famous_for": "Автор «Происхождения видов», теория естественного отбора",
+        "field": "наука",
+        "type": "A",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "mid",
+          "A": "high",
+          "N": "mid"
+        },
+        "evidence": "B",
+        "source": "Geher, Psychology Today 2018",
+        "url": "https://www.psychologytoday.com/us/blog/darwins-subterranean-world/201808/darwins-personality",
+        "note": "психолог Гленн Гехер по биографиям: доброжелательность «above average»"
+      },
+      {
+        "name": "Анджела Дакворт",
+        "name_en": "Angela Duckworth",
+        "who": "психолог, США",
+        "famous_for": "Автор бестселлера «Grit» о силе упорства",
+        "field": "наука",
+        "type": "A",
+        "profile": {
+          "O": "mid",
+          "C": "high",
+          "E": "high",
+          "A": "high",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Freakonomics, No Stupid Questions: Can You Be Too Nice?",
+        "url": "https://freakonomics.com/podcast/can-you-be-too-nice/",
+        "note": "сама прошла Big Five: доброжелательность 4,33 из 5"
+      },
+      {
+        "name": "Дуайт Эйзенхауэр",
+        "name_en": "Dwight D. Eisenhower",
+        "who": "34-й президент США",
+        "famous_for": "Командовал высадкой союзников в Нормандии, 34-й президент США",
+        "field": "история",
+        "type": "A",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": null,
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "косвенно: тип «Good Guys» у Rubenzer et al., не балл по A"
+      },
+      {
+        "name": "Уильям Тафт",
+        "name_en": "William Howard Taft",
+        "who": "27-й президент США",
+        "famous_for": "Единственный, кто был и президентом, и главным судьёй США",
+        "field": "история",
+        "type": "A",
+        "profile": {
+          "O": "low",
+          "C": null,
+          "E": null,
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Nevada News/NNBW 2001",
+        "url": "https://nnbw.com/news/2001/dec/19/psychologists-rate-what-makes-a-great-president",
+        "note": "Rubenzer et al.: тип «Innocents» — «pleasant, agreeable, passive»"
+      },
+      {
+        "name": "Уоррен Хардинг",
+        "name_en": "Warren G. Harding",
+        "who": "29-й президент США",
+        "famous_for": "Обещал Америке «возвращение к нормальности», 29-й президент",
+        "field": "история",
+        "type": "A",
+        "profile": {
+          "O": "low",
+          "C": "low",
+          "E": "high",
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Deseret News",
+        "url": "https://www.deseret.com/2000/8/6/19522322/best-u-s-presidents-weren-t-always-likable/",
+        "note": "Rubenzer et al.: «cooperative and easily led»; тип «Innocents»"
+      },
+      {
+        "name": "Улисс Грант",
+        "name_en": "Ulysses S. Grant",
+        "who": "18-й президент США",
+        "famous_for": "Главнокомандующий армией Севера в Гражданской войне",
+        "field": "история",
+        "type": "A",
+        "profile": {
+          "O": "low",
+          "C": "low",
+          "E": null,
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Nevada News/NNBW 2001",
+        "url": "https://nnbw.com/news/2001/dec/19/psychologists-rate-what-makes-a-great-president",
+        "note": "Rubenzer et al.: тип «Innocents» — «pleasant, agreeable, passive»"
+      },
+      {
+        "name": "Джеральд Форд",
+        "name_en": "Gerald Ford",
+        "who": "38-й президент США",
+        "famous_for": "Единственный президент США, не избранный ни президентом, ни вице-президентом",
+        "field": "история",
+        "type": "A",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": null,
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "косвенно: тип «Good Guys» у Rubenzer et al., не балл по A"
+      },
+      {
+        "name": "Майк Моэн",
+        "name_en": "Mike Maughan",
+        "who": "ведущий подкаста, США",
+        "famous_for": "Соведущий подкаста «No Stupid Questions» с Анджелой Дакворт",
+        "field": "бизнес",
+        "type": "A",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "high",
+          "A": "high",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Freakonomics, No Stupid Questions: Can You Be Too Nice?",
+        "url": "https://freakonomics.com/podcast/can-you-be-too-nice/",
+        "note": "сам прошёл Big Five: доброжелательность 4 из 5; малоизвестен"
+      }
+    ],
+    "E": [
+      {
+        "name": "Ричард Никсон",
+        "name_en": "Richard Nixon",
+        "who": "37-й президент США",
+        "famous_for": "Единственный президент США, ушедший в отставку (1974)",
+        "field": "история",
+        "type": "E",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "low",
+          "A": "low",
+          "N": "high"
+        },
+        "evidence": "A",
+        "source": "Dan P. McAdams, «The Mind of Donald Trump», The Atlantic, июнь 2016 (по данным Rubenzer & Faschingbauer)",
+        "url": "https://www.theatlantic.com/magazine/archive/2016/06/the-mind-of-donald-trump/480771/",
+        "note": "Rubenzer & Faschingbauer: «the nation's most disagreeable president»"
+      },
+      {
+        "name": "Джордж Вашингтон",
+        "name_en": "George Washington",
+        "who": "первый президент США",
+        "famous_for": "Командовал армией в войне за независимость, первый президент США",
+        "field": "история",
+        "type": "E",
+        "profile": {
+          "O": "low",
+          "C": "high",
+          "E": "low",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Deseret News",
+        "url": "https://www.deseret.com/2000/8/6/19522322/best-u-s-presidents-weren-t-always-likable/",
+        "note": "NEO PI-R: доброжелательность ниже среднего американца"
+      },
+      {
+        "name": "Линдон Джонсон",
+        "name_en": "Lyndon B. Johnson",
+        "who": "36-й президент США",
+        "famous_for": "Подписал Закон о гражданских правах 1964 года",
+        "field": "история",
+        "type": "E",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": "low",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Deseret News",
+        "url": "https://www.deseret.com/2000/8/6/19522322/best-u-s-presidents-weren-t-always-likable/",
+        "note": "фасет: низкая прямота, убеждал тактикой; тип «Dominators»"
+      },
+      {
+        "name": "Эндрю Джексон",
+        "name_en": "Andrew Jackson",
+        "who": "7-й президент США",
+        "famous_for": "Победитель битвы за Новый Орлеан, 7-й президент США",
+        "field": "история",
+        "type": "E",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": "high",
+          "A": "low",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "косвенно: тип «Dominators» у Rubenzer et al."
+      },
+      {
+        "name": "Майлз Кимбалл",
+        "name_en": "Miles Kimball",
+        "who": "экономист, США",
+        "famous_for": "Экономист, автор блога «Supply Side Liberal»",
+        "field": "наука",
+        "type": "E",
+        "profile": {
+          "O": "high",
+          "C": "mid",
+          "E": "high",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Miles Kimball, Supply Side Liberal: Miles's Personality in 10 Facets of the Big Five",
+        "url": "https://blog.supplysideliberal.com/post/2022/6/30/miless-personality-in-10-facets-of-the-big-five",
+        "note": "сам опубликовал: доброжелательность 11-й перцентиль; живой, но не политик и A-доказательство"
+      },
+      {
+        "name": "Элль Хант",
+        "name_en": "Elle Hunt",
+        "who": "журналистка, Великобритания",
+        "famous_for": "Эссе в The Guardian о своей низкой доброжелательности",
+        "field": "литература",
+        "type": "E",
+        "profile": {
+          "O": null,
+          "C": null,
+          "E": null,
+          "A": "low",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "The Guardian (перепечатка inkl): I'm disagreeable – and it's backed by science",
+        "url": "https://www.inkl.com/news/i-m-disagreeable-and-it-s-backed-by-science-can-i-change-my-personality",
+        "note": "сама прошла Big Five и написала о низкой доброжелательности; малоизвестна"
+      }
+    ],
+    "I": [
+      {
+        "name": "Авраам Линкольн",
+        "name_en": "Abraham Lincoln",
+        "who": "16-й президент США",
+        "famous_for": "Отменил рабство в США, автор Геттисбергской речи",
+        "field": "история",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": "mid",
+          "E": "mid",
+          "A": "mid",
+          "N": "high"
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Deseret News",
+        "url": "https://www.deseret.com/2000/8/6/19522322/best-u-s-presidents-weren-t-always-likable/",
+        "note": "NEO PI-R: вместе с Джефферсоном лидер по открытости"
+      },
+      {
+        "name": "Людвиг ван Бетховен",
+        "name_en": "Ludwig van Beethoven",
+        "who": "композитор, Германия",
+        "famous_for": "Писал музыку, почти потеряв слух; Девятая симфония",
+        "field": "музыка",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": null,
+          "E": null,
+          "A": null,
+          "N": null
+        },
+        "evidence": "B",
+        "source": "Jareño Gómez, The Conversation 2024",
+        "url": "https://theconversation.com/the-psychology-of-great-artists-beyond-the-myth-of-the-lone-tortured-genius-223677",
+        "note": "профессор психологии приводит его как главный пример открытости; не балл"
+      },
+      {
+        "name": "Томас Джефферсон",
+        "name_en": "Thomas Jefferson",
+        "who": "3-й президент США",
+        "famous_for": "Главный автор Декларации независимости США",
+        "field": "история",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": null,
+          "E": null,
+          "A": null,
+          "N": null
+        },
+        "evidence": "A",
+        "source": "McGreal, Psychology Today 2015 (по Rubenzer et al. 2000)",
+        "url": "https://psychologytoday.com/us/blog/unique-everybody-else/201512/personality-profiles-great-american-presidents",
+        "note": "Rubenzer et al.: наивысшая открытость среди президентов"
+      },
+      {
+        "name": "Чарльз Дарвин",
+        "name_en": "Charles Darwin",
+        "who": "натуралист, Англия",
+        "famous_for": "Автор «Происхождения видов», теория естественного отбора",
+        "field": "наука",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "mid",
+          "A": "high",
+          "N": "mid"
+        },
+        "evidence": "B",
+        "source": "Geher, Psychology Today 2018",
+        "url": "https://www.psychologytoday.com/us/blog/darwins-subterranean-world/201808/darwins-personality",
+        "note": "психолог Гленн Гехер: открытость «considerably above average»"
+      },
+      {
+        "name": "Беррес Скиннер",
+        "name_en": "B. F. Skinner",
+        "who": "психолог, США",
+        "famous_for": "Создатель «ящика Скиннера» и теории оперантного научения",
+        "field": "наука",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "mid",
+          "A": null,
+          "N": "mid"
+        },
+        "evidence": "A",
+        "source": "Overskeid, Grønnerød & Simonton, Perspectives on Psychological Science (через APS)",
+        "url": "https://www.psychologicalscience.org/?p=66346",
+        "note": "историометрическое исследование: высокая открытость (живопись, роман, музыка)"
+      },
+      {
+        "name": "Джимми Картер",
+        "name_en": "Jimmy Carter",
+        "who": "39-й президент США",
+        "famous_for": "Кэмп-Дэвидские соглашения, Нобелевская премия мира 2002 года",
+        "field": "история",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": null,
+          "A": null,
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "косвенно: тип «Philosophes» у Rubenzer et al."
+      },
+      {
+        "name": "Джеймс Мэдисон",
+        "name_en": "James Madison",
+        "who": "4-й президент США",
+        "famous_for": "«Отец Конституции США», 4-й президент",
+        "field": "история",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": null,
+          "E": null,
+          "A": null,
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer, Faschingbauer & Ones 2000 (NEO PI-R), пресс-релиз APA на Newswise",
+        "url": "https://www.newswise.com/articles/personality-of-every-president-in-american-history",
+        "note": "косвенно: тип «Philosophes» у Rubenzer et al."
+      },
+      {
+        "name": "Майлз Кимбалл",
+        "name_en": "Miles Kimball",
+        "who": "экономист, США",
+        "famous_for": "Экономист, автор блога «Supply Side Liberal»",
+        "field": "наука",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": "mid",
+          "E": "high",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Miles Kimball, Supply Side Liberal: Miles's Personality in 10 Facets of the Big Five",
+        "url": "https://blog.supplysideliberal.com/post/2022/6/30/miless-personality-in-10-facets-of-the-big-five",
+        "note": "сам опубликовал: открытость 95-й перцентиль"
+      },
+      {
+        "name": "Майк Моэн",
+        "name_en": "Mike Maughan",
+        "who": "ведущий подкаста, США",
+        "famous_for": "Соведущий подкаста «No Stupid Questions» с Анджелой Дакворт",
+        "field": "бизнес",
+        "type": "I",
+        "profile": {
+          "O": "high",
+          "C": "high",
+          "E": "high",
+          "A": "high",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "Freakonomics, No Stupid Questions 192: Should You Get Out of Your Comfort Zone?",
+        "url": "https://freakonomics.com/podcast/should-you-get-out-of-your-comfort-zone/",
+        "note": "сам прошёл Big Five: открытость 4,5 из 5; малоизвестен"
+      }
+    ],
+    "N": [
+      {
+        "name": "Джордж Вашингтон",
+        "name_en": "George Washington",
+        "who": "первый президент США",
+        "famous_for": "Командовал армией в войне за независимость, первый президент США",
+        "field": "история",
+        "type": "N",
+        "profile": {
+          "O": "low",
+          "C": "high",
+          "E": "low",
+          "A": "low",
+          "N": "low"
+        },
+        "evidence": "A",
+        "source": "McGreal, Psychology Today 2015 (по Rubenzer et al. 2000)",
+        "url": "https://psychologytoday.com/us/blog/unique-everybody-else/201512/personality-profiles-great-american-presidents",
+        "note": "Rubenzer et al.: низкая открытость"
+      },
+      {
+        "name": "Ангела Меркель",
+        "name_en": "Angela Merkel",
+        "who": "канцлер Германии",
+        "famous_for": "16 лет канцлер Германии, физик по образованию",
+        "field": "политика",
+        "type": "N",
+        "profile": {
+          "O": "low",
+          "C": null,
+          "E": "low",
+          "A": "low",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Nai & Maier 2019, Political Science Research and Methods (экспертный опрос)",
+        "url": "https://pure.uva.nl/ws/files/49124952/Nai2019_Article_DisagreeableNarcissistsExtrove.pdf",
+        "note": "экспертный опрос Nai & Maier: «довольно низкая» O. Конфликт с размытым пресс-релизом UvA 2020. Живой политик — 1 в списке"
+      },
+      {
+        "name": "Уильям Тафт",
+        "name_en": "William Howard Taft",
+        "who": "27-й президент США",
+        "famous_for": "Единственный, кто был и президентом, и главным судьёй США",
+        "field": "история",
+        "type": "N",
+        "profile": {
+          "O": "low",
+          "C": null,
+          "E": null,
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Nevada News/NNBW 2001",
+        "url": "https://nnbw.com/news/2001/dec/19/psychologists-rate-what-makes-a-great-president",
+        "note": "Rubenzer et al.: низкая открытость"
+      },
+      {
+        "name": "Улисс Грант",
+        "name_en": "Ulysses S. Grant",
+        "who": "18-й президент США",
+        "famous_for": "Главнокомандующий армией Севера в Гражданской войне",
+        "field": "история",
+        "type": "N",
+        "profile": {
+          "O": "low",
+          "C": "low",
+          "E": null,
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Nevada News/NNBW 2001",
+        "url": "https://nnbw.com/news/2001/dec/19/psychologists-rate-what-makes-a-great-president",
+        "note": "Rubenzer et al.: низкая открытость"
+      },
+      {
+        "name": "Уоррен Хардинг",
+        "name_en": "Warren G. Harding",
+        "who": "29-й президент США",
+        "famous_for": "Обещал Америке «возвращение к нормальности», 29-й президент",
+        "field": "история",
+        "type": "N",
+        "profile": {
+          "O": "low",
+          "C": "low",
+          "E": "high",
+          "A": "high",
+          "N": null
+        },
+        "evidence": "A",
+        "source": "Rubenzer et al. 2000, Deseret News",
+        "url": "https://www.deseret.com/2000/8/6/19522322/best-u-s-presidents-weren-t-always-likable/",
+        "note": "Rubenzer et al.: тип «Innocents», низкая открытость"
+      }
+    ]
+  }
+}
