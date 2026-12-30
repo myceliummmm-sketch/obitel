@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Обитель — игра, в которой ты лучше узнаёшь себя</title>
+<meta name="description" content="Обитель — игра на 10 минут в день: лучше узнаёшь себя и учишься новому. Бесплатно и без установки.">
+<meta name="theme-color" content="#090b1c">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/CormorantGaramond-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="flight.css?v=1">
+<noscript><style>#world,.loading,.scroll-hint{display:none}.still{display:block!important}main{height:auto;padding:22svh 6vw 14svh;display:grid;gap:14svh}.beat,.beat.end{position:static;opacity:1;visibility:visible;transform:none;max-width:620px;margin:0;text-align:left;padding:0}.beat h1,.beat h2{position:static;width:auto;height:auto;clip-path:none;white-space:normal;margin:0 0 14px;font-family:Cormorant,Georgia,serif;font-weight:500;font-size:clamp(40px,7vw,84px);line-height:1.02}</style></noscript>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+<script type="module" src="flight.js?v=1"></script>
+<script type="module" src="magic.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+
+<canvas id="world" data-webgl aria-hidden="true"></canvas>
+<img class="still" data-fallback src="assets/img/fl-sky.webp" alt="">
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Обитель, к началу страницы"><img src="assets/img/obitel-mark.svg" alt="" width="34" height="34"></a>
+  <a class="play" href="https://myceliummmm-sketch.github.io/obitel/app/">Играть</a>
+</header>
+
+<main id="main">
+  <div id="top"></div>
+  <section class="beat" data-at="0">
+    <h1>Что ты помнишь из&nbsp;вчерашней ленты?</h1>
+    <p><b>Обитель — игра на&nbsp;10&nbsp;минут в&nbsp;день: лучше узнаёшь себя и&nbsp;учишься новому.</b> Бесплатно и&nbsp;без установки.</p>
+  </section>
+  <section class="beat" data-at="1">
+    <h2>Вытяни карту. Что тебе выпадет?</h2>
+    <p><b>Каждая карта — своя маленькая игра на&nbsp;пару минут.</b> В&nbsp;одной угадываешь человека по&nbsp;его истории. В&nbsp;другой ловишь собственный мозг на&nbsp;вранье. В&nbsp;третьей смотришь на&nbsp;всё чужими глазами.</p>
+  </section>
+  <section class="beat" data-at="2">
+    <h2>Какая у&nbsp;тебя суперсила?</h2>
+    <p><b>В&nbsp;первом эпизоде семь героев, и&nbsp;каждому нужна твоя помощь.</b> В&nbsp;финале узнаешь свою суперсилу, получишь двойное имя и&nbsp;увидишь, кто из&nbsp;них больше всего похож на&nbsp;тебя.</p>
+  </section>
+  <section class="beat" data-at="3">
+    <h2>Тебе письмо. Оно о&nbsp;тебе</h2>
+    <p><b>Герои запоминают твои ответы и&nbsp;пишут тебе письма с&nbsp;печатью.</b> Ломай печать и&nbsp;читай, что они в&nbsp;тебе заметили. Редкие письма приходят тем, кто играет дольше.</p>
+    <p class="hint" aria-hidden="true"><span class="hint-mouse">Проведи курсором по&nbsp;воде</span><span class="hint-touch">Коснись воды</span></p>
+  </section>
+  <section class="beat end" data-at="4">
+    <h2>Твои три карты уже на&nbsp;столе</h2>
+    <p><b>Первая займёт пару минут.</b> Начнём с&nbsp;неё?</p>
+    <button class="google" id="google" type="button">
+      <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.6 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.500-4.800 7.200l7.700 6c4.500-4.200 7-10.300 7-17.700z"/><path fill="#FBBC05" d="M10.500 28.600A14.500 14.500 0 0 1 9.700 24c0-1.600.3-3.100.8-4.600l-7.900-6.200A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.100 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.100-13.500-9.900l-7.900 6.200C6.500 42.600 14.600 48 24 48z"/></svg>
+      <span>Войти через Google и&nbsp;играть</span>
+    </button>
+    <p class="join-msg" id="join-msg" role="status"></p>
+    <p class="fine">Бесплатно и&nbsp;без установки. С&nbsp;входом через Google прогресс не&nbsp;пропадёт. <a href="https://myceliummmm-sketch.github.io/obitel/app/">Играть без&nbsp;входа</a></p>
+  </section>
+</main>
+
+<nav class="dots" aria-label="Части страницы">
+  <button type="button" class="is" aria-label="Начало"></button>
+  <button type="button" aria-label="Вытяни карту"></button>
+  <button type="button" aria-label="Какая у тебя суперсила"></button>
+  <button type="button" aria-label="Тебе письмо"></button>
+  <button type="button" aria-label="Твои три карты"></button>
+</nav>
+<p class="scroll-hint" aria-hidden="true">Листай вниз</p>
+<p class="loading" role="status">Ночь опускается на&nbsp;сад…</p>
+</body>
+</html>
