@@ -23,7 +23,7 @@ body { margin: 0; color: var(--cream); font-family: "Manrope", system-ui, sans-s
 .play:active, .cta:active { transform: scale(.97); }
 
 /* подписи к кадрам: заголовки живут в сцене, здесь пояснение. Слова выходят по одному */
-main { position: relative; height: 1500vh; }
+main { position: relative; height: 1000vh; }
 .beat { position: fixed; z-index: 10; left: clamp(20px, 4vw, 56px); right: clamp(20px, 4vw, 56px); bottom: clamp(30px, 7svh, 76px); max-width: min(680px, 42vw); visibility: hidden; transition: visibility 0s .3s; pointer-events: none; }
 .beat.on { visibility: visible; transition: none; pointer-events: auto; }
 .beat h1, .beat h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -120,5 +120,5 @@ body::after { content: ""; position: fixed; inset: auto 0 0 0; height: 32svh; z-
 @media (max-width: 700px) { .play { min-height: 44px; padding: 0 20px; font-size: 20px; } }
 @media (max-width: 700px) { .dots { display: none; } }
 @media (pointer: coarse) { #world { height: 100lvh; } }
-@media (max-width: 700px) { main { height: 1150vh; } }
+@media (max-width: 700px) { main { height: 800vh; } }
 @media (max-width: 700px) { .beat p { text-shadow: 0 1px 2px rgba(5, 6, 20, .95), 0 0 12px rgba(5, 6, 20, .9); } }

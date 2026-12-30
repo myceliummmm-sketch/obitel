@@ -273,7 +273,9 @@ async function start() {
   }
   addEventListener('pointermove', pointer, { passive: true });
   addEventListener('pointerdown', pointer, { passive: true });
-  const readScroll = () => { const max = document.documentElement.scrollHeight - (touch ? H : innerHeight); pT = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0; root.classList.toggle('scrolled', pT > .012); };
+  // начало без холостого хода: первые 4% прокрутки сразу доводят до старта падения, дальше ровно
+  const W0 = .04, W1 = .085, warp = (u) => u < W0 ? u * W1 / W0 : W1 + (u - W0) * (1 - W1) / (1 - W0), unwarp = (s) => s < W1 ? s * W0 / W1 : W0 + (s - W1) * (1 - W0) / (1 - W1);
+  const readScroll = () => { const max = document.documentElement.scrollHeight - (touch ? H : innerHeight); pT = max > 0 ? warp(Math.min(1, Math.max(0, scrollY / max))) : 0; root.classList.toggle('scrolled', pT > .012); };
   addEventListener('scroll', readScroll, { passive: true }); readScroll(); sp = pT;
 
   // ---------- кадр ----------
@@ -285,7 +287,7 @@ async function start() {
   const say = (m, inn, out) => { m.material.uniforms.uRev.value = inn; m.material.uniforms.uOp.value = 1 - out; return inn * (1 - out); };
   const dots = [...document.querySelectorAll('.dots button')]; let lastStage = 0;
   const STOPS = [0, .29, .47, .76, 1];
-  dots.forEach((d, i) => d.addEventListener('click', () => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * STOPS[i], behavior: 'smooth' })));
+  dots.forEach((d, i) => d.addEventListener('click', () => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * unwarp(STOPS[i]), behavior: 'smooth' })));
   const camA = new THREE.Vector3(), camB = new THREE.Vector3(), tgt = new THREE.Vector3(), up = new THREE.Vector3(), cardP = new THREE.Vector3();
   const land = new THREE.Vector3(), pv = new THREE.Vector3(), pondC = new THREE.Vector3(0, POND_Y, 0);
   let slow = 0, fcount = 0;
