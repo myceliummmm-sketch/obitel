@@ -6,6 +6,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const card = $('#card'), plane = $('#plane'), env = $('#env'), deck = $('#deck');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+document.documentElement.dataset.motion = calm ? 'reduced' : 'ready';
 const GAME = 'https://myceliummmm-sketch.github.io/obitel/app/';
 
 const HOLES = [[.07, .43], [.15, .4], [.2, .48], [.29, .46], [.36, .5], [.44, .45], [.66, .5], [.73, .44], [.82, .47], [.92, .42], [.5, .66], [.39, .88], [.6, .87], [.35, .86], [.455, .84], [.65, .88]];
@@ -49,7 +50,7 @@ function go(n, { focus = true } = {}) {
 }
 async function flip() {
   if (busy || step !== 0) return; busy = true; track('flip');
-  card.classList.add('flipped'); await wait(1050);
+  card.classList.add('flipped'); await wait(1250);
   go(1); busy = false;
 }
 function fill(z) {
@@ -78,10 +79,10 @@ async function breakSeal() {
   done(true); busy = false;
 }
 function done(fresh) {
-  go(4, { focus: fresh }); env.classList.add('open');
+  go(4, { focus: fresh }); env.classList.add('open'); setTimeout(askGoogle, 600);
   $$('#letter p').forEach((p, i) => p.style.setProperty('--n', i));
   store.set({ pick, done: true });
-  $('#row-trap .tag').hidden = false; $('#hero-toxic').classList.add('mark'); $('#hero-toxic span').textContent = 'Токсик · первое письмо от него';
+  $('#row-trap .tag').hidden = false; $('#hero-toxic').classList.add('mark'); 
   $('#end-h').textContent = 'Одна карта сыграна. Остальные — в игре';
   $('#next-letter').textContent = 'Первое письмо уже у тебя. Следующее придёт, когда сыграешь три карты.';
 }
@@ -113,7 +114,9 @@ if (navigator.share) { share.hidden = false; share.addEventListener('click', () 
 // вход через Google показываем, только когда сервер игры его включил
 const SB_URL = 'https://sdufhfsszamnydihaipu.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkdWZoZnNzemFtbnlkaWhhaXB1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NzAwNDAsImV4cCI6MjExNDE0NjA0MH0.y13E76gUxvqNJX0GATtB70lnLfVBIf8YPIg-QqqbhnI';
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
-idle(async () => {
+let asked = false;
+async function askGoogle() {
+  if (asked) return; asked = true;
   try {
     const r = await fetch(SB_URL + '/auth/v1/settings', { headers: { apikey: SB_KEY }, signal: AbortSignal.timeout(6000) });
     if (!(await r.json()).external?.google) return;
@@ -127,7 +130,9 @@ idle(async () => {
       } catch { b.disabled = false; label.textContent = was; $('#msg').textContent = 'Вход сейчас недоступен. Играть можно и без него.'; }
     }); });
   } catch { /* без входа страница работает как есть */ }
-});
+}
+// сервер спрашиваем, только когда кнопка входа может понадобиться: на письме или у финала
+if ('IntersectionObserver' in window) new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); askGoogle(); } }, { rootMargin: '200px' }).observe($('#end'));
 
 // картинки следующих шагов подгружаем заранее, пока человек читает первый экран
 idle(() => ['trap', 'sheet', 'plane', 'plaque', 'env-back', 'env-front', 'env-flap', 'seal-a', 'seal-b', 'paper', 'mini-toxic'].forEach((n) => { new Image().src = `assets/img/${n}.webp`; }));
