@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Обитель — сыграй одну карту прямо здесь</title>
+<meta name="description" content="Обитель — игра на 10 минут в день. Сыграй одну карту прямо на странице: это займёт около минуты. Бесплатно и без установки.">
+<meta name="theme-color" content="#0a0c1f">
+<meta property="og:title" content="Обитель — сыграй одну карту прямо здесь">
+<meta property="og:description" content="1943 год. Самолёты возвращаются в дырах от пуль. Брони хватит на одно место. Куда её ставить?">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/CormorantGaramond-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/back.webp" as="image">
+<link rel="stylesheet" href="b.css?v=1">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="b.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#card">К карте</a>
+
+<header class="top">
+  <a class="brand" href="#card" aria-label="Обитель, к началу страницы"><img src="assets/img/obitel-mark.svg" alt="" width="30" height="30"><span>Обитель</span></a>
+  <a class="play" data-cta="top" href="https://myceliummmm-sketch.github.io/obitel/app/">Играть</a>
+</header>
+
+<main>
+<section class="card" id="card" data-step="0" aria-label="Карта «Ловушки мозга»">
+  <!-- сцена: только рисунки, текста здесь нет -->
+  <div class="stage" aria-hidden="true">
+    <div class="deck" id="deck">
+      <div class="flip">
+        <img class="face back" src="assets/img/back.webp" alt="" width="420" height="588">
+        <img class="face front" src="assets/img/trap.webp" alt="" width="420" height="588" loading="lazy">
+      </div>
+    </div>
+    <div class="sheet">
+      <img class="paperblue" src="assets/img/sheet.webp" alt="" width="598" height="448" loading="lazy">
+      <div class="plane" id="plane">
+        <img src="assets/img/plane.webp" alt="" width="760" height="579" loading="lazy">
+      </div>
+      <div class="plaque"><span>Ошибка выжившего</span></div>
+    </div>
+    <div class="env" id="env">
+      <img class="l eb" src="assets/img/env-back.webp" alt="" width="640" height="427" loading="lazy">
+      <div class="pp"><img class="ep" src="assets/img/paper.webp" alt="" width="672" height="900" loading="lazy"></div>
+      <img class="l ef" src="assets/img/env-front.webp" alt="" width="640" height="427" loading="lazy">
+      <img class="l el" src="assets/img/env-flap.webp" alt="" width="640" height="427" loading="lazy">
+      <img class="seal sa" src="assets/img/seal-a.webp" alt="" width="200" height="200" loading="lazy">
+      <img class="seal sb" src="assets/img/seal-b.webp" alt="" width="200" height="200" loading="lazy">
+    </div>
+  </div>
+
+  <!-- шаг 0: рубашка -->
+  <div class="step" data-s="0">
+    <div class="cap">
+      <p class="kick">Обитель — игра на 10 минут в день</p>
+      <h1>Сыграй одну карту прямо здесь</h1>
+      <p class="lead">В игре ты вытягиваешь карты, и в каждой — своя маленькая игра. Эта займёт около минуты.</p>
+    </div>
+    <div class="act">
+      <button class="btn" id="flip" type="button">Перевернуть карту</button>
+      <p class="fine">Бесплатно и без установки. <a href="#about">Сначала прочитать, что это</a></p>
+    </div>
+  </div>
+
+  <!-- шаг 1: ход -->
+  <div class="step" data-s="1">
+    <div class="cap">
+      <p class="kick">Карта из колоды «Ловушки мозга»</p>
+      <p class="say">1943 год. Самолёты возвращаются из боя в дырах от пуль. Больше всего дыр — на крыльях и хвосте.</p>
+      <p class="ask">Брони хватит на одно место. Куда её поставить, чтобы вернулось больше самолётов?</p>
+    </div>
+    <div class="act">
+      <div class="chips" role="group" aria-label="Куда поставить броню">
+        <button class="chip" type="button" data-zone="motor">В мотор</button>
+        <button class="chip" type="button" data-zone="wings">В крылья</button>
+        <button class="chip" type="button" data-zone="tail">В хвост</button>
+      </div>
+      <p class="fine nojs-hide">Или коснись места на самолёте</p>
+    </div>
+  </div>
+
+  <!-- шаг 2: разгадка и имя ловушки -->
+  <div class="step" data-s="2">
+    <div class="cap">
+      <p class="kick">Кого на схеме нет</p>
+      <p class="verdict" id="verdict">Крылья и хвост — так отвечают многие. Ловушка хитрая.</p>
+      <p class="say">На схеме только те, кто вернулся. Кому пуля попала в мотор — не долетел.</p>
+      <p class="note">У ловушки есть имя — <b>ошибка выжившего</b>. Смотреть надо туда, где дыр нет.<span class="more"> Это понял математик Абрахам Вальд.</span></p>
+    </div>
+    <div class="act">
+      <button class="btn" id="take" type="button">Забрать противоядие</button>
+    </div>
+  </div>
+
+  <!-- шаг 3: конверт -->
+  <div class="step" data-s="3">
+    <div class="cap">
+      <p class="kick">Карта сыграна</p>
+      <p class="from"><img src="assets/img/mini-toxic.webp" alt="" width="128" height="128" loading="lazy"><span><b>Тебе письмо от Токсика.</b> Эта карта из его колоды.</span></p>
+      <p class="say">В Обители герои запоминают твои ответы и пишут тебе письма с печатью.</p>
+    </div>
+    <div class="act">
+      <button class="btn" id="seal" type="button">Сломать печать</button>
+    </div>
+  </div>
+
+  <!-- шаг 4: письмо и вход в игру -->
+  <div class="step" data-s="4">
+    <div class="cap">
+      <article class="letter" id="letter" aria-label="Письмо от Токсика">
+        <p id="l1">Броня — на крылья. Так отвечают многие: дыры видно, а упавших нет.</p>
+        <p>Громкий успех заслоняет тихие провалы. Противоядие — один вопрос: «А где те, кто упал?»</p>
+        <p id="l3">Забирай, пригодится.</p>
+        <p>Это я заметил за один ход. В игре нас семеро, и мы запоминаем больше.</p>
+        <p class="sign">Токсик</p>
+      </article>
+      <p class="sum" id="sum">Твой ход: в крылья. Ловушка сработала.</p>
+    </div>
+    <div class="act">
+      <a class="btn gold" data-cta="letter" href="https://myceliummmm-sketch.github.io/obitel/app/">Играть дальше</a>
+      <button class="google" type="button" hidden><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.6 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.8 7.2l7.700 6c4.5-4.2 7-10.300 7-17.700z"/><path fill="#FBBC05" d="M10.5 28.600A14.500 14.500 0 0 1 9.700 24c0-1.600.3-3.100.8-4.600l-7.900-6.200A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.100 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.100-13.500-9.900l-7.900 6.200C6.500 42.600 14.600 48 24 48z"/></svg><span>Войти через Google, чтобы прогресс не пропал</span></button>
+      <p class="fine">В игре у этой карты есть вторая половина: та же ловушка в трёх фразах из жизни. <button class="link" id="again" type="button">Сыграть ещё раз</button> <button class="link" id="share" type="button" hidden>Загадать другу</button></p>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </div>
+
+  <ol class="prog" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+</section>
+
+<section class="sec" id="about">
+  <h2>Каждая карта — своя маленькая игра</h2>
+  <ul class="cards">
+    <li><img src="assets/img/ash.webp" alt="Обложка карты «Из пепла»" width="420" height="588" loading="lazy"><div><h3>Из пепла</h3><p>Угадываешь человека по его истории.</p></div></li>
+    <li id="row-trap"><img src="assets/img/trap.webp" alt="Обложка карты «Ловушки мозга»" width="420" height="588" loading="lazy"><div><h3>Ловушки мозга</h3><p>Ловишь собственный мозг на вранье.</p><p class="tag" hidden>сыграна здесь</p></div></li>
+    <li><img src="assets/img/eyes.webp" alt="Обложка карты «Другие глаза»" width="420" height="588" loading="lazy"><div><h3>Другие глаза</h3><p>Смотришь на всё чужими глазами.</p></div></li>
+  </ul>
+  <p class="after">На карту уходит две-три минуты. В день — три карты.</p>
+</section>
+
+<section class="sec" id="heroes">
+  <h2>Семерым нужна твоя помощь</h2>
+  <p class="text">В первом эпизоде семь героев, и каждому нужна твоя помощь.</p>
+  <ul class="seven" aria-label="Семь героев">
+    <li><img src="assets/img/hero-zen.webp" alt="" width="180" height="440" loading="lazy"><span>Зен</span></li>
+    <li><img src="assets/img/hero-ever.webp" alt="" width="136" height="440" loading="lazy"><span>Эвер</span></li>
+    <li><img src="assets/img/hero-prisma.webp" alt="" width="170" height="440" loading="lazy"><span>Призма</span></li>
+    <li><img src="assets/img/hero-tech.webp" alt="" width="214" height="440" loading="lazy"><span>Техножрец</span></li>
+    <li><img src="assets/img/hero-virgilia.webp" alt="" width="264" height="440" loading="lazy"><span>Виргилия</span></li>
+    <li><img src="assets/img/hero-fenix.webp" alt="" width="159" height="440" loading="lazy"><span>Феникс</span></li>
+    <li id="hero-toxic"><img src="assets/img/hero-toxic.webp" alt="" width="249" height="440" loading="lazy"><span>Токсик</span></li>
+  </ul>
+  <div class="finale">
+    <div class="namecard" aria-hidden="true">
+      <p>Суперсила</p><i></i>
+      <p>Двойное имя</p><i></i>
+      <p>Кто из героев похож на тебя</p><i></i>
+    </div>
+    <p class="text">В финале узнаешь свою суперсилу, получишь двойное имя и увидишь, кто из семерых больше всего похож на тебя. Пока карточка пустая — её заполняют твои ответы.</p>
+  </div>
+</section>
+
+<section class="sec" id="letters">
+  <h2>Герои пишут тебе письма</h2>
+  <div class="mail">
+    <div class="closed" aria-hidden="true">
+      <img src="assets/img/env-back.webp" alt="" width="640" height="427" loading="lazy">
+      <img src="assets/img/env-front.webp" alt="" width="640" height="427" loading="lazy">
+      <img src="assets/img/env-flap.webp" alt="" width="640" height="427" loading="lazy">
+      <img class="s" src="assets/img/seal-a.webp" alt="" width="200" height="200" loading="lazy">
+      <img class="s" src="assets/img/seal-b.webp" alt="" width="200" height="200" loading="lazy">
+    </div>
+    <div>
+      <p class="text">Герои запоминают твои ответы и пишут тебе письма с печатью. Ломаешь печать и читаешь, что они в тебе заметили.</p>
+      <p class="text" id="next-letter">Следующее письмо придёт, когда сыграешь три карты. <a href="#card" id="play-here">Сыграть первую прямо здесь</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec end" id="end">
+  <h2 id="end-h">Три карты на сегодня ждут в игре</h2>
+  <ul class="facts">
+    <li>10 минут в день</li>
+    <li>3 карты в день</li>
+    <li>Бесплатно</li>
+    <li>Без установки, прямо в браузере</li>
+  </ul>
+  <a class="btn gold" data-cta="end" href="https://myceliummmm-sketch.github.io/obitel/app/">Играть</a>
+  <button class="google" type="button" hidden><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.6 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.8 7.2l7.700 6c4.5-4.2 7-10.300 7-17.700z"/><path fill="#FBBC05" d="M10.5 28.600A14.500 14.500 0 0 1 9.700 24c0-1.600.3-3.100.8-4.600l-7.900-6.200A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.100 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.100-13.500-9.900l-7.900 6.200C6.500 42.600 14.600 48 24 48z"/></svg><span>Войти через Google и играть</span></button>
+</section>
+</main>
+
+<footer class="foot"><p>Обитель · <a href="../privacy.html">Конфиденциальность</a></p></footer>
+</body>
+</html>
